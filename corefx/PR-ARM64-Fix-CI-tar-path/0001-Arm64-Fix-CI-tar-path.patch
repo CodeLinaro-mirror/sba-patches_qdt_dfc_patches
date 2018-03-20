@@ -1,17 +1,25 @@
-From 065d9737e0bb143f977ae3aad102160700f04600 Mon Sep 17 00:00:00 2001
+From 39adb1a79f9f36228bbf959f26477dd40e0c7e5e Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 20 Mar 2018 13:05:08 -0400
 Subject: [PATCH] [Arm64] Fix CI tar path
 
 ---
- netci.groovy | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ netci.groovy | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/netci.groovy b/netci.groovy
-index 0e68f95..1688ee5 100644
+index 0e68f95..886f871 100644
 --- a/netci.groovy
 +++ b/netci.groovy
-@@ -364,7 +364,7 @@ def targetGroupOsMapInnerloop = ['netcoreapp': ['Windows_NT', 'Ubuntu14.04', 'Ub
+@@ -353,6 +353,7 @@ def targetGroupOsMapInnerloop = ['netcoreapp': ['Windows_NT', 'Ubuntu14.04', 'Ub
+     ['netcoreapp'].each { targetGroup ->
+         ['Debug', 'Release'].each { configurationGroup ->
+             def osGroup = "Linux"
++            def archGroup = 'arm64'
+             def osName = 'Ubuntu16.04'
+ 
+             def newJobName = "${osName.toLowerCase()}_arm64_cross_${configurationGroup.toLowerCase()}"
+@@ -364,7 +365,7 @@ def targetGroupOsMapInnerloop = ['netcoreapp': ['Windows_NT', 'Ubuntu14.04', 'Ub
                      shell(script)
  
                      // Tar up the appropriate bits.
