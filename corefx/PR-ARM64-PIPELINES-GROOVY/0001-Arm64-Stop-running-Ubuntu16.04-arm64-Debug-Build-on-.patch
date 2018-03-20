@@ -1,0 +1,34 @@
+From b4a1f66c1eb66c6bd77aa69594f655e5968db317 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Tue, 20 Mar 2018 17:52:16 -0400
+Subject: [PATCH] [Arm64] Stop running Ubuntu16.04 arm64 Debug Build on PR
+
+---
+ netci.groovy | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/netci.groovy b/netci.groovy
+index 886f871..0405968 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -390,10 +390,16 @@ def targetGroupOsMapInnerloop = ['netcoreapp': ['Windows_NT', 'Ubuntu14.04', 'Ub
+ 
+             // Set up triggers
+             if (isPR) {
+-                // We run Arm64 Debug and Linux Release as default PR builds
++                if (configurationGroup == "Release") {
++                    // Run Arm64 Linux Release job automatically for PR builds
+                     Utilities.addGithubPRTriggerForBranch(newJob, branch, "${osName} arm64 ${configurationGroup} Build")
+                 }
+                 else {
++                    // Add Arm64 Linux Debug job hook
++                    Utilities.addGithubPRTriggerForBranch(newJob, branch, "${osName} arm64 ${configurationGroup} Build", "(?i).*test\\W+${osName}\\W+arm64\\W+${configurationGroup}.*")
++                }
++            }
++            else {
+                 // Set a push trigger
+                 Utilities.addGithubPushTrigger(newJob)
+             }
+-- 
+2.7.4
+
