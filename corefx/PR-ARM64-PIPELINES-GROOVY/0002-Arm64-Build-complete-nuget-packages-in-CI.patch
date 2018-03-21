@@ -1,0 +1,47 @@
+From af99e5006ef2f9fda4e21d1199cba9a4c7c93058 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Wed, 21 Mar 2018 00:01:13 -0400
+Subject: [PATCH] [Arm64] Build complete nuget packages in CI
+
+---
+ buildpipeline/linux.arm64.groovy | 19 +++++++++++++------
+ 1 file changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/buildpipeline/linux.arm64.groovy b/buildpipeline/linux.arm64.groovy
+index 9f056dc..9020649 100644
+--- a/buildpipeline/linux.arm64.groovy
++++ b/buildpipeline/linux.arm64.groovy
+@@ -23,17 +23,24 @@ simpleDockerNode('microsoft/dotnet-buildtools-prereqs:ubuntu-16.04-cross-arm64-a
+         // Generate the version assets.  Do we need to even do this for non-official builds?
+         sh "./build-managed.sh -- /t:GenerateVersionSourceFile /p:GenerateVersionSourceFile=true"
+     }
+-
+-    // TODO: Sync when runtime is available
+-
+-    // TODO: Build product instead of just native once dependencies are avaliable
+-
++    stage ('Sync') {
++        sh "./sync.sh -p -BuildTests=false -- /p:ArchGroup=arm64"
++    }
++    // For arm64 cross builds we split the 'Build Product' build.sh command into 3 separate parts
+     stage ('Build Native') {
+         sh """
+             export ROOTFS_DIR=/crossrootfs/arm64
+-            ./build-native.sh -buildArch=arm64 -${params.CGroup} -- cross
++            ./build-native.sh -buildArch=arm64 -${params.CGroup}
+         """
+     }
++    stage ('Build Managed') {
++        // Cross build builds Linux Managed components using x64 target
++        // We do not want x64 packages
++        sh "./build-managed.sh -BuildPackages=false -buildArch=x64 -${params.CGroup}"
++    }
++    stage ('Build Packages') {
++        sh "./build-packages.sh -buildArch=arm64 -${params.CGroup}"
++    }
+ 
+     // TODO: Build Tests for arm64 when possible
+ 
+-- 
+2.7.4
+
