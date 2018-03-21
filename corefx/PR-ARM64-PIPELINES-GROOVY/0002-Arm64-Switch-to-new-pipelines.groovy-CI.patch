@@ -1,23 +1,23 @@
-From f87e34be088778042161c107b8172d5b9e7bf10a Mon Sep 17 00:00:00 2001
+From a1a47137821eecc19474f181905de0c05e936ca5 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 20 Mar 2018 18:59:57 -0400
 Subject: [PATCH] [Arm64] Switch to new pipelines.groovy CI
 
 ---
- buildpipeline/linux.arm64.groovy  | 44 +++++++++++++++++++++++++++
+ buildpipeline/linux.arm64.groovy  | 43 ++++++++++++++++++++++++++
  buildpipeline/pipelinejobs.groovy |  2 ++
  cross/arm64_ci_script.sh          | 63 ---------------------------------------
  netci.groovy                      | 62 --------------------------------------
- 4 files changed, 46 insertions(+), 125 deletions(-)
+ 4 files changed, 45 insertions(+), 125 deletions(-)
  create mode 100644 buildpipeline/linux.arm64.groovy
  delete mode 100755 cross/arm64_ci_script.sh
 
 diff --git a/buildpipeline/linux.arm64.groovy b/buildpipeline/linux.arm64.groovy
 new file mode 100644
-index 0000000..76ac91d
+index 0000000..9f056dc
 --- /dev/null
 +++ b/buildpipeline/linux.arm64.groovy
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,43 @@
 +@Library('dotnet-ci') _
 +
 +// Incoming parameters.  Access with "params.<param name>".
@@ -43,9 +43,8 @@ index 0000000..76ac91d
 +        // Generate the version assets.  Do we need to even do this for non-official builds?
 +        sh "./build-managed.sh -- /t:GenerateVersionSourceFile /p:GenerateVersionSourceFile=true"
 +    }
-+    stage ('Sync') {
-+        sh "./sync.sh -p -- /p:ArchGroup=arm64"
-+    }
++
++    // TODO: Sync when runtime is available
 +
 +    // TODO: Build product instead of just native once dependencies are avaliable
 +
