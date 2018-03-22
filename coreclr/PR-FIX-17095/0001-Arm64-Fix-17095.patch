@@ -1,0 +1,24 @@
+From 21b58d9299380e3d6a295694d3158f56cee40fbf Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 22 Mar 2018 16:41:33 -0400
+Subject: [PATCH] [Arm64] Fix ^17095
+
+---
+ netci.groovy | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/netci.groovy b/netci.groovy
+index 6b45ff7..707732b 100755
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -2861,6 +2861,7 @@ Constants.allScenarios.each { scenario ->
+                                 // HACK -- Arm64 does not have corefx jobs yet.
+                                 // Clone corefx and build the native packages overwriting the x64 packages.
+                                 if (architecture == 'arm64') {
++                                    shell("mkdir -p ./bin/CoreFxNative")
+                                     shell("cp ./bin/Product/Linux.arm64.${configuration}/corefxNative/* ./bin/CoreFxBinDir")
+                                     shell("chmod +x ./bin/Product/Linux.arm64.${configuration}/corerun")
+                                 }
+-- 
+2.7.4
+
