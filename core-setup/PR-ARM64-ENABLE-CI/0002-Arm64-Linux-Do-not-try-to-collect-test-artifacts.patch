@@ -1,0 +1,25 @@
+From 589c60a4b7b9f0df3c0e7bcc3e2505e31c095e46 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Fri, 23 Mar 2018 12:10:40 -0400
+Subject: [PATCH] [Arm64/Linux] Do not try to collect test artifacts
+
+---
+ netci.groovy | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/netci.groovy b/netci.groovy
+index b424671..f449076 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -100,7 +100,7 @@ platformList.each { platform ->
+     Utilities.setMachineAffinity(newJob, os, version)
+     Utilities.standardJobSetup(newJob, project, isPR, "*/${branch}")
+ 
+-    if (!(architecture == 'arm' || architecture == 'armel') ) {
++    if (!(architecture == 'arm' || architecture == 'armel' || architecture == 'arm64')) {
+         Utilities.addMSTestResults(newJob, '**/*-testResults.trx')
+     }
+ 
+-- 
+2.7.4
+
