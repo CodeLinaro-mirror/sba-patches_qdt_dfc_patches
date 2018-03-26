@@ -1,4 +1,4 @@
-From e0575620753a0f6cbf5bc074c1f00c9bdc71f162 Mon Sep 17 00:00:00 2001
+From 57936c4d222f60f782d52ae43053a65ac57de4ea Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Sun, 25 Mar 2018 15:48:16 -0400
 Subject: [PATCH] [Arm64] Enable arm64 cli builds
@@ -8,8 +8,8 @@ Subject: [PATCH] [Arm64] Enable arm64 cli builds
  .../dotnet-cli-build/CheckIfAllBuildsHavePublished.cs       |  3 ++-
  netci.groovy                                                |  6 +++---
  run-build.ps1                                               |  2 +-
- run-build.sh                                                |  4 ++--
- 5 files changed, 18 insertions(+), 10 deletions(-)
+ run-build.sh                                                |  2 +-
+ 5 files changed, 17 insertions(+), 9 deletions(-)
 
 diff --git a/README.md b/README.md
 index c8601e1..63881c5 100644
@@ -115,7 +115,7 @@ index 5698721..4b0e5ab 100644
      Write-Output "  -NoBuild                           Skip building the product"
      Write-Output "  -Help                              Display this help message"
 diff --git a/run-build.sh b/run-build.sh
-index 9ebba82..75bc3ff 100755
+index 9ebba82..c136667 100755
 --- a/run-build.sh
 +++ b/run-build.sh
 @@ -107,7 +107,7 @@ while [[ $# > 0 ]]; do
@@ -127,15 +127,6 @@ index 9ebba82..75bc3ff 100755
              echo "  --skip-prereqs                      Skip checks for pre-reqs in dotnet_install"
              echo "  --nopackage                         Skip packaging targets"
              echo "  --nobuild                           Skip building, showing the command that would be used to build"
-@@ -154,7 +154,7 @@ export DOTNET_MULTILEVEL_LOOKUP=0
- # Install a stage 0
- INSTALL_ARCHITECTURE=$ARCHITECTURE
- archlower="$(echo $ARCHITECTURE | awk '{print tolower($0)}')"
--if [[ $archlower == 'arm'* ]]; then
-+if [[ $archlower == 'arm'* ]] || [[ $archlower == 'arm64'* ]]; then
-     INSTALL_ARCHITECTURE="x64"
- fi
- 
 -- 
 2.7.4
 
