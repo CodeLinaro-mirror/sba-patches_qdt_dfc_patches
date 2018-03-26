@@ -1,4 +1,4 @@
-From 57936c4d222f60f782d52ae43053a65ac57de4ea Mon Sep 17 00:00:00 2001
+From d6aea13d880edb47c410646f3c76bf30f587e2cf Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Sun, 25 Mar 2018 15:48:16 -0400
 Subject: [PATCH] [Arm64] Enable arm64 cli builds
@@ -12,7 +12,7 @@ Subject: [PATCH] [Arm64] Enable arm64 cli builds
  5 files changed, 17 insertions(+), 9 deletions(-)
 
 diff --git a/README.md b/README.md
-index c8601e1..63881c5 100644
+index c8601e1..5e40314 100644
 --- a/README.md
 +++ b/README.md
 @@ -23,9 +23,9 @@ This project has adopted the code of conduct defined by the [Contributor Covenan
@@ -32,8 +32,8 @@ index c8601e1..63881c5 100644
  [linux-arm-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/8721/badge
  [linux-arm-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=8721
  
-+[linux-arm64-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/8896/badge
-+[linux-arm64-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=8896
++[linux-arm64-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/8817/badge
++[linux-arm64-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=8817
 +
  [linuxnative-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/7254/badge
  [linuxnative-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=7254
