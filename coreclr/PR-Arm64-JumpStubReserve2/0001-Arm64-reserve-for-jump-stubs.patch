@@ -1,13 +1,13 @@
-From a8988ca9f7c1c7b1e587671c983ba62a5bb723f4 Mon Sep 17 00:00:00 2001
+From 843eec9c5ee5da9baac6c9aeacab629960544b13 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Mon, 26 Mar 2018 18:47:04 -0400
 Subject: [PATCH] [Arm64] reserve for jump stubs
 
 ---
  src/vm/codeman.cpp      |  2 +-
- src/vm/jitinterface.cpp | 55 +++++++++++++++++++++++++++++++++++--------------
- src/vm/jitinterface.h   | 22 +++++++++++++-------
- 3 files changed, 54 insertions(+), 25 deletions(-)
+ src/vm/jitinterface.cpp | 58 ++++++++++++++++++++++++++++++++-----------------
+ src/vm/jitinterface.h   | 22 ++++++++++++-------
+ 3 files changed, 53 insertions(+), 29 deletions(-)
 
 diff --git a/src/vm/codeman.cpp b/src/vm/codeman.cpp
 index d69329f..aa3c1fa 100644
@@ -23,7 +23,7 @@ index d69329f..aa3c1fa 100644
      // Keep a small default reserve at the end of the codeheap for jump stubs. It should reduce
      // chance that we won't be able allocate jump stub because of lack of suitable address space.
 diff --git a/src/vm/jitinterface.cpp b/src/vm/jitinterface.cpp
-index f850153..c09895b 100644
+index f850153..7c90fe0 100644
 --- a/src/vm/jitinterface.cpp
 +++ b/src/vm/jitinterface.cpp
 @@ -11371,7 +11371,7 @@ void CEEJitInfo::recordRelocation(void * location,
@@ -67,7 +67,7 @@ index f850153..c09895b 100644
  
                  delta = (INT64)(jumpStubAddr - fixupLocation);
  
-@@ -12674,25 +12688,27 @@ PCODE UnsafeJitFunction(MethodDesc* ftn, COR_ILMETHOD_DECODER* ILHeader, CORJIT_
+@@ -12674,25 +12688,22 @@ PCODE UnsafeJitFunction(MethodDesc* ftn, COR_ILMETHOD_DECODER* ILHeader, CORJIT_
      }
  #endif //_DEBUG
  
@@ -84,25 +84,24 @@ index f850153..c09895b 100644
 +#endif
 +
 +#if defined(_TARGET_AMD64_)
-+    BOOL fAllowRel32 = (g_fAllowRel32 | fForceJumpStubOverflow) && !IsCompilationProcess();
++    BOOL fAllowRel32 = (g_fAllowRel32 | fForceJumpStubOverflow);
  #endif
  
 -    BOOL fAllowRel32 = g_fAllowRel32 | fForceRel32Overflow;
      size_t reserveForJumpStubs = 0;
  
-     // For determinism, never try to use the REL32 in compilation process
-     if (IsCompilationProcess())
-     {
+-    // For determinism, never try to use the REL32 in compilation process
+-    if (IsCompilationProcess())
+-    {
 -        fForceRel32Overflow = FALSE;
 -        fAllowRel32 = FALSE;
-+        fForceJumpStubOverflow = FALSE;
-     }
+-    }
 -#endif // _TARGET_AMD64_
 +#endif // defined(_TARGET_AMD64_) || defined(_TARGET_ARM64_)
  
      for (;;)
      {
-@@ -12706,10 +12722,15 @@ PCODE UnsafeJitFunction(MethodDesc* ftn, COR_ILMETHOD_DECODER* ILHeader, CORJIT_
+@@ -12706,10 +12717,15 @@ PCODE UnsafeJitFunction(MethodDesc* ftn, COR_ILMETHOD_DECODER* ILHeader, CORJIT_
          EEJitManager *jitMgr = NULL;
  #endif
  
@@ -121,7 +120,7 @@ index f850153..c09895b 100644
          jitInfo.SetReserveForJumpStubs(reserveForJumpStubs);
  #endif
  
-@@ -12858,21 +12879,23 @@ PCODE UnsafeJitFunction(MethodDesc* ftn, COR_ILMETHOD_DECODER* ILHeader, CORJIT_
+@@ -12858,21 +12874,23 @@ PCODE UnsafeJitFunction(MethodDesc* ftn, COR_ILMETHOD_DECODER* ILHeader, CORJIT_
          if (!nativeEntry)
              COMPlusThrow(kInvalidProgramException);
  
@@ -149,7 +148,7 @@ index f850153..c09895b 100644
          LOG((LF_JIT, LL_INFO10000,
              "Jitted Entry at" FMT_ADDR "method %s::%s %s\n", DBG_ADDR(nativeEntry),
 diff --git a/src/vm/jitinterface.h b/src/vm/jitinterface.h
-index e04274c..852a2f8 100644
+index e04274c..1e4c847 100644
 --- a/src/vm/jitinterface.h
 +++ b/src/vm/jitinterface.h
 @@ -1351,23 +1351,25 @@ public:
@@ -202,7 +201,7 @@ index e04274c..852a2f8 100644
 -                                                // The code will need to be regenerated with m_fRel32Allowed == FALSE.
 +#endif
 +#if defined(_TARGET_AMD64_) || defined(_TARGET_ARM64_)
-+    BOOL                    m_fJumpStubOverflow;   // Overflow while trying to use encode 32-bit PC relative address.
++    BOOL                    m_fJumpStubOverflow;   // Overflow while trying to alocate jump stub slot within PC relative branch region
 +                                                   // The code will need to be regenerated (with m_fRel32Allowed == FALSE for AMD64).
      size_t                  m_reserveForJumpStubs; // Space to reserve for jump stubs when allocating code
  #endif
