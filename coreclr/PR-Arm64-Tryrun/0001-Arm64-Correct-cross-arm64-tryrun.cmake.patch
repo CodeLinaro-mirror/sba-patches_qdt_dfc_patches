@@ -1,0 +1,34 @@
+From 0b9f17dee977e9b553760ef3175cd2fc5a68f83c Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Wed, 28 Mar 2018 10:51:36 -0400
+Subject: [PATCH] [Arm64] Correct cross/arm64/tryrun.cmake
+
+---
+ cross/arm64/tryrun.cmake | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/cross/arm64/tryrun.cmake b/cross/arm64/tryrun.cmake
+index 6626fe1..4f17beb 100644
+--- a/cross/arm64/tryrun.cmake
++++ b/cross/arm64/tryrun.cmake
+@@ -55,7 +55,7 @@ SET( HAVE_COMPATIBLE_ASIN_EXITCODE
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+ SET( HAVE_COMPATIBLE_POW_EXITCODE 
+-     1
++     0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+ SET( HAVE_VALID_NEGATIVE_INF_POW_EXITCODE 
+@@ -107,7 +107,7 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+ SET( HAVE_PROCFS_CTL_EXITCODE
+-     0
++     1
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+-- 
+2.7.4
+
