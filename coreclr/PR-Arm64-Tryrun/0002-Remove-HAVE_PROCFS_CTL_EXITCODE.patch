@@ -1,0 +1,108 @@
+From 07ea06bdbd0b41284f32ece1fcddb3ce3711dce9 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Wed, 28 Mar 2018 11:12:02 -0400
+Subject: [PATCH] Remove HAVE_PROCFS_CTL_EXITCODE
+
+Per Jan Vorlicek
+---
+ cross/android/arm/tryrun.cmake   | 4 ----
+ cross/android/arm64/tryrun.cmake | 4 ----
+ cross/arm/tryrun.cmake           | 4 ----
+ cross/arm64/tryrun.cmake         | 4 ----
+ cross/armel/tryrun.cmake         | 4 ----
+ cross/x86/tryrun.cmake           | 4 ----
+ 6 files changed, 24 deletions(-)
+
+diff --git a/cross/android/arm/tryrun.cmake b/cross/android/arm/tryrun.cmake
+index bcc2cd2..83c483f 100644
+--- a/cross/android/arm/tryrun.cmake
++++ b/cross/android/arm/tryrun.cmake
+@@ -114,10 +114,6 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+-SET( HAVE_PROCFS_CTL_EXITCODE
+-     1
+-     CACHE STRING "Result from TRY_RUN" FORCE)
+-
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+diff --git a/cross/android/arm64/tryrun.cmake b/cross/android/arm64/tryrun.cmake
+index f32065a..6cab0ae 100644
+--- a/cross/android/arm64/tryrun.cmake
++++ b/cross/android/arm64/tryrun.cmake
+@@ -110,10 +110,6 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+-SET( HAVE_PROCFS_CTL_EXITCODE
+-     1
+-     CACHE STRING "Result from TRY_RUN" FORCE)
+-
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+diff --git a/cross/arm/tryrun.cmake b/cross/arm/tryrun.cmake
+index 55265b4..edfcf3a 100644
+--- a/cross/arm/tryrun.cmake
++++ b/cross/arm/tryrun.cmake
+@@ -106,10 +106,6 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+-SET( HAVE_PROCFS_CTL_EXITCODE
+-     1
+-     CACHE STRING "Result from TRY_RUN" FORCE)
+-
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+diff --git a/cross/arm64/tryrun.cmake b/cross/arm64/tryrun.cmake
+index 4f17beb..1be8023 100644
+--- a/cross/arm64/tryrun.cmake
++++ b/cross/arm64/tryrun.cmake
+@@ -106,10 +106,6 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+-SET( HAVE_PROCFS_CTL_EXITCODE
+-     1
+-     CACHE STRING "Result from TRY_RUN" FORCE)
+-
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+diff --git a/cross/armel/tryrun.cmake b/cross/armel/tryrun.cmake
+index 55265b4..edfcf3a 100644
+--- a/cross/armel/tryrun.cmake
++++ b/cross/armel/tryrun.cmake
+@@ -106,10 +106,6 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+-SET( HAVE_PROCFS_CTL_EXITCODE
+-     1
+-     CACHE STRING "Result from TRY_RUN" FORCE)
+-
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+diff --git a/cross/x86/tryrun.cmake b/cross/x86/tryrun.cmake
+index 1bf3da9..5806389 100644
+--- a/cross/x86/tryrun.cmake
++++ b/cross/x86/tryrun.cmake
+@@ -106,10 +106,6 @@ SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+ 
+-SET( HAVE_PROCFS_CTL_EXITCODE
+-     1
+-     CACHE STRING "Result from TRY_RUN" FORCE)
+-
+ SET( HAVE_PROCFS_MAPS_EXITCODE
+      0
+      CACHE STRING "Result from TRY_RUN" FORCE)
+-- 
+2.7.4
+

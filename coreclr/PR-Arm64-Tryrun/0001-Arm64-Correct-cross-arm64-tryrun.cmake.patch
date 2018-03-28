@@ -1,4 +1,4 @@
-From 0b9f17dee977e9b553760ef3175cd2fc5a68f83c Mon Sep 17 00:00:00 2001
+From c835f3445c97d0f6405f91f090bd5ce7ac20e9b9 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Wed, 28 Mar 2018 10:51:36 -0400
 Subject: [PATCH] [Arm64] Correct cross/arm64/tryrun.cmake
