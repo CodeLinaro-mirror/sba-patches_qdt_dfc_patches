@@ -1,0 +1,250 @@
+From 42492af3356dee297a7abcc3ec38275e42a6a962 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Fri, 30 Mar 2018 14:56:14 -0400
+Subject: [PATCH] [Arm64] Add x64_arm64 crossgen to tools package
+
+---
+ build.sh                     |   7 ++-
+ buildpipeline/pipelines.json |   4 +-
+ cross/x64/toolchain.cmake    |  25 +++++++++
+ cross/x64/tryrun.cmake       | 127 +++++++++++++++++++++++++++++++++++++++++++
+ dir.props                    |   4 +-
+ 5 files changed, 163 insertions(+), 4 deletions(-)
+ create mode 100644 cross/x64/toolchain.cmake
+ create mode 100644 cross/x64/tryrun.cmake
+
+diff --git a/build.sh b/build.sh
+index 1cb0d7e..dd65ec6 100755
+--- a/build.sh
++++ b/build.sh
+@@ -341,6 +341,9 @@ build_cross_arch_component()
+         if [ "$__HostArch" == "x64" ]; then
+             export CROSSCOMPILE=1
+         fi
++    elif [[ ("$__BuildArch" == "arm64") && "$__CrossArch" == "x64" ]]; then
++         export CROSSCOMPILE=0
++         __SkipCrossArchBuild=0
+     else
+         # not supported
+         return
+@@ -350,13 +353,15 @@ build_cross_arch_component()
+     export CROSSCOMPONENT=1
+     __IncludeTests=
+ 
+-    if [ $CROSSCOMPILE == 1 ]; then
+     TARGET_ROOTFS="$ROOTFS_DIR"
++    if [ $CROSSCOMPILE == 1 ]; then
+         if [ -n "$CAC_ROOTFS_DIR" ]; then
+             export ROOTFS_DIR="$CAC_ROOTFS_DIR"
+         else
+             export ROOTFS_DIR="$__ProjectRoot/cross/rootfs/$__CrossArch"
+         fi
++    else
++        export ROOTFS_DIR="/"
+     fi
+ 
+     __ExtraCmakeArgs="-DCLR_CMAKE_TARGET_ARCH=$__BuildArch -DCLR_CMAKE_TARGET_OS=$__BuildOS -DCLR_CMAKE_PACKAGES_DIR=$__PackagesDir -DCLR_CMAKE_PGO_INSTRUMENT=$__PgoInstrument -DCLR_CMAKE_OPTDATA_VERSION=$__PgoOptDataVersion -DCLR_CMAKE_PGO_OPTIMIZE=$__PgoOptimize"
+diff --git a/buildpipeline/pipelines.json b/buildpipeline/pipelines.json
+index 94370ed..4c76859 100644
+--- a/buildpipeline/pipelines.json
++++ b/buildpipeline/pipelines.json
+@@ -151,7 +151,9 @@
+           "Parameters": {
+             "DockerTag": "ubuntu-16.04-cross-arm64-a3ae44b-20180315221921",
+             "Architecture": "arm64",
+-            "Rid": "linux"
++            "Rid": "linux",
++            "CrossArchBuildArgs": "crosscomponent",
++            "CrossArchBuildPackagesArgs": "-__DoCrossArchBuild=1"
+           },
+           "ReportingParameters": {
+             "OperatingSystem": "Linux",
+diff --git a/cross/x64/toolchain.cmake b/cross/x64/toolchain.cmake
+new file mode 100644
+index 0000000..b4ed782
+--- /dev/null
++++ b/cross/x64/toolchain.cmake
+@@ -0,0 +1,25 @@
++set(CROSS_ROOTFS $ENV{ROOTFS_DIR})
++
++set(CMAKE_SYSTEM_NAME Linux)
++set(CMAKE_SYSTEM_VERSION 1)
++set(CMAKE_SYSTEM_PROCESSOR x86_64)
++
++set(TOOLCHAIN "x86_64-linux-gnu")
++
++add_compile_options(-target ${TOOLCHAIN})
++add_compile_options(--sysroot=${CROSS_ROOTFS})
++
++set(CROSS_LINK_FLAGS "${CROSS_LINK_FLAGS} -target ${TOOLCHAIN}")
++set(CROSS_LINK_FLAGS "${CROSS_LINK_FLAGS} -B ${CROSS_ROOTFS}/usr/lib/gcc/${TOOLCHAIN}")
++set(CROSS_LINK_FLAGS "${CROSS_LINK_FLAGS} -L${CROSS_ROOTFS}/lib/${TOOLCHAIN}")
++set(CROSS_LINK_FLAGS "${CROSS_LINK_FLAGS} --sysroot=${CROSS_ROOTFS}")
++
++set(CMAKE_EXE_LINKER_FLAGS    "${CMAKE_EXE_LINKER_FLAGS}    ${CROSS_LINK_FLAGS}" CACHE STRING "" FORCE)
++set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${CROSS_LINK_FLAGS}" CACHE STRING "" FORCE)
++set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} ${CROSS_LINK_FLAGS}" CACHE STRING "" FORCE)
++
++set(CMAKE_FIND_ROOT_PATH "${CROSS_ROOTFS}")
++set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
++set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
++set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
++set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+diff --git a/cross/x64/tryrun.cmake b/cross/x64/tryrun.cmake
+new file mode 100644
+index 0000000..c76d062
+--- /dev/null
++++ b/cross/x64/tryrun.cmake
+@@ -0,0 +1,127 @@
++SET( REALPATH_SUPPORTS_NONEXISTENT_FILES_EXITCODE 
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( SSCANF_SUPPORT_ll_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( SSCANF_CANNOT_HANDLE_MISSING_EXPONENT_EXITCODE 
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_LARGE_SNPRINTF_SUPPORT_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_SCHED_GET_PRIORITY_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_WORKING_GETTIMEOFDAY_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_WORKING_CLOCK_GETTIME_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_CLOCK_MONOTONIC_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_MMAP_DEV_ZERO_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( ONE_SHARED_MAPPING_PER_FILEREGION_PER_PROCESS_EXITCODE 
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( PTHREAD_CREATE_MODIFIES_ERRNO_EXITCODE 
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( SEM_INIT_MODIFIES_ERRNO_EXITCODE 
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_COMPATIBLE_ACOS_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_COMPATIBLE_ASIN_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_COMPATIBLE_POW_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_VALID_NEGATIVE_INF_POW_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_VALID_POSITIVE_INF_POW_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_COMPATIBLE_ATAN2_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_COMPATIBLE_LOG_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_COMPATIBLE_LOG10_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( UNGETC_NOT_RETURN_EOF_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAS_POSIX_SEMAPHORES_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( GETPWUID_R_SETS_ERRNO_EXITCODE 
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( FILE_OPS_CHECK_FERROR_OF_PREVIOUS_CALL_EXITCODE 
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_SCHED_GETCPU_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_CLOCK_THREAD_CPUTIME_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_CLOCK_MONOTONIC_COARSE_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_PROCFS_CTL_EXITCODE
++     1
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_PROCFS_MAPS_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_PROCFS_STAT_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_PROCFS_STATUS_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
++
++SET( HAVE_FUNCTIONAL_PTHREAD_ROBUST_MUTEXES_EXITCODE
++     0
++     CACHE STRING "Result from TRY_RUN" FORCE)
+diff --git a/dir.props b/dir.props
+index ff30184..b3a8dc2 100644
+--- a/dir.props
++++ b/dir.props
+@@ -145,7 +145,7 @@
+     <IsPrerelease>true</IsPrerelease>
+ 
+     <!-- This should be kept in sync with package details in src/.nuget/init/project.json -->
+-    <RuntimeIdGraphDefinitionVersion>1.0.2-beta-24224-02</RuntimeIdGraphDefinitionVersion>
++    <RuntimeIdGraphDefinitionVersion>1.1.0</RuntimeIdGraphDefinitionVersion>
+     <RuntimeIdGraphDefinitionFile>$(PackagesDir)/microsoft.netcore.platforms/$(RuntimeIdGraphDefinitionVersion)/runtime.json</RuntimeIdGraphDefinitionFile>
+ 
+     <!-- This link should be updated for each release milestone, currently this points to 1.1.0-beta -->
+@@ -168,7 +168,7 @@
+ 
+     <!-- Define packaging attributes for cross target components -->
+     <HasCrossTargetComponents Condition="'$(TargetsWindows)' == 'true' and ('$(PackagePlatform)' =='arm64' or '$(PackagePlatform)' =='arm')">true</HasCrossTargetComponents>
+-    <HasCrossTargetComponents Condition="'$(TargetsLinux)' == 'true' and '$(PackagePlatform)' =='arm' and '$(__DoCrossArchBuild)' == '1'">true</HasCrossTargetComponents>
++    <HasCrossTargetComponents Condition="'$(TargetsLinux)' == 'true' and ('$(PackagePlatform)' =='arm64' or '$(PackagePlatform)' =='arm') and '$(__DoCrossArchBuild)' == '1'">true</HasCrossTargetComponents>
+     <CrossTargetComponentFolder Condition="'$(PackagePlatform)' == 'arm64'">x64</CrossTargetComponentFolder>
+     <CrossTargetComponentFolder Condition="'$(PackagePlatform)' == 'arm'">x86</CrossTargetComponentFolder>
+ 
+-- 
+2.7.4
+
