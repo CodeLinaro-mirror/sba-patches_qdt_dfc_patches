@@ -1,17 +1,17 @@
-From 8fdc72416ebcb7ad0dca94a6f6de11ab451ed815 Mon Sep 17 00:00:00 2001
+From d3f88a9d52da70f1affde8fa4b61ccad1d76809a Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Fri, 30 Mar 2018 14:56:14 -0400
 Subject: [PATCH] [Arm64] Add x64_arm64 crossgen to tools package
 
 ---
- build.sh                            | 3 +++
+ build.sh                            | 5 +++++
  buildpipeline/pipelines.json        | 4 +++-
  dir.props                           | 2 +-
  src/pal/tools/gen-buildsys-clang.sh | 2 +-
- 4 files changed, 8 insertions(+), 3 deletions(-)
+ 4 files changed, 10 insertions(+), 3 deletions(-)
 
 diff --git a/build.sh b/build.sh
-index 1cb0d7e..f132708 100755
+index 1cb0d7e..d43a790 100755
 --- a/build.sh
 +++ b/build.sh
 @@ -341,6 +341,9 @@ build_cross_arch_component()
@@ -24,6 +24,15 @@ index 1cb0d7e..f132708 100755
      else
          # not supported
          return
+@@ -471,6 +474,8 @@ build_CoreLib()
+     elif [ $__DoCrossArchBuild == 1 ]; then
+        if [[ ( "$__CrossArch" == "x86" ) && ( "$__BuildArch" == "arm" ) ]]; then
+            build_CoreLib_ni "$__CrossComponentBinDir/crossgen"
++       elif [[ ( "$__HostArch" == "x64" ) && ( "$__BuildArch" == "arm64" ) ]]; then
++           build_CoreLib_ni "$__CrossComponentBinDir/crossgen"
+        fi
+     fi
+ }
 diff --git a/buildpipeline/pipelines.json b/buildpipeline/pipelines.json
 index 94370ed..4c76859 100644
 --- a/buildpipeline/pipelines.json
