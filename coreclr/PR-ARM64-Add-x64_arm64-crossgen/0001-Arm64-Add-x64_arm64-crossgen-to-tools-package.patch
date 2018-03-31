@@ -1,16 +1,17 @@
-From 0833046f35bbbf3a40ba697f8bd1a35473d1c9e9 Mon Sep 17 00:00:00 2001
+From 8fdc72416ebcb7ad0dca94a6f6de11ab451ed815 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Fri, 30 Mar 2018 14:56:14 -0400
 Subject: [PATCH] [Arm64] Add x64_arm64 crossgen to tools package
 
 ---
- build.sh                     | 3 +++
- buildpipeline/pipelines.json | 4 +++-
- dir.props                    | 2 +-
- 3 files changed, 7 insertions(+), 2 deletions(-)
+ build.sh                            | 3 +++
+ buildpipeline/pipelines.json        | 4 +++-
+ dir.props                           | 2 +-
+ src/pal/tools/gen-buildsys-clang.sh | 2 +-
+ 4 files changed, 8 insertions(+), 3 deletions(-)
 
 diff --git a/build.sh b/build.sh
-index 1cb0d7e..edee4b4 100755
+index 1cb0d7e..f132708 100755
 --- a/build.sh
 +++ b/build.sh
 @@ -341,6 +341,9 @@ build_cross_arch_component()
@@ -18,8 +19,8 @@ index 1cb0d7e..edee4b4 100755
              export CROSSCOMPILE=1
          fi
 +    elif [[ ("$__BuildArch" == "arm64") && "$__CrossArch" == "x64" ]]; then
-+         unset CROSSCOMPILE
-+         __SkipCrossArchBuild=0
++        export CROSSCOMPILE=0
++        __SkipCrossArchBuild=0
      else
          # not supported
          return
@@ -51,6 +52,19 @@ index ff30184..1b3329f 100644
      <CrossTargetComponentFolder Condition="'$(PackagePlatform)' == 'arm64'">x64</CrossTargetComponentFolder>
      <CrossTargetComponentFolder Condition="'$(PackagePlatform)' == 'arm'">x86</CrossTargetComponentFolder>
  
+diff --git a/src/pal/tools/gen-buildsys-clang.sh b/src/pal/tools/gen-buildsys-clang.sh
+index 132be93..776677a 100755
+--- a/src/pal/tools/gen-buildsys-clang.sh
++++ b/src/pal/tools/gen-buildsys-clang.sh
+@@ -129,7 +129,7 @@ fi
+ if [[ -n "$CROSSCOMPONENT" ]]; then
+     cmake_extra_defines="$cmake_extra_defines -DCLR_CROSS_COMPONENTS_BUILD=1"
+ fi
+-if [[ -n "$CROSSCOMPILE" ]]; then
++if [ "$CROSSCOMPILE" == "1" ]; then
+     if ! [[ -n "$ROOTFS_DIR" ]]; then
+         echo "ROOTFS_DIR not set for crosscompile"
+         exit 1
 -- 
 2.7.4
 
