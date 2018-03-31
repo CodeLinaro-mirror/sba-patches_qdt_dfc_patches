@@ -1,4 +1,4 @@
-From d3f88a9d52da70f1affde8fa4b61ccad1d76809a Mon Sep 17 00:00:00 2001
+From 8140a9d705b0332c42ea557ccb6485eadb6bcd5a Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Fri, 30 Mar 2018 14:56:14 -0400
 Subject: [PATCH] [Arm64] Add x64_arm64 crossgen to tools package
@@ -8,7 +8,8 @@ Subject: [PATCH] [Arm64] Add x64_arm64 crossgen to tools package
  buildpipeline/pipelines.json        | 4 +++-
  dir.props                           | 2 +-
  src/pal/tools/gen-buildsys-clang.sh | 2 +-
- 4 files changed, 10 insertions(+), 3 deletions(-)
+ src/tools/crossgen/crossgen.cpp     | 4 ++--
+ 5 files changed, 12 insertions(+), 5 deletions(-)
 
 diff --git a/build.sh b/build.sh
 index 1cb0d7e..d43a790 100755
@@ -74,6 +75,23 @@ index 132be93..776677a 100755
      if ! [[ -n "$ROOTFS_DIR" ]]; then
          echo "ROOTFS_DIR not set for crosscompile"
          exit 1
+diff --git a/src/tools/crossgen/crossgen.cpp b/src/tools/crossgen/crossgen.cpp
+index 2c7f76e..345de53 100644
+--- a/src/tools/crossgen/crossgen.cpp
++++ b/src/tools/crossgen/crossgen.cpp
+@@ -834,10 +834,10 @@ int _cdecl wmain(int argc, __in_ecount(argc) WCHAR **argv)
+     bool fCompilingMscorlib = StringEndsWith((LPWSTR)pwzFilename, CoreLibName_IL_W);
+ 
+ // Disable fragile NGen when compiling Mscorlib for ARM.
+-#ifndef _TARGET_ARM_
++#if !(defined(_TARGET_ARM_) || defined(_TARGET_ARM64_))
+     if (fCompilingMscorlib)
+         dwFlags &= ~NGENWORKER_FLAGS_READYTORUN;
+-#endif // _TARGET_ARM_
++#endif // !(_TARGET_ARM_ || _TARGET_ARM64_)
+ 
+     if(pwzPlatformAssembliesPaths != nullptr)
+     {
 -- 
 2.7.4
 
