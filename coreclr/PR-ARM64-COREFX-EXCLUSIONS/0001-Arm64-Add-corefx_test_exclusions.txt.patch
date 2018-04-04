@@ -1,19 +1,19 @@
-From 0299141247d4205f4ab760212723b00f710e79f1 Mon Sep 17 00:00:00 2001
+From 066d3b10fc9160890484c297e066bbdfcc1fcd24 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 3 Apr 2018 20:57:30 -0400
 Subject: [PATCH] [Arm64] Add corefx_test_exclusions.txt
 
 ---
- tests/arm64/corefx_test_exclusions.txt | 18 ++++++++++++++++++
- 1 file changed, 18 insertions(+)
+ tests/arm64/corefx_test_exclusions.txt | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
  create mode 100644 tests/arm64/corefx_test_exclusions.txt
 
 diff --git a/tests/arm64/corefx_test_exclusions.txt b/tests/arm64/corefx_test_exclusions.txt
 new file mode 100644
-index 0000000..3093e5d
+index 0000000..3aabecd
 --- /dev/null
 +++ b/tests/arm64/corefx_test_exclusions.txt
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,26 @@
 +Invariant.Tests
 +System.Diagnostics.Process.Tests
 +System.IO.FileSystem.Tests
@@ -26,12 +26,20 @@ index 0000000..3093e5d
 +System.Security.Cryptography.Primitives.Tests
 +System.Text.Encoding.CodePages.Tests
 +System.Threading.Channels.Tests
-+System.Threading.Channels.Tests
 +System.Threading.Tasks.Dataflow.Tests
 +System.Threading.Tasks.Tests
++System.Threading.Thread.Tests
 +System.IO.Pipes.Tests
 +System.ValueTuple.Tests
 +System.Xml.RW.XmlConvert.Tests
++System.Net.HttpListener.Tests
++System.Net.Mail.Functional.Tests
++System.Net.NetworkInformation.Functional.Tests
++System.Net.Requests.Tests
++System.Net.Security.Tests
++System.Net.Sockets.Tests
++System.Net.WebClient.Tests
++System.Net.WebSockets.Client.Tests
 -- 
 2.7.4
 
