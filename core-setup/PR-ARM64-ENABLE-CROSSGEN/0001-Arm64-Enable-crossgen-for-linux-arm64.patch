@@ -1,4 +1,4 @@
-From c636cf1a1bd49fa1f4aea1a90cec2da595fa9995 Mon Sep 17 00:00:00 2001
+From 529d68bb6b1595a88b997ca471bf907e83f5e36c Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Fri, 30 Mar 2018 13:41:00 -0400
 Subject: [PATCH] [Arm64] Enable crossgen for linux-arm64
