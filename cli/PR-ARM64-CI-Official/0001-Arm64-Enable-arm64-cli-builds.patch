@@ -1,4 +1,4 @@
-From d6aea13d880edb47c410646f3c76bf30f587e2cf Mon Sep 17 00:00:00 2001
+From ed35c638fb86e2c796b7732e8459b98b926eaad9 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Sun, 25 Mar 2018 15:48:16 -0400
 Subject: [PATCH] [Arm64] Enable arm64 cli builds
