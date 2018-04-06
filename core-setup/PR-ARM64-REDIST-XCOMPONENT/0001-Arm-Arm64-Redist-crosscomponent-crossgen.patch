@@ -1,0 +1,43 @@
+From 4394da6c45da35faa55144d80f1a654db296ef8c Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Fri, 6 Apr 2018 09:37:41 -0400
+Subject: [PATCH] [Arm/Arm64] Redist crosscomponent crossgen
+
+---
+ .../Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj    | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj b/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj
+index c66fd4f..cf37459 100644
+--- a/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj
++++ b/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj
+@@ -135,6 +135,11 @@
+ 
+   <!-- Fetches all the file items from the packages that we want to redist -->
+   <Target Name="GetFilesFromPackages" DependsOnTargets="GetPackagePaths">
++    <PropertyGroup>
++      <_crossDir Condition="'$(TargetArchitecture)' == 'arm'">/x86_arm</_crossDir>
++      <_crossDir Condition="'$(TargetArchitecture)' == 'arm64'">/x64_arm64</_crossDir>
++    </PropertyGroup>
++
+     <ItemGroup Condition="'$(NuGetRuntimeIdentifier)' != ''">
+       <!-- RID-specific: include all runtime files -->
+       <FilesToPackage Include="@(ReferenceCopyLocalPaths)">
+@@ -146,10 +151,13 @@
+         <TargetPath Condition="'%(FilesToPackage.IsNative)' != 'true'">runtimes/$(NuGetRuntimeIdentifier)/lib/$(PackageTargetFramework)</TargetPath>
+         <TargetPath Condition="'%(FilesToPackage.IsNative)' == 'true'">runtimes/$(NuGetRuntimeIdentifier)/native</TargetPath>
+       </FilesToPackage>
+-      <FilesToPackage Include="$(_runtimePackagePath)/tools/*.*">
++      <FilesToPackage Include="$(_runtimePackagePath)/tools/**/*.*">
+         <NuGetPackageId>$(_runtimePackageId)</NuGetPackageId>
+         <TargetPath>tools</TargetPath>
+       </FilesToPackage>
++      <FilesToPackage Condition="'$(_crossDir)' != ''" Include="$(_jitPackagePath)/runtimes$(_crossDir)/**/*.*">
++        <TargetPath>runtimes$(_crossDir)</TargetPath>
++      </FilesToPackage>
+     </ItemGroup>
+ 
+     <ItemGroup Condition="'$(NuGetRuntimeIdentifier)' == ''">
+-- 
+2.7.4
+
