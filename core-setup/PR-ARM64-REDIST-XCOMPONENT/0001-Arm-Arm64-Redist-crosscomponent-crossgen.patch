@@ -1,17 +1,17 @@
-From 712ce9037cc1f17ab0d2659f8a42fac8589c9624 Mon Sep 17 00:00:00 2001
+From 129cd3fbd000c6256559b2f427f067f6a768ebd9 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Fri, 6 Apr 2018 09:37:41 -0400
 Subject: [PATCH] [Arm/Arm64] Redist crosscomponent crossgen
 
 ---
- .../Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj       | 8 ++++++--
- 1 file changed, 6 insertions(+), 2 deletions(-)
+ .../Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj    | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
 
 diff --git a/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj b/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj
-index c66fd4f..e37ecdc 100644
+index c66fd4f..98ebd62 100644
 --- a/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj
 +++ b/src/pkg/projects/Microsoft.NETCore.App/src/Microsoft.NETCore.App.depproj
-@@ -146,9 +146,13 @@
+@@ -146,9 +146,15 @@
          <TargetPath Condition="'%(FilesToPackage.IsNative)' != 'true'">runtimes/$(NuGetRuntimeIdentifier)/lib/$(PackageTargetFramework)</TargetPath>
          <TargetPath Condition="'%(FilesToPackage.IsNative)' == 'true'">runtimes/$(NuGetRuntimeIdentifier)/native</TargetPath>
        </FilesToPackage>
@@ -21,9 +21,11 @@ index c66fd4f..e37ecdc 100644
          <NuGetPackageId>$(_runtimePackageId)</NuGetPackageId>
 -        <TargetPath>tools</TargetPath>
 +        <TargetPath>tools/%(RecursiveDir)</TargetPath>
++        <IsNative>true</IsNative>
 +      </FilesToPackage>
 +      <FilesToPackage Condition="'$(_crossDir)' != ''" Include="$(_jitPackagePath)/runtimes$(_crossDir)/native/*.*">
 +        <TargetPath>runtimes$(_crossDir)/native</TargetPath>
++        <IsNative>true</IsNative>
        </FilesToPackage>
      </ItemGroup>
  
