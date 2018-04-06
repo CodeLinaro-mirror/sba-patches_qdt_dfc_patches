@@ -1,27 +1,31 @@
-From 058326d56531a38294182c2e3d6682d1ed7d74b8 Mon Sep 17 00:00:00 2001
+From 4bb94d0ea05833e2670b0289cddb0ef3a7f54a2d Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 5 Apr 2018 00:53:52 -0400
 Subject: [PATCH] [Arm64] Add crosscomponent crossgen
 
 ---
- build/CrossGen.props     | 3 ++-
+ build/CrossGen.props     | 7 +++++--
  src/redist/redist.csproj | 2 +-
- 2 files changed, 3 insertions(+), 2 deletions(-)
+ 2 files changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/build/CrossGen.props b/build/CrossGen.props
-index 6a59076..7e42d7e 100644
+index 6a59076..355405b 100644
 --- a/build/CrossGen.props
 +++ b/build/CrossGen.props
-@@ -1,7 +1,8 @@
+@@ -1,8 +1,11 @@
  <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <PropertyGroup>
      <RuntimeNETCoreAppPackageName>runtime.$(SharedFrameworkRid).microsoft.netcore.app</RuntimeNETCoreAppPackageName>
 -    <CrossgenPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/tools/crossgen$(ExeExtension)</CrossgenPath>
+-    <LibCLRJitPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/runtimes/$(SharedFrameworkRid)/native/$(DynamicLibPrefix)clrjit$(DynamicLibExtension)</LibCLRJitPath>
 +    <_crossDir Condition="'$(Architecture)' == 'arm64'">/x64_arm64</_crossDir>
 +    <CrossgenPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/tools$(_crossDir)/crossgen$(ExeExtension)</CrossgenPath>
-     <LibCLRJitPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/runtimes/$(SharedFrameworkRid)/native/$(DynamicLibPrefix)clrjit$(DynamicLibExtension)</LibCLRJitPath>
++    <LibCLRJitRid Condition="'$(Architecture)' != 'arm64'">$(SharedFrameworkRid)</LibCLRJitRid>
++    <LibCLRJitRid Condition="'$(Architecture)' == 'arm64'">x64_arm64</LibCLRJitRid>
++    <LibCLRJitPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/runtimes/$(LibCLRJitRid)/native/$(DynamicLibPrefix)clrjit$(DynamicLibExtension)</LibCLRJitPath>
      <SharedFrameworkNameVersionPath>$(OutputDirectory)/shared/$(SharedFrameworkName)/$(MicrosoftNETCoreAppPackageVersion)</SharedFrameworkNameVersionPath>
    </PropertyGroup>
+ </Project>
 diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
 index cd3ca22..2ab23ab 100644
 --- a/src/redist/redist.csproj
