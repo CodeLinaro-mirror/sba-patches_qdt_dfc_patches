@@ -1,0 +1,40 @@
+From 058326d56531a38294182c2e3d6682d1ed7d74b8 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 5 Apr 2018 00:53:52 -0400
+Subject: [PATCH] [Arm64] Add crosscomponent crossgen
+
+---
+ build/CrossGen.props     | 3 ++-
+ src/redist/redist.csproj | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/build/CrossGen.props b/build/CrossGen.props
+index 6a59076..7e42d7e 100644
+--- a/build/CrossGen.props
++++ b/build/CrossGen.props
+@@ -1,7 +1,8 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <RuntimeNETCoreAppPackageName>runtime.$(SharedFrameworkRid).microsoft.netcore.app</RuntimeNETCoreAppPackageName>
+-    <CrossgenPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/tools/crossgen$(ExeExtension)</CrossgenPath>
++    <_crossDir Condition="'$(Architecture)' == 'arm64'">/x64_arm64</_crossDir>
++    <CrossgenPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/tools$(_crossDir)/crossgen$(ExeExtension)</CrossgenPath>
+     <LibCLRJitPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/runtimes/$(SharedFrameworkRid)/native/$(DynamicLibPrefix)clrjit$(DynamicLibExtension)</LibCLRJitPath>
+     <SharedFrameworkNameVersionPath>$(OutputDirectory)/shared/$(SharedFrameworkName)/$(MicrosoftNETCoreAppPackageVersion)</SharedFrameworkNameVersionPath>
+   </PropertyGroup>
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index cd3ca22..2ab23ab 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -218,7 +218,7 @@
+   </Target>
+ 
+   <Target Name="CrossgenPublishDir"
+-          Condition=" '$(DISABLE_CROSSGEN)' == '' And !$(Architecture.StartsWith('arm')) "
++          Condition=" '$(DISABLE_CROSSGEN)' == '' And !('$(Architecture)' == 'arm') "
+           AfterTargets="PublishSdks">
+     <ItemGroup>
+       <RoslynFiles Include="$(PublishDir)Roslyn\bincore\**\*" />
+-- 
+2.7.4
+
