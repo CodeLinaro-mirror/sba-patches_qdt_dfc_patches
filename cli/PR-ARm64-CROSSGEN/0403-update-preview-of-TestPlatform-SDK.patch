@@ -1,0 +1,25 @@
+From ececae3ecd5113fbaa0c3e5373d5167f73a8aa07 Mon Sep 17 00:00:00 2001
+From: Mayank Bansal <maban@microsoft.com>
+Date: Mon, 11 Dec 2017 19:40:10 +0530
+Subject: [PATCH] update preview of TestPlatform SDK
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 412fb9a..368669a 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -42,7 +42,7 @@
+     <NuGetPackagingPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetPackagingPackageVersion>
+     <NuGetProjectModelPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetProjectModelPackageVersion>
+     <NuGetVersioningPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetVersioningPackageVersion>
+-    <MicrosoftNETTestSdkPackageVersion>15.5.0</MicrosoftNETTestSdkPackageVersion>
++    <MicrosoftNETTestSdkPackageVersion>15.6.0-preview-20171211-02</MicrosoftNETTestSdkPackageVersion>
+     <MicrosoftTestPlatformCLIPackageVersion>$(MicrosoftNETTestSdkPackageVersion)</MicrosoftTestPlatformCLIPackageVersion>
+     <MicrosoftTestPlatformBuildPackageVersion>$(MicrosoftNETTestSdkPackageVersion)</MicrosoftTestPlatformBuildPackageVersion>
+     <XliffTasksPackageVersion>0.2.0-beta-000042</XliffTasksPackageVersion>
+-- 
+2.7.4
+

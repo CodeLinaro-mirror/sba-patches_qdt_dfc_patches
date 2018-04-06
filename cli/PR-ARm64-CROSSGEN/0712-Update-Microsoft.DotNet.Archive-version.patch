@@ -1,0 +1,25 @@
+From 309be9c10d1cb2bd81b025efb5cbcab1515ff10c Mon Sep 17 00:00:00 2001
+From: John Luo <johluo@microsoft.com>
+Date: Wed, 28 Feb 2018 12:19:27 -0800
+Subject: [PATCH] Update Microsoft.DotNet.Archive version
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 258fd2e..24d940c 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -33,7 +33,7 @@
+     <MicrosoftDotNetCliCommandLinePackageVersion>0.1.1-alpha-174</MicrosoftDotNetCliCommandLinePackageVersion>
+     <MicrosoftDotNetProjectJsonMigrationPackageVersion>1.2.1-alpha-002133</MicrosoftDotNetProjectJsonMigrationPackageVersion>
+     <MicrosoftDotNetToolsMigrateCommandPackageVersion>$(MicrosoftDotNetProjectJsonMigrationPackageVersion)</MicrosoftDotNetToolsMigrateCommandPackageVersion>
+-    <MicrosoftDotNetArchivePackageVersion>0.2.0-beta-62606-02</MicrosoftDotNetArchivePackageVersion>
++    <MicrosoftDotNetArchivePackageVersion>0.2.0-beta-62628-01</MicrosoftDotNetArchivePackageVersion>
+     <MicrosoftDiaSymReaderNativePackageVersion>1.6.0-beta2-25304</MicrosoftDiaSymReaderNativePackageVersion>
+     <NuGetBuildTasksPackageVersion>4.7.0-preview1-4927</NuGetBuildTasksPackageVersion>
+     <NuGetBuildTasksPackPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetBuildTasksPackPackageVersion>
+-- 
+2.7.4
+

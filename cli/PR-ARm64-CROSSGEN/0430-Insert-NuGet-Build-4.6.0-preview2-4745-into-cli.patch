@@ -1,0 +1,25 @@
+From 5a52a063b8fc69f42c75aaa2110ab63feaa3f698 Mon Sep 17 00:00:00 2001
+From: NuGet Team Bot <support@nuget.org>
+Date: Tue, 19 Dec 2017 09:01:28 -0800
+Subject: [PATCH] Insert NuGet Build 4.6.0-preview2-4745 into cli
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index ce29f30..dd7b880 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -33,7 +33,7 @@
+     <MicrosoftDotNetToolsMigrateCommandPackageVersion>$(MicrosoftDotNetProjectJsonMigrationPackageVersion)</MicrosoftDotNetToolsMigrateCommandPackageVersion>
+     <MicrosoftDotNetArchivePackageVersion>0.2.0-beta-000059</MicrosoftDotNetArchivePackageVersion>
+     <MicrosoftDiaSymReaderNativePackageVersion>1.6.0-beta2-25304</MicrosoftDiaSymReaderNativePackageVersion>
+-    <NuGetBuildTasksPackageVersion>4.5.0-rtm-4651</NuGetBuildTasksPackageVersion>
++    <NuGetBuildTasksPackageVersion>4.6.0-preview2-4745</NuGetBuildTasksPackageVersion>
+     <NuGetBuildTasksPackPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetBuildTasksPackPackageVersion>
+     <NuGetCommonPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetCommonPackageVersion>
+     <NuGetCommandLineXPlatPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetCommandLineXPlatPackageVersion>
+-- 
+2.7.4
+

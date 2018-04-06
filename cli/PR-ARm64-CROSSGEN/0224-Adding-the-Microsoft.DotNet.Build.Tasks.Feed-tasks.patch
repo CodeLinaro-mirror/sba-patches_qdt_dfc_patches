@@ -1,0 +1,24 @@
+From 12461752407155db4eba73236b02f302333d9774 Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Wed, 25 Oct 2017 10:47:33 -0700
+Subject: [PATCH] Adding the Microsoft.DotNet.Build.Tasks.Feed tasks
+
+---
+ Directory.Build.props | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Directory.Build.props b/Directory.Build.props
+index f262291..a75ddc8 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -24,6 +24,7 @@ tools\TestAssetsDependencies\TestAssetsDependencies.csproj
+     <RelativeCLIBuildBinaries>build_projects/dotnet-cli-build/bin</RelativeCLIBuildBinaries>
+     <RelativeCLIBuildDllName>dotnet-cli-build.dll</RelativeCLIBuildDllName>
+     <CLIBuildDll>$(RepoRoot)/$(RelativeCLIBuildBinaries)/$(RelativeCLIBuildDllName)</CLIBuildDll>
++    <BuildTasksFeedDll>$(RepoRoot)/build_projects/dotnet-cli-build/bin/Microsoft.DotNet.Build.Tasks.Feed.dll</BuildTasksFeedDll>
+ 
+     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+     <DisableImplicitPackageTargetFallback>true</DisableImplicitPackageTargetFallback>
+-- 
+2.7.4
+

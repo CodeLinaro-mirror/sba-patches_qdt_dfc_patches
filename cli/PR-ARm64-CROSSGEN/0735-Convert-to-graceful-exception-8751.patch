@@ -1,0 +1,376 @@
+From 3861fc1700f91f4dc9a274fc77fbcff89a6bf6f2 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Thu, 8 Mar 2018 15:49:16 -0800
+Subject: [PATCH] Convert to graceful exception (#8751)
+
+---
+ .../GracefulException.cs                           | 19 +++++++++
+ src/dotnet/DotNetTopLevelCommandBase.cs            | 17 +++++---
+ .../dotnet-install-tool/InstallToolCommand.cs      | 44 ++++++++++----------
+ .../dotnet-uninstall/tool/UninstallToolCommand.cs  | 43 +++++++++++---------
+ .../CommandTests/InstallToolCommandTests.cs        | 47 +++++++++-------------
+ .../CommandTests/UninstallToolCommandTests.cs      | 29 +++++--------
+ 6 files changed, 106 insertions(+), 93 deletions(-)
+
+diff --git a/src/Microsoft.DotNet.Cli.Utils/GracefulException.cs b/src/Microsoft.DotNet.Cli.Utils/GracefulException.cs
+index 50ab33a..835faa3 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/GracefulException.cs
++++ b/src/Microsoft.DotNet.Cli.Utils/GracefulException.cs
+@@ -2,16 +2,35 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
++using System.Collections.Generic;
++using System.Linq;
+ 
+ namespace Microsoft.DotNet.Cli.Utils
+ {
+     public class GracefulException : Exception
+     {
++        public bool IsUserError { get; } = true;
++        public string VerboseMessage { get; } = string.Empty;
++
+         public GracefulException(string message) : base(message)
+         {
+             Data.Add(ExceptionExtensions.CLI_User_Displayed_Exception, true);
+         }
+ 
++
++        public GracefulException(IEnumerable<string> messages, IEnumerable<string> verboseMessages = null,
++            bool isUserError = true)
++            : base(string.Join(Environment.NewLine, messages))
++        {
++            IsUserError = isUserError;
++            if (verboseMessages != null)
++            {
++                VerboseMessage = string.Join(Environment.NewLine, VerboseMessage);
++            }
++
++            Data.Add(ExceptionExtensions.CLI_User_Displayed_Exception, true);
++        }
++
+         public GracefulException(string format, params string[] args) : this(string.Format(format, args))
+         {
+         }
+diff --git a/src/dotnet/DotNetTopLevelCommandBase.cs b/src/dotnet/DotNetTopLevelCommandBase.cs
+index bc2fba3..6aea4ff 100644
+--- a/src/dotnet/DotNetTopLevelCommandBase.cs
++++ b/src/dotnet/DotNetTopLevelCommandBase.cs
+@@ -42,19 +42,26 @@ public int RunCommand(string[] args)
+             }
+             catch (KeyNotFoundException)
+             {
+-                return ReportError(CommonLocalizableStrings.RequiredCommandNotPassed);
++                Reporter.Error.WriteLine(CommonLocalizableStrings.RequiredCommandNotPassed.Red());
++                ParseResult.ShowHelp();
++                return 1;
+             }
+             catch (GracefulException e)
+             {
+-                return ReportError(e.Message);
+-            }
++                if (Reporter.IsVerbose)
++                {
++                    Reporter.Error.WriteLine(e.VerboseMessage.Red());
+                 }
+                 
+-        private int ReportError(string errorMessage)
++                Reporter.Error.WriteLine(e.Message.Red());
++                
++                if (e.IsUserError)
+                 {
+-            Reporter.Error.WriteLine(errorMessage.Red());
+                     ParseResult.ShowHelp();
++                }
++
+                 return 1;
+             }
+         }
++    }
+ }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+index 43abd0b..a05f85b 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+@@ -163,43 +163,41 @@ public override int Execute()
+             }
+             catch (ToolPackageException ex)
+             {
+-                if (Reporter.IsVerbose)
++                throw new GracefulException(
++                    messages: new[]
+                     {
+-                    Reporter.Verbose.WriteLine(ex.ToString().Red());
+-                }
+-
+-                _errorReporter.WriteLine(ex.Message.Red());
+-                _errorReporter.WriteLine(string.Format(LocalizableStrings.ToolInstallationFailed, _packageId).Red());
+-                return 1;
++                        ex.Message,
++                        string.Format(LocalizableStrings.ToolInstallationFailed, _packageId),
++                    },
++                    verboseMessages: new[] {ex.ToString()},
++                    isUserError: false);
+             }
+             catch (ToolConfigurationException ex)
+             {
+-                if (Reporter.IsVerbose)
++                throw new GracefulException(
++                    messages: new[]
+                     {
+-                    Reporter.Verbose.WriteLine(ex.ToString().Red());
+-                }
+-
+-                _errorReporter.WriteLine(
+                         string.Format(
+                             LocalizableStrings.InvalidToolConfiguration,
+-                        ex.Message).Red());
+-                _errorReporter.WriteLine(string.Format(LocalizableStrings.ToolInstallationFailedContactAuthor, _packageId).Red());
+-                return 1;
++                            ex.Message),
++                        string.Format(LocalizableStrings.ToolInstallationFailedContactAuthor, _packageId)
++                    },
++                    verboseMessages: new[] {ex.ToString()},
++                    isUserError: false);
+             }
+             catch (ShellShimException ex)
+             {
+-                if (Reporter.IsVerbose)
++                throw new GracefulException(
++                    messages: new[]
+                     {
+-                    Reporter.Verbose.WriteLine(ex.ToString().Red());
+-                }
+-
+-                _errorReporter.WriteLine(
+                         string.Format(
+                             LocalizableStrings.FailedToCreateToolShim,
+                             _packageId,
+-                        ex.Message).Red());
+-                _errorReporter.WriteLine(string.Format(LocalizableStrings.ToolInstallationFailed, _packageId).Red());
+-                return 1;
++                            ex.Message),
++                        string.Format(LocalizableStrings.ToolInstallationFailed, _packageId)
++                    },
++                    verboseMessages: new[] {ex.ToString()},
++                    isUserError: false);
+             }
+         }
+     }
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs b/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
+index 063686b..15268bc 100644
+--- a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
+@@ -74,20 +74,26 @@ public override int Execute()
+                 package = toolPackageStore.EnumeratePackageVersions(packageId).SingleOrDefault();
+                 if (package == null)
+                 {
+-                    _errorReporter.WriteLine(
++                    throw new GracefulException(
++                        messages: new[]
++                        {
+                             string.Format(
+                                 LocalizableStrings.ToolNotInstalled,
+-                            packageId).Red());
+-                    return 1;
++                                packageId),
++                        },
++                    isUserError: false);
+                 }
+             }
+             catch (InvalidOperationException)
+             {
+-                _errorReporter.WriteLine(
++                throw new GracefulException(
++                        messages: new[]
++                        {
+                             string.Format(
+                         LocalizableStrings.ToolHasMultipleVersionsInstalled,
+-                        packageId).Red());
+-                return 1;
++                        packageId),
++                        },
++                    isUserError: false);
+             }
+ 
+             try
+@@ -115,27 +121,26 @@ public override int Execute()
+             }
+             catch (ToolPackageException ex)
+             {
+-                if (Reporter.IsVerbose)
++                throw new GracefulException(
++                    messages: new[]
+                     {
+-                    Reporter.Verbose.WriteLine(ex.ToString().Red());
+-                }
+-
+-                _errorReporter.WriteLine(ex.Message.Red());
+-                return 1;
++                      ex.Message
++                    },
++                    verboseMessages: new[] { ex.ToString() },
++                    isUserError: false);
+             }
+             catch (Exception ex) when (ex is ToolConfigurationException || ex is ShellShimException)
+             {
+-                if (Reporter.IsVerbose)
++                throw new GracefulException(
++                    messages: new[]
+                     {
+-                    Reporter.Verbose.WriteLine(ex.ToString().Red());
+-                }
+-
+-                _errorReporter.WriteLine(
+                       string.Format(
+                         LocalizableStrings.FailedToUninstallTool,
+                         packageId,
+-                        ex.Message).Red());
+-                return 1;
++                        ex.Message)
++                    },
++                    verboseMessages: new[] { ex.ToString() },
++                    isUserError: false);
+             }
+         }
+     }
+diff --git a/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs b/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
+index fd6094c..902c72d 100644
+--- a/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
+@@ -152,14 +152,10 @@ public void GivenFailedPackageInstallWhenRunWithPackageIdItShouldFail()
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(1);
++            Action a = () => installToolCommand.Execute();
+ 
+-            _reporter
+-                .Lines
+-                .Should()
+-                .Equal(
+-                    "Simulated error".Red(),
+-                    string.Format(LocalizableStrings.ToolInstallationFailed, PackageId).Red());
++            a.ShouldThrow<GracefulException>().And.Message
++                .Should().Contain(string.Format(LocalizableStrings.ToolInstallationFailed, PackageId));
+ 
+             _fileSystem.Directory.Exists(Path.Combine(PathToPlacePackages, PackageId)).Should().BeFalse();
+         }
+@@ -177,13 +173,10 @@ public void GivenCreateShimItShouldHaveNoBrokenFolderOnDisk()
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(1);
++            Action a = () => installToolCommand.Execute();
+ 
+-            _reporter
+-                .Lines[0]
+-                .Should()
+-                .Contain(
+-                    string.Format(
++            a.ShouldThrow<GracefulException>().And.Message
++                .Should().Contain(string.Format(
+                     CommonLocalizableStrings.ShellShimConflict,
+                     ProjectRestorerMock.FakeCommandName));
+ 
+@@ -205,16 +198,15 @@ public void GivenInCorrectToolConfigurationWhenRunWithPackageIdItShouldFail()
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(1);
++            Action a = () => installToolCommand.Execute();
+ 
+-            _reporter
+-                .Lines
+-                .Should()
+-                .Equal(
++            a.ShouldThrow<GracefulException>().And.Message
++                .Should().Contain(
+                     string.Format(
+                         LocalizableStrings.InvalidToolConfiguration,
+-                        "Simulated error").Red(),
+-                    string.Format(LocalizableStrings.ToolInstallationFailedContactAuthor, PackageId).Red());
++                        "Simulated error") + Environment.NewLine +
++                    string.Format(LocalizableStrings.ToolInstallationFailedContactAuthor, PackageId)
++                );
+         }
+ 
+         [Fact]
+@@ -330,15 +322,14 @@ public void WhenRunWithoutAMatchingRangeItShouldFail()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(1);
++            Action a = () => installToolCommand.Execute();
+ 
+-            _reporter
+-                .Lines
+-                .Should()
+-                .Equal(
+-                    $"Error: failed to restore package {PackageId}.", // From mock implementation, not localized
+-                    LocalizableStrings.ToolInstallationRestoreFailed.Red(),
+-                    string.Format(LocalizableStrings.ToolInstallationFailed, PackageId).Red());
++            a.ShouldThrow<GracefulException>().And.Message
++                .Should().Contain(
++                    LocalizableStrings.ToolInstallationRestoreFailed +
++                    Environment.NewLine + string.Format(LocalizableStrings.ToolInstallationFailed, PackageId));
++
++            _fileSystem.Directory.Exists(Path.Combine(PathToPlacePackages, PackageId)).Should().BeFalse();
+         }
+ 
+          [Fact]
+diff --git a/test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs b/test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs
+index 6d62c97..813a70e 100644
+--- a/test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs
+@@ -49,15 +49,13 @@ public void GivenANonExistentPackageItErrors()
+             var packageId = "does.not.exist";
+             var command = CreateUninstallCommand($"-g {packageId}");
+ 
+-            command.Execute().Should().Be(1);
+-            _reporter.Lines.Count.Should().Be(1);
++            Action a = () => command.Execute();
+ 
+-            _reporter
+-                .Lines[0]
+-                .Should()
+-                .Be(string.Format(
++            a.ShouldThrow<GracefulException>().And.Message
++                .Should().Contain(
++                    string.Format(
+                     LocalizableStrings.ToolNotInstalled,
+-                    packageId).Red());
++                    packageId));
+         }
+ 
+         [Fact]
+@@ -125,20 +123,15 @@ public void GivenAFailureToUninstallItLeavesItInstalled()
+             _fileSystem.Directory.Exists(packageDirectory.Value).Should().BeTrue();
+             _fileSystem.File.Exists(shimPath).Should().BeTrue();
+ 
+-            _reporter.Lines.Clear();
+-
+-            CreateUninstallCommand(
++            Action a = () => CreateUninstallCommand(
+                 options: $"-g {PackageId}",
+                 uninstallCallback: () => throw new IOException("simulated error"))
+-                .Execute()
+-                .Should()
+-                .Be(1);
++                .Execute();
+ 
+-            _reporter
+-                .Lines
+-                .Single()
+-                .Should()
+-                .Contain(string.Format(
++            a.ShouldThrow<GracefulException>()
++                .And.Message
++                .Should().Contain(
++                    string.Format(
+                     CommonLocalizableStrings.FailedToUninstallToolPackage,
+                     PackageId,
+                     "simulated error"));
+-- 
+2.7.4
+

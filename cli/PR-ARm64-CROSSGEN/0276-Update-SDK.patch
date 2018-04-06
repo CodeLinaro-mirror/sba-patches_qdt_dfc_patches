@@ -1,0 +1,25 @@
+From 5d2c5f99433fd8dc32559bedc6fcb3db32da0941 Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Fri, 10 Nov 2017 10:56:54 -0800
+Subject: [PATCH] Update SDK
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 6b942e8..7f87782 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -13,7 +13,7 @@
+     <!-- We'll usually want to keep these versions in sync, but we may want to diverge in some
+          cases, so use separate properties but derive one from the other unless we want to
+          explicitly use different versions. -->
+-    <CLI_NETSDK_Version>2.1.0-preview1-20171006-4</CLI_NETSDK_Version>
++    <CLI_NETSDK_Version>2.1.0-preview1-20171110-3</CLI_NETSDK_Version>
+     <CLI_MSBuildExtensions_Version>$(CLI_NETSDK_Version)</CLI_MSBuildExtensions_Version>
+ 
+     <CLI_NuGet_Version>4.5.0-preview2-4529</CLI_NuGet_Version>
+-- 
+2.7.4
+

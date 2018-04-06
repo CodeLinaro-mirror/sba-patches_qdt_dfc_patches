@@ -1,0 +1,152 @@
+From 08a369cf864a110c9c41c6cbaec63b323c8d62b7 Mon Sep 17 00:00:00 2001
+From: Javier Calvarro Nelson <jacalvar@microsoft.com>
+Date: Tue, 9 Jan 2018 23:10:59 -0800
+Subject: [PATCH] Prevent the ASP.NET certificate generation logic from running
+ on the installers
+
+---
+ .../NoOpAspNetCertificateSentinel.cs               | 21 ++++++++++
+ src/dotnet/Program.cs                              |  4 +-
+ ...venThatTheUserIsRunningDotNetForTheFirstTime.cs | 48 +++++++++++++++++++++-
+ 3 files changed, 71 insertions(+), 2 deletions(-)
+ create mode 100644 src/Microsoft.DotNet.Configurer/NoOpAspNetCertificateSentinel.cs
+
+diff --git a/src/Microsoft.DotNet.Configurer/NoOpAspNetCertificateSentinel.cs b/src/Microsoft.DotNet.Configurer/NoOpAspNetCertificateSentinel.cs
+new file mode 100644
+index 0000000..0459226
+--- /dev/null
++++ b/src/Microsoft.DotNet.Configurer/NoOpAspNetCertificateSentinel.cs
+@@ -0,0 +1,21 @@
++// Copyright (c) .NET Foundation and contributors. All rights reserved.
++// Licensed under the MIT license. See LICENSE file in the project root for full license information.
++
++namespace Microsoft.DotNet.Configurer
++{
++    public class NoOpAspNetCertificateSentinel : IAspNetCertificateSentinel
++    {
++        public bool Exists()
++        {
++            return true;
++        }
++
++        public void CreateIfNotExists()
++        {
++        }
++
++        public void Dispose()
++        {
++        }
++    }
++}
+diff --git a/src/dotnet/Program.cs b/src/dotnet/Program.cs
+index 9dfceaf..1e83488 100644
+--- a/src/dotnet/Program.cs
++++ b/src/dotnet/Program.cs
+@@ -92,6 +92,7 @@ internal static int ProcessArgs(string[] args, ITelemetry telemetryClient = null
+                 new FirstTimeUseNoticeSentinel(cliFallbackFolderPathCalculator))
+             {
+                 IFirstTimeUseNoticeSentinel firstTimeUseNoticeSentinel = disposableFirstTimeUseNoticeSentinel;
++                IAspNetCertificateSentinel aspNetCertificateSentinel = new AspNetCertificateSentinel(cliFallbackFolderPathCalculator);
+                 for (; lastArg < args.Length; lastArg++)
+                 {
+                     if (IsArg(args[lastArg], "d", "diagnostics"))
+@@ -134,6 +135,7 @@ internal static int ProcessArgs(string[] args, ITelemetry telemetryClient = null
+                         var hasSuperUserAccess = false;
+                         if (IsDotnetBeingInvokedFromNativeInstaller(topLevelCommandParserResult))
+                         {
++                            aspNetCertificateSentinel = new NoOpAspNetCertificateSentinel();
+                             firstTimeUseNoticeSentinel = new NoOpFirstTimeUseNoticeSentinel();
+                             hasSuperUserAccess = true;
+                         }
+@@ -141,7 +143,7 @@ internal static int ProcessArgs(string[] args, ITelemetry telemetryClient = null
+                         ConfigureDotNetForFirstTimeUse(
+                             nugetCacheSentinel,
+                             firstTimeUseNoticeSentinel,
+-                            new AspNetCertificateSentinel(cliFallbackFolderPathCalculator),
++                            aspNetCertificateSentinel,
+                             cliFallbackFolderPathCalculator,
+                             hasSuperUserAccess);
+ 
+diff --git a/test/dotnet.Tests/GivenThatTheUserIsRunningDotNetForTheFirstTime.cs b/test/dotnet.Tests/GivenThatTheUserIsRunningDotNetForTheFirstTime.cs
+index 18e850c..6f2b1db 100644
+--- a/test/dotnet.Tests/GivenThatTheUserIsRunningDotNetForTheFirstTime.cs
++++ b/test/dotnet.Tests/GivenThatTheUserIsRunningDotNetForTheFirstTime.cs
+@@ -77,6 +77,15 @@ public void ItShowsTheAppropriateMessageToTheUser()
+         }
+ 
+         [Fact]
++        public void ItShowsTheAspNetCertificateGenerationMessageToTheUser()
++        {
++            _firstDotnetVerbUseCommandResult.StdOut
++                .Should()
++                .ContainVisuallySameFragment(Configurer.LocalizableStrings.AspNetCertificateInstalled)
++                .And.NotContain("Restore completed in");
++        }
++
++        [Fact]
+         public void ItCreatesASentinelFileUnderTheNuGetCacheFolder()
+         {
+             _nugetFallbackFolder
+@@ -93,7 +102,15 @@ public void ItCreatesAFirstUseSentinelFileUnderTheDotDotNetFolder()
+         }
+ 
+         [Fact]
+-        public void ItDoesNotCreateAFirstUseSentinelFileUnderTheDotDotNetFolderWhenInternalReportInstallSuccessIsInvoked()
++        public void ItCreatesAnAspNetCertificateSentinelFileUnderTheDotDotNetFolder()
++        {
++            _dotDotnetFolder
++                .Should()
++                .HaveFile($"{GetDotnetVersion()}.aspNetCertificateSentinel");
++        }
++
++        [Fact]
++        public void ItDoesNotCreateAFirstUseSentinelFileNorAnAspNetCertificateSentinelFileUnderTheDotDotNetFolderWhenInternalReportInstallSuccessIsInvoked()
+         {
+             var emptyHome = Path.Combine(_testDirectory, "empty_home");
+             var profiled = Path.Combine(_testDirectory, "profile.d");
+@@ -117,6 +134,7 @@ public void ItDoesNotCreateAFirstUseSentinelFileUnderTheDotDotNetFolderWhenInter
+             var homeFolder = new DirectoryInfo(Path.Combine(emptyHome, ".dotnet"));
+             string[] fileEntries = Directory.GetFiles(homeFolder.ToString());
+             fileEntries.Should().OnlyContain(x => !x.Contains(".dotnetFirstUseSentinel"));
++            fileEntries.Should().OnlyContain(x => !x.Contains(".aspNetCertificateSentinel"));
+         }
+ 
+         [Fact]
+@@ -148,6 +166,34 @@ public void ItShowsTheTelemetryNoticeWhenInvokingACommandAfterInternalReportInst
+         }
+ 
+         [Fact]
++        public void ItShowsTheAspNetCertificateGenerationMessageWhenInvokingACommandAfterInternalReportInstallSuccessHasBeenInvoked()
++        {
++            var newHome = Path.Combine(_testDirectory, "aspnet_home");
++            var newHomeFolder = new DirectoryInfo(Path.Combine(newHome, ".dotnet"));
++            var profiled = Path.Combine(_testDirectory, "profile.d");
++            var pathsd = Path.Combine(_testDirectory, "paths.d");
++
++            var command = new DotnetCommand()
++                .WithWorkingDirectory(_testDirectory);
++            command.Environment["HOME"] = newHome;
++            command.Environment["USERPROFILE"] = newHome;
++            command.Environment["APPDATA"] = newHome;
++            command.Environment["DOTNET_CLI_TEST_FALLBACKFOLDER"] = _nugetFallbackFolder.FullName;
++            command.Environment["DOTNET_CLI_TEST_LINUX_PROFILED_PATH"] = profiled;
++            command.Environment["DOTNET_CLI_TEST_OSX_PATHSD_PATH"] = pathsd;
++            command.Environment["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "";
++            command.Environment["SkipInvalidConfigurations"] = "true";
++
++            command.ExecuteWithCapturedOutput("internal-reportinstallsuccess test").Should().Pass();
++
++            var result = command.ExecuteWithCapturedOutput("new --debug:ephemeral-hive");
++
++            result.StdOut
++                .Should()
++                .ContainVisuallySameFragment(Configurer.LocalizableStrings.AspNetCertificateInstalled);
++        }
++
++        [Fact]
+         public void ItRestoresTheNuGetPackagesToTheNuGetCacheFolder()
+         {
+             List<string> expectedDirectories = new List<string>()
+-- 
+2.7.4
+

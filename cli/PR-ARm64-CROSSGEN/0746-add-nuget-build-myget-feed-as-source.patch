@@ -1,0 +1,25 @@
+From c311381ab35ea20139b145ae1625107e2f615582 Mon Sep 17 00:00:00 2001
+From: "Rohit Agrawal (NUGET)" <ragrawal@microsoft.com>
+Date: Mon, 12 Mar 2018 18:41:56 -0700
+Subject: [PATCH] add nuget-build myget feed as source
+
+---
+ build/NugetConfigFile.targets | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index ae5e961..5011d13 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -22,7 +22,7 @@
+ <add key="templating" value="https://dotnet.myget.org/F/templating/api/v3/index.json" />
+ <add key="aspnet" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
+ <add key="websdkfeed" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+-<add key="cli-deps" value="https://dotnet.myget.org/F/cli-deps/api/v3/index.json" />
++<add key="nuget-build" value="https://dotnet.myget.org/F/nuget-build/api/v3/index.json" />
+ <add key="roslyn" value="https://dotnet.myget.org/f/roslyn/api/v3/index.json" />
+ <add key="symreader-native" value="https://dotnet.myget.org/f/symreader-native/api/v3/index.json" />
+ <add key="xunit" value="https://www.myget.org/F/xunit/api/v3/index.json" />
+-- 
+2.7.4
+

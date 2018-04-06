@@ -1,0 +1,25 @@
+From d61eb5de92714114e2ad9084dc5306cb96d498f8 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 6 Dec 2017 12:48:45 -0800
+Subject: [PATCH] Fixing "RuntimeFrameworkVersion"
+
+---
+ src/tool_roslyn_satellites/tool_roslyn_satellites.csproj | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj b/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj
+index fa080df..8e961be 100644
+--- a/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj
++++ b/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj
+@@ -5,7 +5,7 @@
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+-    <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
++    <RuntimeFrameworkVersion>$(MicrosoftNETCoreAppPackageVersion)</RuntimeFrameworkVersion>
+     <PublishDir>$(RoslynDirectory)/bincore</PublishDir>
+     <VersionSuffix>$(CommitCount)</VersionSuffix>
+     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+-- 
+2.7.4
+

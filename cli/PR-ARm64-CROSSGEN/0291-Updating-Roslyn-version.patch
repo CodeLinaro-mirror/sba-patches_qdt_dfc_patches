@@ -1,0 +1,25 @@
+From fe690887034c5a666a198963bf4f44d2ce598289 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 15 Nov 2017 13:22:30 -0800
+Subject: [PATCH] Updating Roslyn version.
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 106cfef..3f0ffc7 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -3,7 +3,7 @@
+   <PropertyGroup>
+     <CLI_SharedFrameworkVersion>2.0.3</CLI_SharedFrameworkVersion>
+     <CLI_MSBuild_Version>15.5.0-preview-000178-1116824</CLI_MSBuild_Version>
+-    <CLI_Roslyn_Version>2.6.0-beta2-62210-01</CLI_Roslyn_Version>
++    <CLI_Roslyn_Version>2.6.0-beta3-62309-01</CLI_Roslyn_Version>
+     <CLI_DiaSymNative_Version>1.6.0-beta2-25304</CLI_DiaSymNative_Version>
+     <CLI_FSharp_Version>4.2.0-rtm-171104-0</CLI_FSharp_Version>
+     <CLI_Deps_Satellites_Build>pre-20171012-1</CLI_Deps_Satellites_Build>
+-- 
+2.7.4
+

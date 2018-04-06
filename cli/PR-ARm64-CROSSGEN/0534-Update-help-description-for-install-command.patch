@@ -1,0 +1,248 @@
+From 5b696e48312e5a412e8cfd86716b17027977bbfc Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Tue, 16 Jan 2018 14:43:27 -0800
+Subject: [PATCH] Update help description for install command.
+
+Replace the word `add` with the word `install` to match the verb of the
+tool.
+---
+ src/dotnet/commands/dotnet-help/LocalizableStrings.resx            | 2 +-
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf   | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf | 4 ++--
+ test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs | 2 +-
+ 15 files changed, 28 insertions(+), 28 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+index 04d80ee..a8fded7 100644
+--- a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+@@ -268,6 +268,6 @@
+     <value>Path to additional deps.json file.</value>
+   </data>
+   <data name="InstallDefinition" xml:space="preserve">
+-    <value>Add item to development environment.</value>
++    <value>Installs an item into the development environment.</value>
+   </data>
+ </root>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index 3d894a8..1fb918e 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index 71f56a1..abe8ca5 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index b61ddd7..4e2c380 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index 0f96f6c..02402cc 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index 2ec0444..637855a 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index 7b4a46c..00024f5 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index f9b72cf..ee370d0 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index f41e6cd..a1e1903 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index 2d87f0b..07da2c5 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index 2dd2f51..7bca905 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index 3673d9a..7cf185f 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index f8311cf..e42cfca 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index 33d8e84..37c8943 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -253,8 +253,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+index 17a7042..6cfb9a1 100644
+--- a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
++++ b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+@@ -39,7 +39,7 @@ public class GivenThatIWantToShowHelpForDotnetCommand : TestBase
+   msbuild          Runs Microsoft Build Engine (MSBuild).
+   vstest           Runs Microsoft Test Execution Command Line Tool.
+   store            Stores the specified assemblies in the runtime store.
+-  install          Add item to development environment.
++  install          Installs an item into the development environment.
+   help             Show help.
+ 
+ Common options:
+-- 
+2.7.4
+

@@ -1,0 +1,24 @@
+From cecc2331d61123851fb74a7ae1b788b5f2d379e6 Mon Sep 17 00:00:00 2001
+From: Matt Mitchell <mmitche@microsoft.com>
+Date: Fri, 2 Feb 2018 09:07:11 -0800
+Subject: [PATCH] Update BranchInfo.props
+
+---
+ build/BranchInfo.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/BranchInfo.props b/build/BranchInfo.props
+index 961d6d2..0879a90 100644
+--- a/build/BranchInfo.props
++++ b/build/BranchInfo.props
+@@ -1,6 +1,6 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <Channel>release/2.1.3xx</Channel>
++    <Channel>release/2.1</Channel>
+     <BranchName>release/2.1.3xx</BranchName>
+   </PropertyGroup>
+ </Project>
+-- 
+2.7.4
+

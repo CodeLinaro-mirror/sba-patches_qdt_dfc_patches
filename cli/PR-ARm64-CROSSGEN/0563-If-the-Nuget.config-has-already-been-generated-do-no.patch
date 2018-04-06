@@ -1,0 +1,25 @@
+From 9d5bd8637e2c6ab9ab10657e5577b1644a102958 Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Mon, 22 Jan 2018 20:37:35 +0000
+Subject: [PATCH] If the Nuget.config has already been generated, do not
+ re-generate the file every time 'Run-Build' or 'Build' is called.
+
+---
+ build/NugetConfigFile.targets | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 128a689..3c83fe7 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -1,5 +1,6 @@
+ <Project ToolsVersion="15.0">
+-  <Target Name="WriteNugetConfigFile">
++  <Target Name="WriteNugetConfigFile"
++          Condition=" !Exists('$(GeneratedNuGetConfig)') ">
+ 
+     <ItemGroup>
+       <NugetConfigPrivateFeeds Include="$(ExternalRestoreSources.Split(';'))" />
+-- 
+2.7.4
+

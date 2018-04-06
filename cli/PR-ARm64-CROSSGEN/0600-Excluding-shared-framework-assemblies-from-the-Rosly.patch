@@ -1,0 +1,34 @@
+From 3bf4751a8d49f991db969e5f12d6101e61919ebf Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Tue, 30 Jan 2018 14:02:40 -0800
+Subject: [PATCH] Excluding shared framework assemblies from the Roslyn folder
+ in the SDK.
+
+---
+ src/redist/redist.csproj | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index b8349f8..900d43f 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -84,6 +84,7 @@
+       <RoslynDeps Include="$(RoslynDirectory)/bincore/csc.deps.json" />
+       <RoslynDeps Include="$(RoslynDirectory)/bincore/vbc.deps.json" />
+       <RoslynSatelliteDeps Include="$(RoslynDirectory)/bincore/tool_roslyn_satellites.deps.json" />
++      <RoslynFrameworkAssemblies Include="$(RoslynDirectory)/System.*.dll;$(RoslynDirectory)/runtimes/**/System.*.dll" Exclude="$(RoslynDirectory)/runtimes/**/System.IO.Pipes.AccessControl.dll"/>
+     </ItemGroup>
+     <PropertyGroup>
+       <ReplacementPattern>"version": ".*"</ReplacementPattern>
+@@ -99,7 +100,7 @@
+       Configuration="$(Configuration)"
+       ProjectPath="$(SrcDirectory)/tool_roslyn_satellites/tool_roslyn_satellites.csproj" />
+     <AddToDeps TargetDeps="@(RoslynDeps)" AdditionalDeps="@(RoslynSatelliteDeps)" />
+-    <Delete Files="@(RoslynSatelliteDeps)" />
++    <Delete Files="@(RoslynSatelliteDeps);@(RoslynFrameworkAssemblies)" />
+   </Target>
+ 
+   <Target Name="PublishFSharp"
+-- 
+2.7.4
+

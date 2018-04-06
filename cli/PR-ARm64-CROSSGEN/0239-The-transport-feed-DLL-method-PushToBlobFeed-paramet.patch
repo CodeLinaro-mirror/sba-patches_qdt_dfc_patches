@@ -1,0 +1,58 @@
+From e6b8ef5bb7aaa3f75b0ffa6aabaf30ba37326043 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Mon, 30 Oct 2017 16:40:49 -0700
+Subject: [PATCH] The transport feed DLL method: 'PushToBlobFeed' parameters
+ have changed with the newer DLL.
+
+---
+ build/AzureInfo.props                             |  2 --
+ build/publish/PublishNupkgToTransportFeed.targets | 14 ++++----------
+ 2 files changed, 4 insertions(+), 12 deletions(-)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index 7ccfb79..8877694 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -15,7 +15,5 @@
+     <TransportFeedContainerName>$(TRANSPORTFEED_STORAGE_CONTAINER)</TransportFeedContainerName>
+     <TransportFeedContainerName Condition="'$(TransportFeedContainerName)' == ''">dotnet-core</TransportFeedContainerName>
+     <TransportFeedCloudDropAccessToken>$(TRANSPORTFEED_STORAGE_KEY)</TransportFeedCloudDropAccessToken>
+-    <TransportFeedCloudDropAccountName>$(TRANSPORTFEED_STORAGE_ACCOUNT)</TransportFeedCloudDropAccountName>
+-    <TransportFeedCloudDropAccountName Condition="'$(TransportFeedCloudDropAccountName)' == ''">dotnetfeed</TransportFeedCloudDropAccountName>
+   </PropertyGroup>
+ </Project>
+diff --git a/build/publish/PublishNupkgToTransportFeed.targets b/build/publish/PublishNupkgToTransportFeed.targets
+index 2f41acf..70ff547 100644
+--- a/build/publish/PublishNupkgToTransportFeed.targets
++++ b/build/publish/PublishNupkgToTransportFeed.targets
+@@ -6,23 +6,17 @@
+   </ItemGroup>
+ 
+   <PropertyGroup>
+-    <RelativePath>packages</RelativePath>
++    <ExpectedFeedUrl>https://dotnetfeed.blob.core.windows.net/$(TransportFeedContainerName)/packages/index.json</ExpectedFeedUrl>
+   </PropertyGroup>
+ 
+   <Target Name="PublishNupkgToTransportFeed" Condition=" '$(PUBLISH_NUPKG_TO_TRANSPORT_FEED)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' " >
+-    <Error Condition="'$(TransportFeedContainerName)' == ''" Text="Missing property TransportFeedContainerName." />
+-    <Error Condition="'$(TransportFeedCloudDropAccountName)' == ''" Text="Missing property TransportFeedCloudDropAccountName." />
+     <Error Condition="'$(TransportFeedCloudDropAccessToken)' == ''" Text="Missing property TransportFeedCloudDropAccessToken." />
+ 
+-    <Message Text="Publish to $(TransportFeedContainerName) started" />
++    <Message Text="Publish NuPkgs to Transport feed started" />
+     <PushToBlobFeed AccountKey="$(TransportFeedCloudDropAccessToken)"
+-                AccountName="$(TransportFeedCloudDropAccountName)"
+-                ContainerName="$(TransportFeedContainerName)"
+-                IndexDirectory="$(IndexDirectory)"
++                ExpectedFeedUrl="$(ExpectedFeedUrl)"
+                 ItemsToPush="@(NupkgsForPublishing)"
+-                Overwrite="false"
+-                PublishFlatContainer="false"
+-                RelativePath="$(RelativePath)" />
++                Overwrite="false" />
+ 
+   </Target>
+ </Project>
+-- 
+2.7.4
+

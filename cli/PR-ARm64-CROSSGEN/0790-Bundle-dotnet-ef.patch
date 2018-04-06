@@ -1,0 +1,52 @@
+From efa717daaa6676e8ca47f1f628cfe4319be84afc Mon Sep 17 00:00:00 2001
+From: Brice Lambson <bricelam@users.noreply.github.com>
+Date: Mon, 19 Mar 2018 09:57:09 -0700
+Subject: [PATCH] Bundle dotnet-ef
+
+---
+ build/BundledDotnetTools.props | 1 +
+ build/DependencyVersions.props | 2 +-
+ build/NugetConfigFile.targets  | 2 +-
+ 3 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/build/BundledDotnetTools.props b/build/BundledDotnetTools.props
+index 29c483c..ceb89cf 100644
+--- a/build/BundledDotnetTools.props
++++ b/build/BundledDotnetTools.props
+@@ -1,6 +1,7 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup>
+     <BundledDotnetTools Include="dotnet-dev-certs" Version="$(AspNetCoreVersion)" />
++    <BundledDotnetTools Include="dotnet-ef" Version="$(AspNetCoreVersion)" ObsoletesCliTool="Microsoft.EntityFrameworkCore.Tools.DotNet" />
+     <BundledDotnetTools Include="dotnet-sql-cache" Version="$(AspNetCoreVersion)" ObsoletesCliTool="Microsoft.Extensions.Caching.SqlConfig.Tools" />
+     <BundledDotnetTools Include="dotnet-user-secrets" Version="$(AspNetCoreVersion)" ObsoletesCliTool="Microsoft.Extensions.SecretManager.Tools" />
+     <BundledDotnetTools Include="dotnet-watch" Version="$(AspNetCoreVersion)" ObsoletesCliTool="Microsoft.DotNet.Watcher.Tools" />
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index e112fbe..4f9f4a6 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <MicrosoftAspNetCoreAppPackageVersion>2.1.0-preview2-30338</MicrosoftAspNetCoreAppPackageVersion>
++    <MicrosoftAspNetCoreAppPackageVersion>2.1.0-preview2-30431</MicrosoftAspNetCoreAppPackageVersion>
+     <MicrosoftNETCoreAppPackageVersion>2.1.0-preview2-26314-02</MicrosoftNETCoreAppPackageVersion>
+     <MicrosoftNETCoreDotNetHostResolverPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</MicrosoftNETCoreDotNetHostResolverPackageVersion>
+     <MicrosoftBuildPackageVersion>15.7.0-preview-000066</MicrosoftBuildPackageVersion>
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 01752b6..d491ebe 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -20,7 +20,7 @@
+         <![CDATA[
+     <add key="BlobFeed" value="https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json" />
+     <add key="templating" value="https://dotnet.myget.org/F/templating/api/v3/index.json" />
+-    <add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
++    <add key="aspnetcore-release" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
+     <add key="websdkfeed" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+     <add key="roslyn" value="https://dotnet.myget.org/f/roslyn/api/v3/index.json" />
+     <add key="symreader-native" value="https://dotnet.myget.org/f/symreader-native/api/v3/index.json" />
+-- 
+2.7.4
+

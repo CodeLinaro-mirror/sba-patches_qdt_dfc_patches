@@ -1,0 +1,393 @@
+From 8f7b58dd665f60300221a4eb5910a691749396aa Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Tue, 27 Feb 2018 13:59:59 -0800
+Subject: [PATCH] Move some projects to netstandard2.0 (#8692)
+
+* Move some projects to netstandard2.0
+
+* Use version agnostic $(TargetFrameworkIdentifier) property to make changing versions easier since we only care about .NET Framework vs .NET Standard
+* Add missing project to solution file
+* Update TestPackageProjects.targets to use netstandard2.0 on non-Windows
+---
+ Microsoft.DotNet.Cli.sln                           | 82 +++++++++++++++-------
+ build/test/TestPackageProjects.targets             |  2 +-
+ .../Microsoft.DotNet.Cli.Sln.Internal.csproj       |  4 +-
+ .../Microsoft.DotNet.Cli.Utils.csproj              |  9 +--
+ .../Microsoft.DotNet.Configurer.csproj             |  2 +-
+ .../Microsoft.DotNet.InternalAbstractions.csproj   |  2 +-
+ .../Interop.NETStandard.cs                         |  4 +-
+ .../MSBuildSdkResolver.cs                          |  2 +-
+ .../Microsoft.DotNet.MSBuildSdkResolver.csproj     | 15 ++--
+ src/dotnet/dotnet.csproj                           |  2 +-
+ .../Microsoft.DotNet.Cli.Msi.Tests.csproj          |  2 +-
+ ...icrosoft.DotNet.MSBuildSdkResolver.Tests.csproj |  2 +-
+ .../Microsoft.DotNet.TestFramework.csproj          |  4 +-
+ .../Microsoft.DotNet.Tools.Tests.Utilities.csproj  |  4 +-
+ 14 files changed, 85 insertions(+), 51 deletions(-)
+
+diff --git a/Microsoft.DotNet.Cli.sln b/Microsoft.DotNet.Cli.sln
+index c9bddd0..8555413 100644
+--- a/Microsoft.DotNet.Cli.sln
++++ b/Microsoft.DotNet.Cli.sln
+@@ -1,4 +1,5 @@
+-﻿Microsoft Visual Studio Solution File, Format Version 12.00
++﻿
++Microsoft Visual Studio Solution File, Format Version 12.00
+ # Visual Studio 15
+ VisualStudioVersion = 15.0.27130.2020
+ MinimumVisualStudioVersion = 10.0.40219.1
+@@ -236,7 +237,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.DotNet.Tools.Test
+ EndProject
+ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "tool_launcher", "src\tool_launcher\tool_launcher.csproj", "{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}"
+ EndProject
+-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "dotnet-install-tool.Tests", "test\dotnet-install-tool.Tests\dotnet-install-tool.Tests.csproj", "{8FE9D802-57F3-493B-9E14-72DF905E3838}"
++Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "dotnet-install-tool.Tests", "test\dotnet-install-tool.Tests\dotnet-install-tool.Tests.csproj", "{8FE9D802-57F3-493B-9E14-72DF905E3838}"
++EndProject
++Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.DotNet.MSBuildSdkResolver.Tests", "test\Microsoft.DotNet.MSBuildSdkResolver.Tests\Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj", "{B7C82980-F01D-4B8A-A746-BFA0032CB152}"
+ EndProject
+ Global
+ 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+@@ -1646,30 +1649,6 @@ Global
+ 		{91BFE800-1624-4A58-A1CE-339705A8FFD0}.RelWithDebInfo|x64.Build.0 = Release|Any CPU
+ 		{91BFE800-1624-4A58-A1CE-339705A8FFD0}.RelWithDebInfo|x86.ActiveCfg = Release|Any CPU
+ 		{91BFE800-1624-4A58-A1CE-339705A8FFD0}.RelWithDebInfo|x86.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x64.ActiveCfg = Debug|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x64.Build.0 = Debug|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x86.ActiveCfg = Debug|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x86.Build.0 = Debug|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|Any CPU.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|Any CPU.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x64.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x64.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x86.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x86.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|Any CPU.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x64.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x64.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x86.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x86.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|Any CPU.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|Any CPU.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x64.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x64.Build.0 = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x86.ActiveCfg = Release|Any CPU
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x86.Build.0 = Release|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.Debug|Any CPU.Build.0 = Debug|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.Debug|x64.ActiveCfg = Debug|Any CPU
+@@ -1694,6 +1673,30 @@ Global
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.RelWithDebInfo|x64.Build.0 = Release|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.RelWithDebInfo|x86.ActiveCfg = Release|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.RelWithDebInfo|x86.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x64.ActiveCfg = Debug|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x64.Build.0 = Debug|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x86.ActiveCfg = Debug|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Debug|x86.Build.0 = Debug|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|Any CPU.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|Any CPU.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x64.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x64.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x86.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.MinSizeRel|x86.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|Any CPU.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x64.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x64.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x86.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.Release|x86.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|Any CPU.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|Any CPU.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x64.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x64.Build.0 = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x86.ActiveCfg = Release|Any CPU
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}.RelWithDebInfo|x86.Build.0 = Release|Any CPU
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|Any CPU.Build.0 = Debug|Any CPU
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|x64.ActiveCfg = Debug|Any CPU
+@@ -1718,6 +1721,30 @@ Global
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x64.Build.0 = Debug|Any CPU
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x86.ActiveCfg = Debug|Any CPU
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x86.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Debug|x64.ActiveCfg = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Debug|x64.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Debug|x86.ActiveCfg = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Debug|x86.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.MinSizeRel|Any CPU.ActiveCfg = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.MinSizeRel|Any CPU.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.MinSizeRel|x64.ActiveCfg = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.MinSizeRel|x64.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.MinSizeRel|x86.ActiveCfg = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.MinSizeRel|x86.Build.0 = Debug|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Release|Any CPU.Build.0 = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Release|x64.ActiveCfg = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Release|x64.Build.0 = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Release|x86.ActiveCfg = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.Release|x86.Build.0 = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.RelWithDebInfo|Any CPU.ActiveCfg = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.RelWithDebInfo|Any CPU.Build.0 = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.RelWithDebInfo|x64.ActiveCfg = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.RelWithDebInfo|x64.Build.0 = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.RelWithDebInfo|x86.ActiveCfg = Release|Any CPU
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152}.RelWithDebInfo|x86.Build.0 = Release|Any CPU
+ 	EndGlobalSection
+ 	GlobalSection(SolutionProperties) = preSolution
+ 		HideSolutionNode = FALSE
+@@ -1791,9 +1818,10 @@ Global
+ 		{E7C72EF2-8480-48B4-AAE8-A596F1A6048E} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
+ 		{E84C08C9-70D7-48B0-9507-ADB8B9A2694C} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
+ 		{91BFE800-1624-4A58-A1CE-339705A8FFD0} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
+-		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5} = {ED2FE3E2-F7E7-4389-8231-B65123F2076F}
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
++		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5} = {ED2FE3E2-F7E7-4389-8231-B65123F2076F}
+ 		{8FE9D802-57F3-493B-9E14-72DF905E3838} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
++		{B7C82980-F01D-4B8A-A746-BFA0032CB152} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
+ 	EndGlobalSection
+ 	GlobalSection(ExtensibilityGlobals) = postSolution
+ 		SolutionGuid = {B526D2CE-EE2D-4AD4-93EF-1867D90FF1F5}
+diff --git a/build/test/TestPackageProjects.targets b/build/test/TestPackageProjects.targets
+index fea4669..bb28035 100644
+--- a/build/test/TestPackageProjects.targets
++++ b/build/test/TestPackageProjects.targets
+@@ -39,7 +39,7 @@
+         <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+         <VersionSuffix>$(VersionSuffix)</VersionSuffix>
+         <Clean>False</Clean>
+-        <MsbuildArgs>/p:TargetFramework=netstandard1.5</MsbuildArgs>
++        <MsbuildArgs>/p:TargetFramework=netstandard2.0</MsbuildArgs>
+       </BaseTestPackageProject>
+       <BaseTestPackageProject Include="src/Microsoft.DotNet.InternalAbstractions">
+         <Name>Microsoft.DotNet.InternalAbstractions</Name>
+diff --git a/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj b/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
+index 2120e65..18a54fe 100644
+--- a/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
++++ b/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
+@@ -3,7 +3,7 @@
+   <PropertyGroup>
+     <Description>SLN file reader/writer</Description>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+-    <TargetFramework>netstandard1.6</TargetFramework>
++    <TargetFramework>netstandard2.0</TargetFramework>
+     <DebugType>portable</DebugType>
+     <AssemblyName>Microsoft.DotNet.Cli.Sln.Internal</AssemblyName>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+@@ -22,7 +22,7 @@
+   <ItemGroup>
+     <PackageReference Include="System.Collections.Specialized" Version="4.0.1" />
+     <PackageReference Include="System.Text.RegularExpressions" Version="4.1.0" />
+-    <PackageReference Include="NETStandard.Library" Version="1.6.0" />
++    <PackageReference Include="NETStandard.Library" Version="2.0.0" />
+     <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+   </ItemGroup>
+ </Project>
+diff --git a/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj b/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
+index c7c98b9..0a124d6 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
++++ b/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
+@@ -2,8 +2,8 @@
+ 
+   <PropertyGroup>
+     <Version>$(SdkVersion)</Version>
+-    <TargetFrameworks>netstandard1.5;net46</TargetFrameworks>
+-    <TargetFrameworks Condition=" '$(OS)' != 'Windows_NT' ">netstandard1.5</TargetFrameworks>
++    <TargetFrameworks>netstandard2.0;net46</TargetFrameworks>
++    <TargetFrameworks Condition=" '$(OS)' != 'Windows_NT' ">netstandard2.0</TargetFrameworks>
+     <WarningsAsErrors>true</WarningsAsErrors>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+     <SignAssembly>true</SignAssembly>
+@@ -27,11 +27,12 @@
+     <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+ </ItemGroup>
+ 
+-  <ItemGroup Condition=" '$(TargetFramework)' == 'netstandard1.5' ">
++  <ItemGroup Condition=" '$(TargetFrameworkIdentifier)' == '.NETStandard' ">
++    <PackageReference Include="NETStandard.Library" Version="2.0.0" />
+     <PackageReference Include="System.Diagnostics.Process" Version="4.1.0" />
+   </ItemGroup>
+ 
+-  <ItemGroup Condition=" '$(TargetFramework)' == 'net46' ">
++  <ItemGroup Condition=" '$(TargetFrameworkIdentifier)' == '.NETFramework' ">
+     <Reference Include="System" />
+     <Reference Include="System.Xml" />
+     <Reference Include="Microsoft.CSharp" />
+diff --git a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+index bac6b0f..a393f79 100644
+--- a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
++++ b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+@@ -2,7 +2,7 @@
+ 
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+-    <TargetFramework>netstandard1.5</TargetFramework>
++    <TargetFramework>netstandard2.0</TargetFramework>
+     <WarningsAsErrors>true</WarningsAsErrors>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+     <SignAssembly>true</SignAssembly>
+diff --git a/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj b/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj
+index c4c9305..6931a80 100644
+--- a/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj
++++ b/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj
+@@ -17,7 +17,7 @@
+     <PackageReference Include="NETStandard.Library" Version="1.6.0" />
+   </ItemGroup>
+ 
+-  <ItemGroup Condition=" '$(TargetFramework)' == 'netstandard1.3' ">
++  <ItemGroup Condition=" '$(TargetFrameworkIdentifier)' == '.NETStandard' ">
+     <PackageReference Include="System.AppContext" Version="4.1.0" />
+     <PackageReference Include="System.Collections" Version="4.0.11" />
+     <PackageReference Include="System.IO" Version="4.1.0" />
+diff --git a/src/Microsoft.DotNet.MSBuildSdkResolver/Interop.NETStandard.cs b/src/Microsoft.DotNet.MSBuildSdkResolver/Interop.NETStandard.cs
+index b672a5d..245f153 100644
+--- a/src/Microsoft.DotNet.MSBuildSdkResolver/Interop.NETStandard.cs
++++ b/src/Microsoft.DotNet.MSBuildSdkResolver/Interop.NETStandard.cs
+@@ -5,7 +5,7 @@
+ // The netstandard1.5 adaptation here acts a proof-of-concept for cross-platform 
+ // portability of the underlying hostfxr API and gives us build and test coverage 
+ // on non-Windows machines. It also ships with msbuild on Mono.
+-#if NETSTANDARD1_5
++#if NETSTANDARD2_0
+ 
+ using System;
+ using System.Runtime.InteropServices;
+@@ -50,4 +50,4 @@ private static int hostfxr_resolve_sdk(string exe_dir, string working_dir, [Out]
+     }
+ }
+ 
+-#endif // NETSTANDARD1_5
+\ No newline at end of file
++#endif // NETSTANDARD2_0
+diff --git a/src/Microsoft.DotNet.MSBuildSdkResolver/MSBuildSdkResolver.cs b/src/Microsoft.DotNet.MSBuildSdkResolver/MSBuildSdkResolver.cs
+index 08a5524..a115a86 100644
+--- a/src/Microsoft.DotNet.MSBuildSdkResolver/MSBuildSdkResolver.cs
++++ b/src/Microsoft.DotNet.MSBuildSdkResolver/MSBuildSdkResolver.cs
+@@ -176,7 +176,7 @@ private string GetDotnetExeDirectory()
+             var environmentProvider = new EnvironmentProvider(_getEnvironmentVariable);
+             var dotnetExe = environmentProvider.GetCommandPath("dotnet");
+ 
+-#if NETSTANDARD1_5
++#if NETSTANDARD2_0
+             if (dotnetExe != null && !Interop.RunningOnWindows)
+             {
+                 // e.g. on Linux the 'dotnet' command from PATH is a symlink so we need to
+diff --git a/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj b/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj
+index 205a6a2..2b8b1b3 100644
+--- a/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj
++++ b/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj
+@@ -2,8 +2,8 @@
+ 
+   <PropertyGroup>
+     <Version>$(SdkVersion)</Version>
+-    <TargetFrameworks>netstandard1.5;net46</TargetFrameworks>
+-    <TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">netstandard1.5</TargetFrameworks>
++    <TargetFrameworks>netstandard2.0;net46</TargetFrameworks>
++    <TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">netstandard2.0</TargetFrameworks>
+     <PlatformTarget>AnyCPU</PlatformTarget>
+     <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+     <WarningsAsErrors>true</WarningsAsErrors>
+@@ -19,11 +19,16 @@
+     <PackageReference Include="Microsoft.NETCore.DotNetHostResolver" Version="$(MicrosoftNETCoreDotNetHostResolverPackageVersion)" PrivateAssets="All" />
+   </ItemGroup>
+ 
+-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard1.5'">
+-    <PackageReference Include="NETStandard.Library" Version="1.6.0" />
++  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard'">
++    <PackageReference Include="NETStandard.Library" Version="2.0.0" />
+   </ItemGroup>
+ 
+-  <Target Name="ResolveHostfxrCopyLocalContent" Condition="'$(TargetFramework)' == 'net46'" DependsOnTargets="RunResolvePackageDependencies" BeforeTargets="AssignTargetPaths">
++  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
++    <Reference Include="System" />
++    <Reference Include="System.Core" />
++  </ItemGroup>
++
++  <Target Name="ResolveHostfxrCopyLocalContent" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" DependsOnTargets="RunResolvePackageDependencies" BeforeTargets="AssignTargetPaths">
+     <ItemGroup>
+       <Content Include="@(FileDefinitions->'%(ResolvedPath)')" Condition="'%(FileDefinitions.Path)' == 'runtimes/win-x86/native/hostfxr.dll'">
+         <Link>x86/hostfxr.dll</Link>
+diff --git a/src/dotnet/dotnet.csproj b/src/dotnet/dotnet.csproj
+index 35bdbea..39f985f 100644
+--- a/src/dotnet/dotnet.csproj
++++ b/src/dotnet/dotnet.csproj
+@@ -52,7 +52,7 @@
+   </ItemGroup>
+   <ItemGroup>
+     <PackageReference Include="Newtonsoft.Json" Version="9.0.1" />
+-    <PackageReference Include="System.Text.Encoding.CodePages" Version="4.3.0" />
++    <PackageReference Include="System.Text.Encoding.CodePages" Version="4.4.0" />
+     <PackageReference Include="Microsoft.ApplicationInsights" Version="2.0.0" />
+     <PackageReference Include="Microsoft.NETCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
+     <PackageReference Include="System.Diagnostics.TraceSource" Version="4.3.0" />
+diff --git a/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj b/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj
+index 28ccae4..e4f8c51 100644
+--- a/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj
++++ b/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj
+@@ -20,7 +20,7 @@
+     <PackageReference Include="Microsoft.Deployment.WindowsInstaller" Version="1.0.0" />
+   </ItemGroup>
+ 
+-  <ItemGroup Condition=" '$(TargetFramework)' == 'net46' ">
++  <ItemGroup Condition=" '$(TargetFrameworkIdentifier)' == '.NETFramework' ">
+     <Reference Include="System.Runtime" />
+     <Reference Include="System" />
+     <Reference Include="Microsoft.CSharp" />
+diff --git a/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj b/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj
+index ddc1601..4ef6f64 100644
+--- a/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj
++++ b/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj
+@@ -28,7 +28,7 @@
+     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+ 
+-  <ItemGroup Condition=" '$(TargetFramework)' == 'net461' ">
++  <ItemGroup Condition=" '$(TargetFrameworkIdentifier)' == '.NETFramework' ">
+     <Reference Include="System.Core" />
+   </ItemGroup>
+ 
+diff --git a/test/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj b/test/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj
+index d9663e8..9847dbb 100644
+--- a/test/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj
++++ b/test/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj
+@@ -3,11 +3,11 @@
+   <PropertyGroup>
+     <Description>Microsoft.DotNet.TestFramework Class Library</Description>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+-    <TargetFramework>netstandard1.5</TargetFramework>
++    <TargetFramework>netstandard2.0</TargetFramework>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+     <SignAssembly>true</SignAssembly>
+     <PublicSign Condition=" '$(OS)' != 'Windows_NT' ">true</PublicSign>
+-    <NetStandardImplicitPackageVersion>1.6.0</NetStandardImplicitPackageVersion>
++    <NetStandardImplicitPackageVersion>2.0.0</NetStandardImplicitPackageVersion>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj b/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
+index 903f127..3db4f07 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
+@@ -1,13 +1,13 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <Description>Microsoft.DotNet.Tools.Tests.Utilities Class Library</Description>
+-    <TargetFramework>netstandard1.5</TargetFramework>
++    <TargetFramework>netstandard2.0</TargetFramework>
+     <AssemblyName>Microsoft.DotNet.Tools.Tests.Utilities</AssemblyName>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+     <SignAssembly>true</SignAssembly>
+     <PublicSign Condition=" '$(OS)' != 'Windows_NT' ">true</PublicSign>
+     <AssetTargetFallback>$(AssetTargetFallback);dotnet5.4;portable-net451+win8</AssetTargetFallback>
+-    <NetStandardImplicitPackageVersion>1.6.0</NetStandardImplicitPackageVersion>
++    <NetStandardImplicitPackageVersion>2.0.0</NetStandardImplicitPackageVersion>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-- 
+2.7.4
+

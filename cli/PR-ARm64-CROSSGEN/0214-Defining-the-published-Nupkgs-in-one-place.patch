@@ -1,0 +1,52 @@
+From f26e651c6abcd43071bbe1ad10990c047fc8960f Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Fri, 20 Oct 2017 14:02:41 -0700
+Subject: [PATCH] Defining the published Nupkgs in one place.
+
+---
+ build/Publish.targets                             | 4 +---
+ build/publish/PublishNupkgToTransportFeed.targets | 6 +++---
+ 2 files changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/build/Publish.targets b/build/Publish.targets
+index 2842c40..efe45cd 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -35,9 +35,7 @@
+                      Condition=" '$(IslinuxPortable)' != 'true' "/>
+       <ForPublishing Include="%(GenerateArchivesInputsOutputs.Outputs)"
+                      Condition=" '$(IsLinuxDistroSpecific)' != 'true' "/>
+-      <ForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.Cli.Utils.*.nupkg"
+-                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
+-      <ForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.MSBuildSdkResolver.*.nupkg"
++      <ForPublishing Include="@(NupkgsForPublishing)"
+                      Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
+       <ForPublishing Include="$(PackagesDirectory)/VS.Redist.Common.Net.Core.SDK.$(Architecture).*.nupkg"
+                      Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' "/>
+diff --git a/build/publish/PublishNupkgToTransportFeed.targets b/build/publish/PublishNupkgToTransportFeed.targets
+index b45bb43..2f41acf 100644
+--- a/build/publish/PublishNupkgToTransportFeed.targets
++++ b/build/publish/PublishNupkgToTransportFeed.targets
+@@ -1,8 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup>
+-    <ItemsToPush Include="$(PackagesDirectory)/Microsoft.DotNet.Cli.Utils.*.nupkg" />
+-    <ItemsToPush Include="$(PackagesDirectory)/Microsoft.DotNet.MSBuildSdkResolver.*.nupkg" />
++    <NupkgsForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.Cli.Utils.*.nupkg" />
++    <NupkgsForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.MSBuildSdkResolver.*.nupkg" />
+   </ItemGroup>
+ 
+   <PropertyGroup>
+@@ -19,7 +19,7 @@
+                 AccountName="$(TransportFeedCloudDropAccountName)"
+                 ContainerName="$(TransportFeedContainerName)"
+                 IndexDirectory="$(IndexDirectory)"
+-                ItemsToPush="@(ItemsToPush)"
++                ItemsToPush="@(NupkgsForPublishing)"
+                 Overwrite="false"
+                 PublishFlatContainer="false"
+                 RelativePath="$(RelativePath)" />
+-- 
+2.7.4
+

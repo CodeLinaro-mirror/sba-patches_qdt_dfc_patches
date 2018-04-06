@@ -1,0 +1,25 @@
+From 5607d1f68c2ea20462dc5472f75c965868d96ab5 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Fri, 1 Dec 2017 14:01:07 -0800
+Subject: [PATCH] Fixed another typo...
+
+---
+ build/DownloadedPackageVersions.targets | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DownloadedPackageVersions.targets b/build/DownloadedPackageVersions.targets
+index 1b3cfae..f0bf7ab 100644
+--- a/build/DownloadedPackageVersions.targets
++++ b/build/DownloadedPackageVersions.targets
+@@ -4,7 +4,7 @@
+       <PB_AssetRootAccessTokenSuffixParam Condition=" '$(PB_AssetRootAccessTokenSuffix)' != '' ">?$(PB_AssetRootAccessTokenSuffix)</PB_AssetRootAccessTokenSuffixParam>
+     </PropertyGroup>
+ 
+-    <DownloadFile Uri="$(PB_PackageVersionPropsUrl)?$(PB_AssetRootAccessTokenSuffixParam)"
++    <DownloadFile Uri="$(PB_PackageVersionPropsUrl)$(PB_AssetRootAccessTokenSuffixParam)"
+                   DestinationPath="$(DownloadedPackageVersionsProps)"
+                   Condition=" '$(PB_PackageVersionPropsUrl)' != '' " />
+   </Target>
+-- 
+2.7.4
+

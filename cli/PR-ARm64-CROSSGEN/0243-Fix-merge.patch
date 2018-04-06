@@ -1,0 +1,29 @@
+From 9a31be84d66e592e2773f22f382507394e2b663c Mon Sep 17 00:00:00 2001
+From: William Li <wul@microsoft.com>
+Date: Tue, 31 Oct 2017 13:05:46 -0700
+Subject: [PATCH] Fix merge
+
+---
+ src/dotnet/Program.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/dotnet/Program.cs b/src/dotnet/Program.cs
+index f6fd3b7..06c11b8 100644
+--- a/src/dotnet/Program.cs
++++ b/src/dotnet/Program.cs
+@@ -169,7 +169,11 @@ internal static int ProcessArgs(string[] args, ITelemetry telemetryClient = null
+             int exitCode;
+             if (BuiltInCommandsCatalog.Commands.TryGetValue(topLevelCommandParserResult.Command, out var builtIn))
+             {
+-                TelemetryEventEntry.SendFiltered(Parser.Instance.ParseFrom($"dotnet {topLevelCommandParserResult.Command}", appArgs.ToArray()));
++                var parseResult = Parser.Instance.ParseFrom($"dotnet {topLevelCommandParserResult.Command}", appArgs.ToArray());
++                if (!parseResult.Errors.Any())
++                {
++                    TelemetryEventEntry.SendFiltered(parseResult);
++                }
+ 
+                 exitCode = builtIn.Command(appArgs.ToArray());
+             }
+-- 
+2.7.4
+

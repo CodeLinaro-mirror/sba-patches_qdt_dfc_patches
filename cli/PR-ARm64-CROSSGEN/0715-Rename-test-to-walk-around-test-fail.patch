@@ -1,0 +1,27 @@
+From e7759edfdb45d11ccc111f8fee0adba3b2cb09e7 Mon Sep 17 00:00:00 2001
+From: William Li <wul@microsoft.com>
+Date: Wed, 28 Feb 2018 14:09:32 -0800
+Subject: [PATCH] Rename test to walk around test fail
+
+And a separate issue will continue the investigation of why rename fixed
+a test failure
+---
+ test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
+index 9c4bf61..ce3787c 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
+@@ -416,7 +416,7 @@ public void GivenAnInstalledPackageUninstallRemovesThePackage(bool testMockBehav
+         [Theory]
+         [InlineData(false)]
+         [InlineData(true)]
+-        public void GivenAnInstalledPackageUninstallRollsbackWhenTransactionAborts(bool testMockBehaviorIsInSync)
++        public void GivenAnInstalledPackageUninstallRollsbackWhenTransactionFails(bool testMockBehaviorIsInSync)
+         {
+             var source = GetTestLocalFeedPath();
+ 
+-- 
+2.7.4
+

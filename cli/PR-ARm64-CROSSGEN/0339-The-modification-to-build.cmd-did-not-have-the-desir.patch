@@ -1,0 +1,24 @@
+From 76dc4a510e1a3a15acf6bab7a55392c9f94899b1 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Tue, 28 Nov 2017 19:00:51 -0800
+Subject: [PATCH] The modification to build.cmd did not have the desired
+ effect.
+
+---
+ build.cmd | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build.cmd b/build.cmd
+index da03a8b..ce68143 100644
+--- a/build.cmd
++++ b/build.cmd
+@@ -3,5 +3,5 @@
+ REM Copyright (c) .NET Foundation and contributors. All rights reserved.
+ REM Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+-powershell -ExecutionPolicy Bypass -NoProfile -NoLogo -Command "& \"%~dp0run-build.ps1\" '%*'; exit $LastExitCode;"
++powershell -ExecutionPolicy Bypass -NoProfile -NoLogo -Command "& \"%~dp0run-build.ps1\" %*; exit $LastExitCode;"
+ if %errorlevel% neq 0 exit /b %errorlevel%
+-- 
+2.7.4
+

@@ -1,0 +1,122 @@
+From 5b5d69c95dade6d84f4cbbd980bcfeeda76aa266 Mon Sep 17 00:00:00 2001
+From: Yanchen Wu <yanchenw@microsoft.com>
+Date: Wed, 17 Jan 2018 11:12:19 -0800
+Subject: [PATCH] Adds Microsoft.Docker.Sdk to CLI
+
+This change is to add Sdk.props and Sdk.targets of Microsoft.Docker.Sdk
+into CLI. This unblocks the scenario where a VS solution contains a few
+.NET Core projects as well as a docker-compose.dcproj project and people
+want to build the solution from command line with .NET Core CLI. With
+the Sdk.props and Sdk.targets being present in CLI, building
+docker-compose.dcproj becomes no-op so it won't block building the other
+.NET Core projects.
+---
+ .../docker-compose/docker-compose.dcproj           | 13 +++++++++
+ .../TestProjects/docker-compose/docker-compose.yml |  8 ++++++
+ build/BundledSdks.props                            |  1 +
+ build/NugetConfigFile.targets                      |  1 +
+ .../GivenDotnetBuildBuildsDcproj.cs                | 32 ++++++++++++++++++++++
+ 5 files changed, 55 insertions(+)
+ create mode 100644 TestAssets/TestProjects/docker-compose/docker-compose.dcproj
+ create mode 100644 TestAssets/TestProjects/docker-compose/docker-compose.yml
+ create mode 100644 test/dotnet-build.Tests/GivenDotnetBuildBuildsDcproj.cs
+
+diff --git a/TestAssets/TestProjects/docker-compose/docker-compose.dcproj b/TestAssets/TestProjects/docker-compose/docker-compose.dcproj
+new file mode 100644
+index 0000000..17ed6f9
+--- /dev/null
++++ b/TestAssets/TestProjects/docker-compose/docker-compose.dcproj
+@@ -0,0 +1,13 @@
++﻿<?xml version="1.0" encoding="utf-8"?>
++<Project Sdk="Microsoft.Docker.Sdk">
++  <PropertyGroup Label="Globals">
++    <ProjectVersion>2.0</ProjectVersion>
++    <DockerTargetOS>Linux</DockerTargetOS>
++    <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
++    <DockerServiceUrl>http://localhost:{ServicePort}</DockerServiceUrl>
++    <DockerServiceName>testwebapplication</DockerServiceName>
++  </PropertyGroup>
++  <ItemGroup>
++    <None Include="docker-compose.yml" />
++  </ItemGroup>
++</Project>
+\ No newline at end of file
+diff --git a/TestAssets/TestProjects/docker-compose/docker-compose.yml b/TestAssets/TestProjects/docker-compose/docker-compose.yml
+new file mode 100644
+index 0000000..9903b77
+--- /dev/null
++++ b/TestAssets/TestProjects/docker-compose/docker-compose.yml
+@@ -0,0 +1,8 @@
++version: '3.0'
++
++services:
++  testwebapplication:
++    image: testwebapplication
++    build:
++      context: .
++      dockerfile: testwebapplication/Dockerfile
+diff --git a/build/BundledSdks.props b/build/BundledSdks.props
+index d665ef7..f4fd195 100644
+--- a/build/BundledSdks.props
++++ b/build/BundledSdks.props
+@@ -6,5 +6,6 @@
+     <BundledSdk Include="Microsoft.NET.Sdk.Publish" Version="$(MicrosoftNETSdkPublishPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk.Web.ProjectSystem" Version="$(MicrosoftNETSdkWebProjectSystemPackageVersion)" />
+     <BundledSdk Include="FSharp.NET.Sdk" Version="1.0.4-bundled-0100" />
++    <BundledSdk Include="Microsoft.Docker.Sdk" Version="1.1.0" />
+   </ItemGroup>
+ </Project>
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 128a689..4a5692e 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -31,6 +31,7 @@
+     <add key="web-api" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+     <add key="symreader-native" value="https://dotnet.myget.org/F/symreader-native/api/v3/index.json" />
+     <add key="nuget-build" value="https://dotnet.myget.org/F/nuget-build/api/v3/index.json" />
++    <add key="container-tools" value="https://www.myget.org/F/container-tools-for-visual-studio/api/v3/index.json" />
+         ]]>
+       </NugetConfigCLIFeeds>
+ 
+diff --git a/test/dotnet-build.Tests/GivenDotnetBuildBuildsDcproj.cs b/test/dotnet-build.Tests/GivenDotnetBuildBuildsDcproj.cs
+new file mode 100644
+index 0000000..eb062eb
+--- /dev/null
++++ b/test/dotnet-build.Tests/GivenDotnetBuildBuildsDcproj.cs
+@@ -0,0 +1,32 @@
++// Copyright (c) .NET Foundation and contributors. All rights reserved.
++// Licensed under the MIT license. See LICENSE file in the project root for full license information.
++
++using FluentAssertions;
++using Microsoft.DotNet.Tools.Test.Utilities;
++using Xunit;
++
++namespace Microsoft.DotNet.Cli.Build.Tests
++{
++    public class GivenDotnetBuildBuildsDcproj : TestBase
++    {
++        [Fact]
++        public void ItPrintsBuildSummary()
++        {
++            var testAppName = "docker-compose";
++            var testInstance = TestAssets.Get(testAppName)
++                .CreateInstance(testAppName)
++                .WithSourceFiles()
++                .WithRestoreFiles();
++
++            string expectedBuildSummary = @"Build succeeded.
++    0 Warning(s)
++    0 Error(s)";
++
++            var cmd = new BuildCommand()
++                .WithWorkingDirectory(testInstance.Root)
++                .ExecuteWithCapturedOutput();
++            cmd.Should().Pass();
++            cmd.StdOut.Should().ContainVisuallySameFragment(expectedBuildSummary);
++        }
++    }
++}
+\ No newline at end of file
+-- 
+2.7.4
+

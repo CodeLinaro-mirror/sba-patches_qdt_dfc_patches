@@ -1,0 +1,42 @@
+From d19b3f4b2e3d40d1c7b343df2a7fac4bfeed3cc9 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 8 Nov 2017 10:24:25 -0800
+Subject: [PATCH] Correcting 'PUBLISH_TO_AZURE_BLOB' and
+ 'PUBLISH_NUPKG_TO_AZURE_BLOB' Booleans - 'false' should not be conveyed by
+ the empty string.
+
+---
+ build/Publish.targets | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/build/Publish.targets b/build/Publish.targets
+index efe45cd..9e91131 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -10,7 +10,7 @@
+   
+   <!-- PUBLISH_TO_AZURE_BLOB env variable set by CI -->
+   <Target Name="Publish"
+-          Condition=" '$(PUBLISH_TO_AZURE_BLOB)' != '' "
++          Condition=" '$(PUBLISH_TO_AZURE_BLOB)' == 'true' "
+           DependsOnTargets="Init;
+                             Package;
+                             EvaluateRuntimeCoherence;
+@@ -36,11 +36,11 @@
+       <ForPublishing Include="%(GenerateArchivesInputsOutputs.Outputs)"
+                      Condition=" '$(IsLinuxDistroSpecific)' != 'true' "/>
+       <ForPublishing Include="@(NupkgsForPublishing)"
+-                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
++                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
+       <ForPublishing Include="$(PackagesDirectory)/VS.Redist.Common.Net.Core.SDK.$(Architecture).*.nupkg"
+-                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' "/>
++                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' == 'true' AND '$(OS)' == 'Windows_NT' "/>
+       <ForPublishing Include="$(PackagesDirectory)/VS.Redist.Common.Net.Core.SDK.MSBuildExtensions.*.nupkg"
+-                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
++                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
+     </ItemGroup>
+ 
+     <ItemGroup>
+-- 
+2.7.4
+

@@ -1,0 +1,270 @@
+From de10b22bcd96de21cce48ac90957ef07b030ccd8 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Sat, 25 Nov 2017 16:45:38 -0800
+Subject: [PATCH] Make --no-build imply --no-restore for test command.
+
+This commit makes the `--no-build` option for the test command
+automatically imply `--no-restore`.
+
+Fixes issue #7472.
+---
+ src/dotnet/commands/dotnet-test/LocalizableStrings.resx              | 2 +-
+ src/dotnet/commands/dotnet-test/Program.cs                           | 2 +-
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf     | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf        | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf   | 4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf   | 4 ++--
+ test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs | 3 ++-
+ 16 files changed, 30 insertions(+), 29 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-test/LocalizableStrings.resx b/src/dotnet/commands/dotnet-test/LocalizableStrings.resx
+index 575261f..8d33638 100644
+--- a/src/dotnet/commands/dotnet-test/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-test/LocalizableStrings.resx
+@@ -193,7 +193,7 @@
+                                         Logs are written to the provided file.</value>
+   </data>
+   <data name="CmdNoBuildDescription" xml:space="preserve">
+-    <value>Do not build project before testing.</value>
++    <value>Do not build project before testing.  Implies --no-restore.</value>
+   </data>
+   <data name="CmdResultsDirectoryDescription" xml:space="preserve">
+     <value>The directory where the test results are going to be placed. The specified directory will be created if it does not exist.
+diff --git a/src/dotnet/commands/dotnet-test/Program.cs b/src/dotnet/commands/dotnet-test/Program.cs
+index d714d2f..69c7739 100644
+--- a/src/dotnet/commands/dotnet-test/Program.cs
++++ b/src/dotnet/commands/dotnet-test/Program.cs
+@@ -70,7 +70,7 @@ public static TestCommand FromArgs(string[] args, string msbuildPath = null)
+                 }
+             }
+ 
+-            bool noRestore = parsedTest.HasOption("--no-restore");
++            bool noRestore = parsedTest.HasOption("--no-restore") || parsedTest.HasOption("--no-build");
+ 
+             return new TestCommand(
+                 msbuildArgs,
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf
+index a024766..5eccc73 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Nesestavujte projekt dříve, než ho otestujete.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Nesestavujte projekt dříve, než ho otestujete.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf
+index 6bb9e87..6ee595b 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Erstellen Sie das Projekt nicht vor dem Testen.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Erstellen Sie das Projekt nicht vor dem Testen.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf
+index 7cb9bce..cf343be 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">El proyecto no se compila antes de probarlo.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">El proyecto no se compila antes de probarlo.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf
+index f8f9b7e..57e4efe 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Ne générez pas le projet avant les tests.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Ne générez pas le projet avant les tests.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf
+index 04bc7aa..ad28514 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Il progetto non viene compilato prima del test.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Il progetto non viene compilato prima del test.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf
+index 080e86f..6ca09f2 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">テストする前にプロジェクトを構築しないでください。</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">テストする前にプロジェクトを構築しないでください。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf
+index 096220e..cf0ef9e 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">테스트하기 전에 프로젝트를 빌드하지 않습니다.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">테스트하기 전에 프로젝트를 빌드하지 않습니다.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf
+index 49d723c..0f0b15b 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Nie kompiluj projektu przed przeprowadzeniem testów.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Nie kompiluj projektu przed przeprowadzeniem testów.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf
+index d6ed583..35315e4 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Não compile o projeto antes de testar.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Não compile o projeto antes de testar.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf
+index 1bae4c0..3605ef2 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Не выполнять сборку проектов перед тестированием.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Не выполнять сборку проектов перед тестированием.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf
+index 5eb7453..480bfe8 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">Projeyi derlemeden önce test edin.</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">Projeyi derlemeden önce test edin.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf
+index 39412ab..6992b66 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">测试之前不要生成项目。</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">测试之前不要生成项目。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf
+index 4131947..35e4948 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -125,8 +125,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.</source>
+-        <target state="translated">請勿在測試前建置專案。</target>
++        <source>Do not build project before testing.  Implies --no-restore.</source>
++        <target state="needs-review-translation">請勿在測試前建置專案。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs b/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs
+index 811f3e3..3b06797 100644
+--- a/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs
++++ b/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs
+@@ -123,11 +123,12 @@ public void TestWillNotBuildTheProjectIfNoBuildArgsIsGiven()
+             // Call test
+             CommandResult result = new DotnetTestCommand()
+                                        .WithWorkingDirectory(testProjectDirectory)
+-                                       .ExecuteWithCapturedOutput("--no-build");
++                                       .ExecuteWithCapturedOutput("--no-build -v:m");
+ 
+             // Verify
+             if (!DotnetUnderTest.IsLocalized())
+             {
++                result.StdOut.Should().NotContain("Restore");
+                 result.StdErr.Should().Contain(expectedError);
+             }
+ 
+-- 
+2.7.4
+

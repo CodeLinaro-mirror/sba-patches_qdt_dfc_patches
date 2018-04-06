@@ -1,0 +1,34 @@
+From eec79d83fcbce19f179806bdd550a429aab51c61 Mon Sep 17 00:00:00 2001
+From: Mike Lorbetske <mlorbe@microsoft.com>
+Date: Fri, 23 Mar 2018 10:30:47 -0700
+Subject: [PATCH] Try shorter test names
+
+---
+ test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs b/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs
+index a308533..f85d744 100644
+--- a/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs
++++ b/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs
+@@ -365,7 +365,7 @@ public void ItDefaultsToTheFirstUsableLaunchProfile()
+         }
+ 
+         [Fact]
+-        public void ItPrefersTheValueOfApplicationUrlFromEnvironmentVariablesOverTheProperty()
++        public void ItPrefersTheValueOfAppUrlFromEnvVarOverTheProp()
+         {
+             var testAppName = "AppWithApplicationUrlInLaunchSettings";
+             var testInstance = TestAssets.Get(testAppName)
+@@ -395,7 +395,7 @@ public void ItPrefersTheValueOfApplicationUrlFromEnvironmentVariablesOverTheProp
+         }
+ 
+         [Fact]
+-        public void ItUsesTheValueOfApplicationUrlIfTheEnvironmentVariableIsNotSet()
++        public void ItUsesTheValueOfAppUrlIfTheEnvVarIsNotSet()
+         {
+             var testAppName = "AppWithApplicationUrlInLaunchSettings";
+             var testInstance = TestAssets.Get(testAppName)
+-- 
+2.7.4
+

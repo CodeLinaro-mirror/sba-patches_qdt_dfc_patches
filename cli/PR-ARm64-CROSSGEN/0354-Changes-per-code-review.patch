@@ -1,0 +1,76 @@
+From b092ad0141f7b01d1f46b2126710d9066f99ee09 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Fri, 1 Dec 2017 08:05:33 -0800
+Subject: [PATCH] Changes per code review...
+
+---
+ build/AzureInfo.props       | 3 +--
+ build/BundledRuntimes.props | 1 -
+ scripts/dockerrun.sh        | 9 +++++++++
+ 3 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index cee626a..252dbe2 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -3,8 +3,7 @@
+     <Product>Sdk</Product>
+     <CoreSetupBlobRootUrl>$(PB_AssetRootUrl)</CoreSetupBlobRootUrl>
+     <CoreSetupBlobRootUrl Condition="'$(CoreSetupBlobRootUrl)' == ''">https://dotnetcli.azureedge.net/dotnet/</CoreSetupBlobRootUrl>
+-    <CoreSetupBlobAccessToken>$(PB_AssetRootAccessTokenSuffix)</CoreSetupBlobAccessToken>
+-    <CoreSetupBlobAccessTokenParam Condition=" '$(CoreSetupBlobAccessToken)' != '' ">?$(CoreSetupBlobAccessToken)</CoreSetupBlobAccessTokenParam>
++    <CoreSetupBlobAccessTokenParam Condition=" '$(PB_AssetRootAccessTokenSuffix)' != '' ">?$(CoreSetupBlobAccessToken)</CoreSetupBlobAccessTokenParam>
+     <ArtifactContainerName>$(ARTIFACT_STORAGE_CONTAINER)</ArtifactContainerName>
+     <ArtifactContainerName Condition="'$(ArtifactContainerName)' == ''">dotnet</ArtifactContainerName>
+     <ArtifactCloudDropAccessToken>$(ARTIFACT_STORAGE_KEY)</ArtifactCloudDropAccessToken>
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index cfb5d04..82f47ec 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -27,7 +27,6 @@
+   </PropertyGroup>
+ 
+   <PropertyGroup>
+-    <CoreSetupBlobRootUrl Condition="'$(CoreSetupBlobRootUrl)' == ''">$(AssetDownloadRootUrl)/dotnet/</CoreSetupBlobRootUrl>
+     <CoreSetupRootUrl>$(CoreSetupBlobRootUrl)Runtime/</CoreSetupRootUrl>
+     <CoreSetupDownloadDirectory>$(IntermediateDirectory)/coreSetupDownload/$(SharedFrameworkVersion)</CoreSetupDownloadDirectory>
+     <CombinedSharedHostAndFrameworkArchive>$(CoreSetupDownloadDirectory)/combinedSharedHostAndFrameworkArchive$(ArchiveExtension)</CombinedSharedHostAndFrameworkArchive>
+diff --git a/scripts/dockerrun.sh b/scripts/dockerrun.sh
+index 30ba884..abdaec6 100755
+--- a/scripts/dockerrun.sh
++++ b/scripts/dockerrun.sh
+@@ -119,14 +119,20 @@ docker run $INTERACTIVE -t --rm --sig-proxy=true \
+     --name $DOTNET_BUILD_CONTAINER_NAME \
+     -v $DOCKER_HOST_SHARE_DIR:/opt/code \
+     -e CHANNEL \
++    -e CONNECTION_STRING \
+     -e REPO_ID \
+     -e REPO_USER \
++    -e REPO_PASS \
+     -e REPO_SERVER \
+     -e DOTNET_BUILD_SKIP_CROSSGEN \
+     -e PUBLISH_TO_AZURE_BLOB \
+     -e NUGET_FEED_URL \
++    -e NUGET_API_KEY \
++    -e GITHUB_PASSWORD \
++    -e ARTIFACT_STORAGE_KEY \
+     -e ARTIFACT_STORAGE_ACCOUNT \
+     -e ARTIFACT_STORAGE_CONTAINER \
++    -e CHECKSUM_STORAGE_KEY \
+     -e CHECKSUM_STORAGE_ACCOUNT \
+     -e CHECKSUM_STORAGE_CONTAINER \
+     -e CLIBUILD_SKIP_TESTS \
+@@ -135,7 +141,10 @@ docker run $INTERACTIVE -t --rm --sig-proxy=true \
+     -e RELEASESUFFIX \
+     -e COREFXAZURECONTAINER \
+     -e AZUREACCOUNTNAME \
++    -e AZUREACCESSTOKEN \
++    -e VSOPASSWORD \
+     -e RELEASETOOLSGITURL \
+     -e CORESETUPBLOBROOTURL \
++    -e CORESETUPBLOBACCESSTOKEN \
+     $DOTNET_BUILD_CONTAINER_TAG \
+     $BUILD_COMMAND "$@"
+-- 
+2.7.4
+

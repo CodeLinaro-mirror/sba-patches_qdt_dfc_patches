@@ -1,0 +1,493 @@
+From 13da2131835ca951d12900cce3edefe1fb9df12f Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Wed, 9 Aug 2017 22:30:20 -0700
+Subject: [PATCH] Support new artifacts layout in tests and other build logic
+
+---
+ .../AppWithProjTool2Fx/App.csproj                    |  1 +
+ .../AppWithProjTool2Fx/NuGet.Config                  |  6 ------
+ .../LibWithProjTool2Fx/Lib.csproj                    |  1 +
+ .../LibWithProjTool2Fx/NuGet.Config                  |  6 ------
+ TestAssets/Directory.Build.props                     |  3 +++
+ TestAssets/TestPackages/NuGet.Config                 |  6 ------
+ .../11TestAppWith10CLIToolReferences.csproj          |  1 +
+ .../11TestAppWith10CLIToolReferences/NuGet.Config    |  6 ------
+ .../AppWithDirectDepWithOutputName.csproj            |  1 +
+ .../AppWithDirectDepWithOutputName/NuGet.Config      |  8 --------
+ .../AppWithFallbackFolderToolDependency.csproj       |  1 +
+ .../AppWithFallbackFolderToolDependency/NuGet.Config |  6 ------
+ .../DependencyContextFromTool.csproj                 |  1 +
+ .../DependencyContextFromTool/NuGet.Config           |  6 ------
+ .../TestProjects/TestAppWithProjDepTool/NuGet.Config |  6 ------
+ .../TestAppWithProjDepTool.csproj                    |  1 +
+ build.proj                                           |  2 +-
+ build/BundledTemplates.proj                          |  1 +
+ build/OutputDirectories.props                        |  2 +-
+ build/Test.targets                                   | 20 +++++++++-----------
+ build/buildpipeline/security/syncAzure.proj          |  1 +
+ build/test/RunTest.proj                              |  7 ++++++-
+ .../InvokeWithStage0.proj                            |  1 +
+ dir.props                                            |  4 ++++
+ src/redist/redist.csproj                             |  2 +-
+ src/tool_fsharp/tool_fsc.csproj                      |  2 +-
+ src/tool_roslyn/tool_roslyn.csproj                   |  2 +-
+ .../ArgumentForwardingTests.csproj                   |  2 +-
+ test/{dir.props => Directory.Build.props}            |  2 +-
+ .../Commands/TestCommand.cs                          |  3 +++
+ .../RepoDirectoriesProvider.cs                       | 13 +++++++++----
+ test/binding-redirects.Tests/NuGet.Config            |  6 ------
+ .../binding-redirects.Tests.csproj                   |  1 +
+ .../GivenThatIWantANewAppWithSpecifiedType.cs        |  8 ++++++--
+ test/dotnet-new.Tests/dotnet-new.Tests.csproj        |  5 +++++
+ test/dotnet.Tests/dotnet.Tests.csproj                |  2 +-
+ testAsset.props                                      |  3 +++
+ 37 files changed, 67 insertions(+), 82 deletions(-)
+ delete mode 100644 TestAssets/DesktopTestProjects/AppWithProjTool2Fx/NuGet.Config
+ delete mode 100644 TestAssets/DesktopTestProjects/LibWithProjTool2Fx/NuGet.Config
+ create mode 100644 TestAssets/Directory.Build.props
+ delete mode 100644 TestAssets/TestPackages/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/11TestAppWith10CLIToolReferences/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithDirectDepWithOutputName/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithFallbackFolderToolDependency/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/DependencyContextFromTool/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/TestAppWithProjDepTool/NuGet.Config
+ create mode 100644 dir.props
+ rename test/{dir.props => Directory.Build.props} (83%)
+ delete mode 100644 test/binding-redirects.Tests/NuGet.Config
+
+diff --git a/TestAssets/DesktopTestProjects/AppWithProjTool2Fx/App.csproj b/TestAssets/DesktopTestProjects/AppWithProjTool2Fx/App.csproj
+index 0034bcf..331a6e7 100644
+--- a/TestAssets/DesktopTestProjects/AppWithProjTool2Fx/App.csproj
++++ b/TestAssets/DesktopTestProjects/AppWithProjTool2Fx/App.csproj
+@@ -6,6 +6,7 @@
+     <OutputType>Exe</OutputType>
+     <AssetTargetFallback Condition=" '$(TargetFramework)' == 'netcoreapp2.1' ">$(AssetTargetFallback);portable-net45+win8;dnxcore50</AssetTargetFallback>
+     <RuntimeIdentifiers>win7-x64;win7-x86;osx.10.10-x64;osx.10.11-x64;ubuntu.14.04-x64;ubuntu.16.04-x64;ubuntu.16.10-x64;centos.7-x64;rhel.7.2-x64;debian.8-x64;fedora.24-x64;opensuse.42.1-x64</RuntimeIdentifiers>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/DesktopTestProjects/AppWithProjTool2Fx/NuGet.Config b/TestAssets/DesktopTestProjects/AppWithProjTool2Fx/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/DesktopTestProjects/LibWithProjTool2Fx/Lib.csproj b/TestAssets/DesktopTestProjects/LibWithProjTool2Fx/Lib.csproj
+index 1009df7..81bd8b7 100644
+--- a/TestAssets/DesktopTestProjects/LibWithProjTool2Fx/Lib.csproj
++++ b/TestAssets/DesktopTestProjects/LibWithProjTool2Fx/Lib.csproj
+@@ -3,6 +3,7 @@
+     <TargetFrameworks>netstandard1.6;net451</TargetFrameworks>
+     <OutputType>Library</OutputType>
+     <AssetTargetFallback Condition=" '$(TargetFramework)' == 'netstandard1.6' ">$(AssetTargetFallback);portable-net45+win8;dnxcore50;netcoreapp2.1</AssetTargetFallback>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/DesktopTestProjects/LibWithProjTool2Fx/NuGet.Config b/TestAssets/DesktopTestProjects/LibWithProjTool2Fx/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/Directory.Build.props b/TestAssets/Directory.Build.props
+new file mode 100644
+index 0000000..905549e
+--- /dev/null
++++ b/TestAssets/Directory.Build.props
+@@ -0,0 +1,3 @@
++<Project>
++  <!-- Empty Directory.Build.props file to prevent test asset projects from picking up the repo's Directory.Build.props' -->
++</Project>
+diff --git a/TestAssets/TestPackages/NuGet.Config b/TestAssets/TestPackages/NuGet.Config
+deleted file mode 100644
+index 0750578..0000000
+diff --git a/TestAssets/TestProjects/11TestAppWith10CLIToolReferences/11TestAppWith10CLIToolReferences.csproj b/TestAssets/TestProjects/11TestAppWith10CLIToolReferences/11TestAppWith10CLIToolReferences.csproj
+index 6dd25f7..c15ae1a 100644
+--- a/TestAssets/TestProjects/11TestAppWith10CLIToolReferences/11TestAppWith10CLIToolReferences.csproj
++++ b/TestAssets/TestProjects/11TestAppWith10CLIToolReferences/11TestAppWith10CLIToolReferences.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <OutputType>Exe</OutputType>
+     <TargetFramework>netcoreapp1.1</TargetFramework>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/11TestAppWith10CLIToolReferences/NuGet.Config b/TestAssets/TestProjects/11TestAppWith10CLIToolReferences/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/AppWithDirectDepWithOutputName/AppWithDirectDepWithOutputName.csproj b/TestAssets/TestProjects/AppWithDirectDepWithOutputName/AppWithDirectDepWithOutputName.csproj
+index 7685e5e..4eef160 100755
+--- a/TestAssets/TestProjects/AppWithDirectDepWithOutputName/AppWithDirectDepWithOutputName.csproj
++++ b/TestAssets/TestProjects/AppWithDirectDepWithOutputName/AppWithDirectDepWithOutputName.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
+     <OutputType>Exe</OutputType>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithDirectDepWithOutputName/NuGet.Config b/TestAssets/TestProjects/AppWithDirectDepWithOutputName/NuGet.Config
+deleted file mode 100644
+index 4da396a..0000000
+diff --git a/TestAssets/TestProjects/AppWithFallbackFolderToolDependency/AppWithFallbackFolderToolDependency.csproj b/TestAssets/TestProjects/AppWithFallbackFolderToolDependency/AppWithFallbackFolderToolDependency.csproj
+index 28ef663..76195b1 100755
+--- a/TestAssets/TestProjects/AppWithFallbackFolderToolDependency/AppWithFallbackFolderToolDependency.csproj
++++ b/TestAssets/TestProjects/AppWithFallbackFolderToolDependency/AppWithFallbackFolderToolDependency.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
+     <OutputType>Exe</OutputType>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithFallbackFolderToolDependency/NuGet.Config b/TestAssets/TestProjects/AppWithFallbackFolderToolDependency/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/DependencyContextFromTool/DependencyContextFromTool.csproj b/TestAssets/TestProjects/DependencyContextFromTool/DependencyContextFromTool.csproj
+index a314922..2de1535 100755
+--- a/TestAssets/TestProjects/DependencyContextFromTool/DependencyContextFromTool.csproj
++++ b/TestAssets/TestProjects/DependencyContextFromTool/DependencyContextFromTool.csproj
+@@ -8,6 +8,7 @@
+     <OutputType>Exe</OutputType>
+     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+     <AssetTargetFallback>$(AssetTargetFallback);dnxcore50;portable-net45+win8</AssetTargetFallback>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/DependencyContextFromTool/NuGet.Config b/TestAssets/TestProjects/DependencyContextFromTool/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/TestAppWithProjDepTool/NuGet.Config b/TestAssets/TestProjects/TestAppWithProjDepTool/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/TestAppWithProjDepTool/TestAppWithProjDepTool.csproj b/TestAssets/TestProjects/TestAppWithProjDepTool/TestAppWithProjDepTool.csproj
+index b176613..b4e6c98 100644
+--- a/TestAssets/TestProjects/TestAppWithProjDepTool/TestAppWithProjDepTool.csproj
++++ b/TestAssets/TestProjects/TestAppWithProjDepTool/TestAppWithProjDepTool.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <OutputType>Exe</OutputType>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/build.proj b/build.proj
+index 3117ddb..2bbc62e 100644
+--- a/build.proj
++++ b/build.proj
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" DefaultTargets="BuildTheWholeCli" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
++  <Import Project="Directory.Build.props" />
+ 
+   <ItemGroup>
+     <DotnetCliBuildFrameworkInputs Include="build_projects/**/*.cs" Exclude="build_projects/**/obj/**/*.cs" />
+diff --git a/build/BundledTemplates.proj b/build/BundledTemplates.proj
+index f9d7301..014f5bc 100644
+--- a/build/BundledTemplates.proj
++++ b/build/BundledTemplates.proj
+@@ -1,4 +1,5 @@
+ <Project ToolsVersion="15.0" DefaultTargets="CopyTemplateToOutput">
++  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.tasks))\dir.tasks" />
+ 
+   <Target Name="CopyTemplateToOutput"
+diff --git a/build/OutputDirectories.props b/build/OutputDirectories.props
+index d936527..d13ca56 100644
+--- a/build/OutputDirectories.props
++++ b/build/OutputDirectories.props
+@@ -23,7 +23,7 @@
+       <!-- Will this still work now that the stage has been added to the path? -->
+       <AspNetRuntimePackageStorePublishDirectory>$(BaseOutputDirectory)/AspRT</AspNetRuntimePackageStorePublishDirectory>
+       <BackwardsCompatibleSharedFrameworksPublishDirectory>$(IntermediateDirectory)/backwardsCompatibleSharedFrameworksPublish</BackwardsCompatibleSharedFrameworksPublishDirectory>
+-      <TestOutputDir>$(BaseOutputDirectory)/testpackages/</TestOutputDir>
++      <TestOutputDir>$(BaseOutputDirectory)/test/</TestOutputDir>
+       <DotnetInOutputDirectory>$(OutputDirectory)/dotnet$(ExeExtension)</DotnetInOutputDirectory>
+       <GeneratedMSBuildExtensionsDirectory>$(IntermediateDirectory)/GeneratedMSBuildExtensions</GeneratedMSBuildExtensionsDirectory>
+       <MSBuildExtensionsLayoutDirectory>$(IntermediateDirectory)/MSBuildExtensionsLayout</MSBuildExtensionsLayoutDirectory>
+diff --git a/build/Test.targets b/build/Test.targets
+index 86cd8ea..04c6a7f 100644
+--- a/build/Test.targets
++++ b/build/Test.targets
+@@ -12,24 +12,20 @@
+     <TestResultXmlDir>$(TestOutputDir)/results/</TestResultXmlDir>
+   </PropertyGroup>
+ 
+-  <ItemGroup>
+-    <TestTaskEnvironmentVariables Include="TEST_ARTIFACTS=$(TestArtifactsDir)" />
+-  </ItemGroup>
+-
+-  <PropertyGroup>
+-    <RunTestEnvironmentVariables>@(TestTaskEnvironmentVariables)</RunTestEnvironmentVariables>
+-  </PropertyGroup>
+-
+   <Target Name="Test"
+           Condition=" '$(CLIBUILD_SKIP_TESTS)' != 'true' "
+           DependsOnTargets="TestsForBuildItself;BuildTests;">
+ 
++    <!-- Make ure the test packages directory exists so that it's not an error to have it as a package source -->
++    <MakeDir Directories="$(TestPackagesDir)" />
++    
+     <ItemGroup>
+       <ProjectsToTest Include="build/test/RunTest.proj">
+         <Properties>
+           CLIBuildDll=$(CLIBuildDll);
+           Configuration=$(Configuration);
+-          EnvironmentVariables=$(RunTestEnvironmentVariables);
++          TestArtifactsDir=$(TestArtifactsDir);
++          TestPackagesDir=$(TestPackagesDir);
+           TestProject=%(TestProjects.Identity);
+           TestResultXmlDir=$(TestResultXmlDir);
+           ToolPath=$(OutputDirectory);
+@@ -74,14 +70,16 @@
+ 
+     <DotNetRestore ToolPath="$(OutputDirectory)"
+                    WorkingDirectory="$([System.IO.Directory]::GetParent('%(TestPackageProject.ProjectPath)'))"
+-                   ProjectPath="%(TestPackageProject.ProjectPath)" />
++                   ProjectPath="%(TestPackageProject.ProjectPath)"
++                   AdditionalParameters="/p:RestoreAdditionalProjectSources=$(TestOutputDir)/packages"
++                   />
+  
+     <!-- https://github.com/NuGet/Home/issues/4063 -->
+     <DotNetPack Output="$(TestPackagesDir)"
+                 ProjectPath="%(TestPackageProject.ProjectPath)"
+                 ToolPath="$(OutputDirectory)"
+                 VersionSuffix="%(TestPackageProject.VersionSuffix)"
+-                MsbuildArgs="%(TestPackageProject.MsbuildArgs) /p:SdkNuGetVersion=$(SdkNugetVersion)" />
++                MsbuildArgs="%(TestPackageProject.MsbuildArgs) /p:SdkNuGetVersion=$(SdkNugetVersion) /p:RestoreAdditionalProjectSources=$(TestOutputDir)/packages" />
+ 
+   </Target>
+ 
+diff --git a/build/buildpipeline/security/syncAzure.proj b/build/buildpipeline/security/syncAzure.proj
+index 9388608..45d7657 100644
+--- a/build/buildpipeline/security/syncAzure.proj
++++ b/build/buildpipeline/security/syncAzure.proj
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
++  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <CloudTestTasksPath>$(BuildToolsTaskDesktopDir)Microsoft.DotNet.Build.CloudTestTasks.dll</CloudTestTasksPath>
+diff --git a/build/test/RunTest.proj b/build/test/RunTest.proj
+index 8b1ec89..cff315a 100644
+--- a/build/test/RunTest.proj
++++ b/build/test/RunTest.proj
+@@ -11,7 +11,12 @@
+   <UsingTask TaskName="DotNetTest" AssemblyFile="$(CLIBuildDllPath)" /> 
+   
+   <Target Name="RunTest">
+-    <DotNetTest EnvironmentVariables="$(EnvironmentVariables)"
++    <ItemGroup>
++      <EnvironmentVariables Include="TEST_ARTIFACTS=$(TestArtifactsDir)" />
++      <EnvironmentVariables Include="TEST_PACKAGES=$(TestPackagesDir)" />
++    </ItemGroup>
++
++    <DotNetTest EnvironmentVariables="@(EnvironmentVariables)"
+                 ToolPath="$(ToolPath)"
+                 Configuration="$(Configuration)"
+                 NoBuild="True"
+diff --git a/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj b/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj
+index 0b16d4b..6a85183 100644
+--- a/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj
++++ b/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj
+@@ -1,4 +1,5 @@
+ <Project DefaultTargets="RunValidation">
++    <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+     <Import Project="$(RepoRoot)/build/Microsoft.DotNet.Cli.tasks" />
+     
+     <Target Name="RunValidation">
+diff --git a/dir.props b/dir.props
+new file mode 100644
+index 0000000..995f5e9
+--- /dev/null
++++ b/dir.props
+@@ -0,0 +1,4 @@
++<Project>
++  <!-- Projects which don't import the common targets can import this dir.props file in order to get the common repo build logic -->
++  <Import Project="Directory.Build.props" />
++</Project>
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index 08f6d6e..17d2feb 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -1,5 +1,5 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.tasks" />
++  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.tasks))\dir.tasks" />
+   <Import Project="$(RepoRoot)/build/compile/LzmaArchive.targets" />
+   <Import Project="$(RepoRoot)/build/MSBuildExtensions.targets" />
+ 
+diff --git a/src/tool_fsharp/tool_fsc.csproj b/src/tool_fsharp/tool_fsc.csproj
+index 2738e5a..68bfd01 100644
+--- a/src/tool_fsharp/tool_fsc.csproj
++++ b/src/tool_fsharp/tool_fsc.csproj
+@@ -1,5 +1,5 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.tasks" />
++  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.tasks))\dir.tasks" />
+ 
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+diff --git a/src/tool_roslyn/tool_roslyn.csproj b/src/tool_roslyn/tool_roslyn.csproj
+index 7d79daa..bc481ef 100644
+--- a/src/tool_roslyn/tool_roslyn.csproj
++++ b/src/tool_roslyn/tool_roslyn.csproj
+@@ -1,5 +1,5 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.tasks" />
++  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.tasks))\dir.tasks" />
+ 
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+diff --git a/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj b/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj
+index 8d8441f..4c5a4fc 100644
+--- a/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj
++++ b/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj
+@@ -24,7 +24,7 @@
+   <Target Name="PrecompileScript" 
+           BeforeTargets="Build" 
+           Condition=" '$(IsCrossTargetingBuild)' != 'true' And '$(OS)' == 'Windows_NT'">
+-    <Exec Command="$(DotnetInOutputDirectory) publish ../ArgumentsReflector/ArgumentsReflector.csproj --output $(MSBuildThisFileDirectory)/$(OutputPath)" />
++    <Exec Command="$(DotnetInOutputDirectory) publish ../ArgumentsReflector/ArgumentsReflector.csproj --output $(OutputPath)" />
+   </Target>
+ 
+ </Project>
+diff --git a/test/dir.props b/test/Directory.Build.props
+similarity index 83%
+rename from test/dir.props
+rename to test/Directory.Build.props
+index 8d5c8cc..406c4f8 100644
+--- a/test/dir.props
++++ b/test/Directory.Build.props
+@@ -1,5 +1,5 @@
+ <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="..\dir.props" />
++  <Import Project="..\Directory.Build.props" />
+ 
+   <PropertyGroup>
+     <DisableImplicitFrameworkReferences>false</DisableImplicitFrameworkReferences>
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/TestCommand.cs b/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/TestCommand.cs
+index 03ee56d..b8f3ca9 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/TestCommand.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/TestCommand.cs
+@@ -238,6 +238,9 @@ private void AddEnvironmentVariablesTo(ProcessStartInfo psi)
+                 psi.Environment[item.Key] = item.Value;
+ #endif
+             }
++
++            //  Flow the TEST_PACKAGES environment variable to the child process
++            psi.Environment["TEST_PACKAGES"] = System.Environment.GetEnvironmentVariable("TEST_PACKAGES");
+         }
+ 
+         private void AddWorkingDirectoryTo(ProcessStartInfo psi)
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/RepoDirectoriesProvider.cs b/test/Microsoft.DotNet.Tools.Tests.Utilities/RepoDirectoriesProvider.cs
+index dca694e..6f465a5 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.Utilities/RepoDirectoriesProvider.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/RepoDirectoriesProvider.cs
+@@ -99,17 +99,22 @@ public static string BuildRid
+             string corehostDummyPackages = null,
+             string pjDotnet = null)
+         {
+-            _artifacts = artifacts ?? Path.Combine(RepoRoot, "artifacts", BuildRid);
++            _artifacts = artifacts ?? Path.Combine(RepoRoot, "artifacts", "stage2", BuildRid);
+             _builtDotnet = builtDotnet ?? Path.Combine(_artifacts, "intermediate", "sharedFrameworkPublish");
+             _nugetPackages = nugetPackages ?? Path.Combine(RepoRoot, ".nuget", "packages");
+             _pjDotnet = pjDotnet ?? GetPjDotnetPath();
+             _stage2Sdk = Directory
+-                .EnumerateDirectories(Path.Combine(_artifacts, "stage2", "sdk"))
++                .EnumerateDirectories(Path.Combine(_artifacts, "dotnet", "sdk"))
+                 .First(d => !d.Contains("NuGetFallbackFolder"));
+ 
+             _stage2WithBackwardsCompatibleRuntimesDirectory =
+-                Path.Combine(_artifacts, "stage2WithBackwardsCompatibleRuntimes");
+-            _testPackages = Path.Combine(RepoRoot, "artifacts", "testpackages", "packages");
++                Path.Combine(_artifacts, "dotnetWithBackwardsCompatibleRuntimes");
++
++            _testPackages = Environment.GetEnvironmentVariable("TEST_PACKAGES");
++            if (string.IsNullOrEmpty(_testPackages))
++            {
++                throw new InvalidOperationException("TEST_PACKAGES environment variable not set");
++            }
+         }
+ 
+         private string GetPjDotnetPath()
+diff --git a/test/binding-redirects.Tests/NuGet.Config b/test/binding-redirects.Tests/NuGet.Config
+deleted file mode 100644
+index 507db39..0000000
+diff --git a/test/binding-redirects.Tests/binding-redirects.Tests.csproj b/test/binding-redirects.Tests/binding-redirects.Tests.csproj
+index 26c6e30..e34172c 100644
+--- a/test/binding-redirects.Tests/binding-redirects.Tests.csproj
++++ b/test/binding-redirects.Tests/binding-redirects.Tests.csproj
+@@ -6,6 +6,7 @@
+     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+     <AssemblyName>binding-redirects.Tests</AssemblyName>
+     <AssetTargetFallback>$(AssetTargetFallback);dotnet5.4;portable-net451+win8</AssetTargetFallback>
++    <RestoreAdditionalProjectSources>$(TestOutputDir)/packages</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+index fc412ed..ac7a730 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+@@ -51,8 +51,12 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+ 
+             if (useNuGetConfigForAspNet)
+             {
+-                var configFile = new FileInfo(Path.Combine(rootPath, "..", "..", "..", "..", "..", "NuGet.tempaspnetpatch.config"));
+-                File.Copy(configFile.FullName, Path.Combine(rootPath, "NuGet.Config"));
++                string resourceName = "dotnet-new.Tests.NuGet.tempaspnetpatch.config";
++                using (Stream input = typeof(GivenThatIWantANewAppWithSpecifiedType).Assembly.GetManifestResourceStream(resourceName))
++                using (Stream output = File.OpenWrite(Path.Combine(rootPath, "NuGet.Config")))
++                {
++                    input.CopyTo(output);
++                }
+             }
+ 
+             if (skipSpaWebpackSteps)
+diff --git a/test/dotnet-new.Tests/dotnet-new.Tests.csproj b/test/dotnet-new.Tests/dotnet-new.Tests.csproj
+index 1a855b3..7a0ca30 100644
+--- a/test/dotnet-new.Tests/dotnet-new.Tests.csproj
++++ b/test/dotnet-new.Tests/dotnet-new.Tests.csproj
+@@ -8,6 +8,11 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
++    <None Remove="NuGet.tempaspnetpatch.config" />
++    <EmbeddedResource Include="NuGet.tempaspnetpatch.config" />
++  </ItemGroup>
++
++  <ItemGroup>
+     <ProjectReference Include="..\Microsoft.DotNet.Tools.Tests.Utilities\Microsoft.DotNet.Tools.Tests.Utilities.csproj" />
+     <ProjectReference Include="..\..\src\dotnet\dotnet.csproj" />
+   </ItemGroup>
+diff --git a/test/dotnet.Tests/dotnet.Tests.csproj b/test/dotnet.Tests/dotnet.Tests.csproj
+index f941c7d..e47a3c5 100644
+--- a/test/dotnet.Tests/dotnet.Tests.csproj
++++ b/test/dotnet.Tests/dotnet.Tests.csproj
+@@ -22,7 +22,7 @@
+       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+     </Content>
+-    <Content Include="..\..\artifacts\*\stage2\sdk\*\.version">
++    <Content Include="$(SdkOutputDirectory)\.version">
+       <Link>.version</Link>
+       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+     </Content>
+diff --git a/testAsset.props b/testAsset.props
+index 4c05b30..01455d2 100644
+--- a/testAsset.props
++++ b/testAsset.props
+@@ -1,3 +1,6 @@
+ <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <Import Project="build/DependencyVersions.props" />
++  <PropertyGroup>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
++  </PropertyGroup>
+ </Project>
+-- 
+2.7.4
+

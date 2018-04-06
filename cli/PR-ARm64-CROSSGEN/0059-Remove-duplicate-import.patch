@@ -1,0 +1,23 @@
+From 88319a71f3f56fdcedc0919351f190e525e7ecaa Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Fri, 1 Sep 2017 16:43:40 -0700
+Subject: [PATCH] Remove duplicate import
+
+---
+ build/sdks/sdks.csproj | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/build/sdks/sdks.csproj b/build/sdks/sdks.csproj
+index da27604..f246e1f 100755
+--- a/build/sdks/sdks.csproj
++++ b/build/sdks/sdks.csproj
+@@ -1,6 +1,5 @@
+ ﻿<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+-  <Import Project="..\DependencyVersions.props" />
+ 
+   <PropertyGroup>
+     <OutputType>Library</OutputType>
+-- 
+2.7.4
+

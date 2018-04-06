@@ -1,0 +1,39 @@
+From ed916733ee43f83054fcdd8417ab439c856e1a70 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 13 Dec 2017 09:27:06 -0800
+Subject: [PATCH] Updating the runtime to 2.0.5.
+
+---
+ build/DependencyVersions.props                                          | 2 +-
+ .../GivenAProjectToolsCommandResolver.cs                                | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index fd8e6b7..022b64f 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <CLI_SharedFrameworkVersion>2.0.5-servicing-26004-03</CLI_SharedFrameworkVersion>
++    <CLI_SharedFrameworkVersion>2.0.5</CLI_SharedFrameworkVersion>
+     <CLI_MSBuild_Version>15.5.180</CLI_MSBuild_Version>
+     <ClI_MSBUILD_Runtime_Version>15.5.180.1</ClI_MSBUILD_Runtime_Version>
+     <CLI_Roslyn_Version>2.6.0-beta3-62309-01</CLI_Roslyn_Version>
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+index ed788dc..01967ab 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+@@ -303,7 +303,7 @@ public void ItAddsFxVersionAsAParamWhenTheToolHasThePrefercliruntimeFile()
+ 
+             result.Should().NotBeNull();
+ 
+-            result.Args.Should().Contain("--fx-version 2.0.5-servicing-26004-03");
++            result.Args.Should().Contain("--fx-version 2.0.5");
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

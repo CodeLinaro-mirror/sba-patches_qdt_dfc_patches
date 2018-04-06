@@ -1,0 +1,659 @@
+From bcf13b93ccd98abc9110086241fd67b1f857044b Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Thu, 7 Dec 2017 17:22:29 -0800
+Subject: [PATCH] Add support for accepting directories to sln add and remove
+ commands.
+
+This commit adds support for specifying directories containing a single
+project to both the `sln add` and `sln remove` commands.
+
+Additionally, the output from `sln remove` has been improved to not
+mention "project references".
+
+Fixes issue #7343.
+---
+ .../TestAppWithSlnAndCsprojFiles/Empty/README      |  2 +
+ .../Multiple/First.csproj                          |  7 ++
+ .../Multiple/Second.csproj                         |  7 ++
+ .../TestAppWithSlnAndCsprojToRemove/Empty/README   |  2 +
+ .../Multiple/First.csproj                          |  7 ++
+ .../Multiple/Second.csproj                         |  7 ++
+ src/Microsoft.DotNet.Cli.Utils/PathUtility.cs      |  5 +-
+ src/dotnet/CommonLocalizableStrings.resx           |  3 +
+ src/dotnet/SlnFileExtensions.cs                    |  4 +-
+ src/dotnet/commands/dotnet-sln/add/Program.cs      | 11 +--
+ src/dotnet/commands/dotnet-sln/remove/Program.cs   | 15 ++--
+ src/dotnet/xlf/CommonLocalizableStrings.cs.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.de.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.es.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.fr.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.it.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.ja.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.ko.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.pl.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf  |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.ru.xlf     |  5 ++
+ src/dotnet/xlf/CommonLocalizableStrings.tr.xlf     |  5 ++
+ .../xlf/CommonLocalizableStrings.zh-Hans.xlf       |  5 ++
+ .../xlf/CommonLocalizableStrings.zh-Hant.xlf       |  5 ++
+ test/dotnet-sln-add.Tests/GivenDotnetSlnAdd.cs     | 77 ++++++++++++++++++++-
+ .../GivenDotnetSlnRemove.cs                        | 79 ++++++++++++++++++++--
+ 26 files changed, 271 insertions(+), 20 deletions(-)
+ create mode 100644 TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Empty/README
+ create mode 100644 TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/First.csproj
+ create mode 100644 TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/Second.csproj
+ create mode 100644 TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Empty/README
+ create mode 100644 TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/First.csproj
+ create mode 100644 TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/Second.csproj
+
+diff --git a/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Empty/README b/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Empty/README
+new file mode 100644
+index 0000000..439cfe9
+--- /dev/null
++++ b/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Empty/README
+@@ -0,0 +1,2 @@
++This directory is intentionally empty.
++
+diff --git a/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/First.csproj b/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/First.csproj
+new file mode 100644
+index 0000000..9f5c4f4
+--- /dev/null
++++ b/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/First.csproj
+@@ -0,0 +1,7 @@
++<Project Sdk="Microsoft.NET.Sdk">
++
++  <PropertyGroup>
++    <TargetFramework>netstandard2.0</TargetFramework>
++  </PropertyGroup>
++
++</Project>
+diff --git a/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/Second.csproj b/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/Second.csproj
+new file mode 100644
+index 0000000..9f5c4f4
+--- /dev/null
++++ b/TestAssets/TestProjects/TestAppWithSlnAndCsprojFiles/Multiple/Second.csproj
+@@ -0,0 +1,7 @@
++<Project Sdk="Microsoft.NET.Sdk">
++
++  <PropertyGroup>
++    <TargetFramework>netstandard2.0</TargetFramework>
++  </PropertyGroup>
++
++</Project>
+diff --git a/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Empty/README b/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Empty/README
+new file mode 100644
+index 0000000..439cfe9
+--- /dev/null
++++ b/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Empty/README
+@@ -0,0 +1,2 @@
++This directory is intentionally empty.
++
+diff --git a/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/First.csproj b/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/First.csproj
+new file mode 100644
+index 0000000..9f5c4f4
+--- /dev/null
++++ b/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/First.csproj
+@@ -0,0 +1,7 @@
++<Project Sdk="Microsoft.NET.Sdk">
++
++  <PropertyGroup>
++    <TargetFramework>netstandard2.0</TargetFramework>
++  </PropertyGroup>
++
++</Project>
+diff --git a/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/Second.csproj b/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/Second.csproj
+new file mode 100644
+index 0000000..9f5c4f4
+--- /dev/null
++++ b/TestAssets/TestProjects/TestAppWithSlnAndCsprojToRemove/Multiple/Second.csproj
+@@ -0,0 +1,7 @@
++<Project Sdk="Microsoft.NET.Sdk">
++
++  <PropertyGroup>
++    <TargetFramework>netstandard2.0</TargetFramework>
++  </PropertyGroup>
++
++</Project>
+diff --git a/src/Microsoft.DotNet.Cli.Utils/PathUtility.cs b/src/Microsoft.DotNet.Cli.Utils/PathUtility.cs
+index e0ad718..32620e0 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/PathUtility.cs
++++ b/src/Microsoft.DotNet.Cli.Utils/PathUtility.cs
+@@ -330,13 +330,14 @@ public static string GetFullPath(string path)
+ 
+         public static void EnsureAllPathsExist(
+             IReadOnlyCollection<string> paths,
+-            string pathDoesNotExistLocalizedFormatString)
++            string pathDoesNotExistLocalizedFormatString,
++            bool allowDirectories = false)
+         {
+             var notExisting = new List<string>();
+ 
+             foreach (var p in paths)
+             {
+-                if (!File.Exists(p))
++                if (!File.Exists(p) && (!allowDirectories || !Directory.Exists(p)))
+                 {
+                     notExisting.Add(p);
+                 }
+diff --git a/src/dotnet/CommonLocalizableStrings.resx b/src/dotnet/CommonLocalizableStrings.resx
+index d165ca5..3733b73 100644
+--- a/src/dotnet/CommonLocalizableStrings.resx
++++ b/src/dotnet/CommonLocalizableStrings.resx
+@@ -384,6 +384,9 @@
+   <data name="ProjectAddedToTheSolution" xml:space="preserve">
+     <value>Project `{0}` added to the solution.</value>
+   </data>
++  <data name="ProjectRemovedFromTheSolution" xml:space="preserve">
++    <value>Project `{0}` removed from the solution.</value>
++  </data>
+   <data name="SolutionAlreadyContainsProject" xml:space="preserve">
+     <value>Solution {0} already contains project {1}.</value>
+   </data>
+diff --git a/src/dotnet/SlnFileExtensions.cs b/src/dotnet/SlnFileExtensions.cs
+index 7893184..84ce82b 100644
+--- a/src/dotnet/SlnFileExtensions.cs
++++ b/src/dotnet/SlnFileExtensions.cs
+@@ -221,7 +221,7 @@ public static bool RemoveProject(this SlnFile slnFile, string projectPath)
+             if (projectsToRemove.Count == 0)
+             {
+                 Reporter.Output.WriteLine(string.Format(
+-                    CommonLocalizableStrings.ProjectReferenceCouldNotBeFound,
++                    CommonLocalizableStrings.ProjectNotFoundInTheSolution,
+                     projectPath));
+             }
+             else
+@@ -244,7 +244,7 @@ public static bool RemoveProject(this SlnFile slnFile, string projectPath)
+ 
+                     slnFile.Projects.Remove(slnProject);
+                     Reporter.Output.WriteLine(
+-                        string.Format(CommonLocalizableStrings.ProjectReferenceRemoved, slnProject.FilePath));
++                        string.Format(CommonLocalizableStrings.ProjectRemovedFromTheSolution, slnProject.FilePath));
+                 }
+ 
+                 foreach (var project in slnFile.Projects)
+diff --git a/src/dotnet/commands/dotnet-sln/add/Program.cs b/src/dotnet/commands/dotnet-sln/add/Program.cs
+index 9ce0a7d..d49398b 100644
+--- a/src/dotnet/commands/dotnet-sln/add/Program.cs
++++ b/src/dotnet/commands/dotnet-sln/add/Program.cs
+@@ -40,11 +40,14 @@ public override int Execute()
+                 throw new GracefulException(CommonLocalizableStrings.SpecifyAtLeastOneProjectToAdd);
+             }
+ 
+-            PathUtility.EnsureAllPathsExist(_appliedCommand.Arguments, CommonLocalizableStrings.ProjectDoesNotExist);
++            PathUtility.EnsureAllPathsExist(_appliedCommand.Arguments, CommonLocalizableStrings.CouldNotFindProjectOrDirectory, true);
+ 
+-            var fullProjectPaths = _appliedCommand.Arguments
+-                                                  .Select(Path.GetFullPath)
+-                                                  .ToList();
++            var fullProjectPaths = _appliedCommand.Arguments.Select(p => {
++                var fullPath = Path.GetFullPath(p);
++                return Directory.Exists(fullPath) ?
++                    MsbuildProject.GetProjectFileFromDirectory(fullPath).FullName :
++                    fullPath;
++            }).ToList();
+ 
+             var preAddProjectCount = slnFile.Projects.Count;
+ 
+diff --git a/src/dotnet/commands/dotnet-sln/remove/Program.cs b/src/dotnet/commands/dotnet-sln/remove/Program.cs
+index 973294c..4952b7c 100644
+--- a/src/dotnet/commands/dotnet-sln/remove/Program.cs
++++ b/src/dotnet/commands/dotnet-sln/remove/Program.cs
+@@ -40,11 +40,16 @@ public override int Execute()
+         {
+             SlnFile slnFile = SlnFileFactory.CreateFromFileOrDirectory(_fileOrDirectory);
+ 
+-            var relativeProjectPaths = _appliedCommand.Arguments.Select(p =>
+-                                                                            Path.GetRelativePath(
+-                                                                                PathUtility.EnsureTrailingSlash(slnFile.BaseDirectory),
+-                                                                                Path.GetFullPath(p)))
+-                                                      .ToList();
++            var baseDirectory = PathUtility.EnsureTrailingSlash(slnFile.BaseDirectory);
++            var relativeProjectPaths = _appliedCommand.Arguments.Select(p => {
++                var fullPath = Path.GetFullPath(p);
++                return Path.GetRelativePath(
++                    baseDirectory,
++                    Directory.Exists(fullPath) ?
++                        MsbuildProject.GetProjectFileFromDirectory(fullPath).FullName :
++                        fullPath
++                );
++            });
+ 
+             bool slnChanged = false;
+             foreach (var path in relativeProjectPaths)
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+index 56caa7e..9b36d66 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Při spuštění příkazu neprovede implicitní obnovení.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+index b2c1799..d530378 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Führt beim Ausführen des Befehls keine implizite Wiederherstellung durch.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+index f1a9c64..65dc74b 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">No realiza una restauración implícita al ejecutar el comando.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+index b33c661..09daf39 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Ne fait pas de restauration implicite durant l'exécution de la commande.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+index b1714f3..d6f2416 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Non esegue un ripristino implicito durante l'esecuzione del comando.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+index f95dbf4..ded00ee 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">コマンドを実行するときに暗黙的復元を行いません。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+index 029bc8c..8e32569 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">명령을 실행할 때 암시적 복원을 수행하지 않습니다.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+index 1db654d..9f6b7e9 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Nie wykonuje niejawnego przywracania podczas wykonywania polecenia.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+index 89cc1e5..85b8cfa 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Não faz uma restauração implícita ao executar o comando.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+index a63e439..b89bef3 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Не выполняет неявное восстановление при выполнении команды.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+index 6584fc0..552aa93 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">Komut yürütülürken örtük geri yükleme gerçekleştirmez.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+index 2fdb31f..9c68c45 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">请勿在执行命令时进行隐式还原。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+index 2e0845e..e22c55f 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+@@ -674,6 +674,11 @@
+         <target state="translated">執行此命令時，請勿進行隱含還原。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ProjectRemovedFromTheSolution">
++        <source>Project `{0}` removed from the solution.</source>
++        <target state="new">Project `{0}` removed from the solution.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/dotnet-sln-add.Tests/GivenDotnetSlnAdd.cs b/test/dotnet-sln-add.Tests/GivenDotnetSlnAdd.cs
+index 3d24511..13fe616 100644
+--- a/test/dotnet-sln-add.Tests/GivenDotnetSlnAdd.cs
++++ b/test/dotnet-sln-add.Tests/GivenDotnetSlnAdd.cs
+@@ -360,6 +360,81 @@ public void WhenNestedProjectIsAddedSolutionFoldersAreCreated()
+         }
+ 
+         [Fact]
++        public void WhenDirectoryContainingProjectIsGivenProjectIsAdded()
++        {
++            var projectDirectory = TestAssets
++                .Get("TestAppWithSlnAndCsprojFiles")
++                .CreateInstance()
++                .WithSourceFiles()
++                .Root
++                .FullName;
++
++            var cmd = new DotnetCommand()
++                .WithWorkingDirectory(projectDirectory)
++                .ExecuteWithCapturedOutput("sln add Lib");
++            cmd.Should().Pass();
++
++            var slnPath = Path.Combine(projectDirectory, "App.sln");
++            var expectedSlnContents = GetExpectedSlnContents(slnPath, ExpectedSlnFileAfterAddingLibProj);
++            File.ReadAllText(slnPath)
++                .Should().BeVisuallyEquivalentTo(expectedSlnContents);
++        }
++
++        [Fact]
++        public void WhenDirectoryContainsNoProjectsItCancelsWholeOperation()
++        {
++            var projectDirectory = TestAssets
++                .Get("TestAppWithSlnAndCsprojFiles")
++                .CreateInstance()
++                .WithSourceFiles()
++                .Root
++                .FullName;
++
++            var slnFullPath = Path.Combine(projectDirectory, "App.sln");
++            var contentBefore = File.ReadAllText(slnFullPath);
++            var directoryToAdd = "Empty";
++
++            var cmd = new DotnetCommand()
++                .WithWorkingDirectory(projectDirectory)
++                .ExecuteWithCapturedOutput($"sln add {directoryToAdd}");
++            cmd.Should().Fail();
++            cmd.StdErr.Should().Be(
++                string.Format(
++                    CommonLocalizableStrings.CouldNotFindAnyProjectInDirectory,
++                    Path.Combine(projectDirectory, directoryToAdd)));
++
++            File.ReadAllText(slnFullPath)
++                .Should().BeVisuallyEquivalentTo(contentBefore);
++        }
++
++        [Fact]
++        public void WhenDirectoryContainsMultipleProjectsItCancelsWholeOperation()
++        {
++            var projectDirectory = TestAssets
++                .Get("TestAppWithSlnAndCsprojFiles")
++                .CreateInstance()
++                .WithSourceFiles()
++                .Root
++                .FullName;
++
++            var slnFullPath = Path.Combine(projectDirectory, "App.sln");
++            var contentBefore = File.ReadAllText(slnFullPath);
++            var directoryToAdd = "Multiple";
++
++            var cmd = new DotnetCommand()
++                .WithWorkingDirectory(projectDirectory)
++                .ExecuteWithCapturedOutput($"sln add {directoryToAdd}");
++            cmd.Should().Fail();
++            cmd.StdErr.Should().Be(
++                string.Format(
++                    CommonLocalizableStrings.MoreThanOneProjectInDirectory,
++                    Path.Combine(projectDirectory, directoryToAdd)));
++
++            File.ReadAllText(slnFullPath)
++                .Should().BeVisuallyEquivalentTo(contentBefore);
++        }
++
++        [Fact]
+         public void WhenProjectDirectoryIsAddedSolutionFoldersAreNotCreated()
+         {
+             var projectDirectory = TestAssets
+@@ -597,7 +672,7 @@ public void WhenPassedMultipleProjectsAndOneOfthemDoesNotExistItCancelsWholeOper
+                 .WithWorkingDirectory(projectDirectory)
+                 .ExecuteWithCapturedOutput($"sln App.sln add {projectToAdd} idonotexist.csproj");
+             cmd.Should().Fail();
+-            cmd.StdErr.Should().Be(string.Format(CommonLocalizableStrings.ProjectDoesNotExist, "idonotexist.csproj"));
++            cmd.StdErr.Should().Be(string.Format(CommonLocalizableStrings.CouldNotFindProjectOrDirectory, "idonotexist.csproj"));
+ 
+             File.ReadAllText(slnFullPath)
+                 .Should().BeVisuallyEquivalentTo(contentBefore);
+diff --git a/test/dotnet-sln-remove.Tests/GivenDotnetSlnRemove.cs b/test/dotnet-sln-remove.Tests/GivenDotnetSlnRemove.cs
+index 0b0b6a7..50c6f00 100644
+--- a/test/dotnet-sln-remove.Tests/GivenDotnetSlnRemove.cs
++++ b/test/dotnet-sln-remove.Tests/GivenDotnetSlnRemove.cs
+@@ -367,7 +367,7 @@ public void WhenPassedAReferenceNotInSlnItPrintsStatus()
+                 .WithWorkingDirectory(projectDirectory)
+                 .ExecuteWithCapturedOutput("sln remove referenceDoesNotExistInSln.csproj");
+             cmd.Should().Pass();
+-            cmd.StdOut.Should().Be(string.Format(CommonLocalizableStrings.ProjectReferenceCouldNotBeFound, "referenceDoesNotExistInSln.csproj"));
++            cmd.StdOut.Should().Be(string.Format(CommonLocalizableStrings.ProjectNotFoundInTheSolution, "referenceDoesNotExistInSln.csproj"));
+             File.ReadAllText(solutionPath)
+                 .Should().BeVisuallyEquivalentTo(contentBefore);
+         }
+@@ -391,7 +391,7 @@ public void WhenPassedAReferenceItRemovesTheReferenceButNotOtherReferences()
+                 .WithWorkingDirectory(projectDirectory)
+                 .ExecuteWithCapturedOutput($"sln remove {projectToRemove}");
+             cmd.Should().Pass();
+-            cmd.StdOut.Should().Be(string.Format(CommonLocalizableStrings.ProjectReferenceRemoved, projectToRemove));
++            cmd.StdOut.Should().Be(string.Format(CommonLocalizableStrings.ProjectRemovedFromTheSolution, projectToRemove));
+ 
+             slnFile = SlnFile.Read(solutionPath);
+             slnFile.Projects.Count.Should().Be(1);
+@@ -418,7 +418,7 @@ public void WhenDuplicateReferencesArePresentItRemovesThemAll()
+                 .ExecuteWithCapturedOutput($"sln remove {projectToRemove}");
+             cmd.Should().Pass();
+ 
+-            string outputText = string.Format(CommonLocalizableStrings.ProjectReferenceRemoved, projectToRemove);
++            string outputText = string.Format(CommonLocalizableStrings.ProjectRemovedFromTheSolution, projectToRemove);
+             outputText += Environment.NewLine + outputText;
+             cmd.StdOut.Should().BeVisuallyEquivalentTo(outputText);
+ 
+@@ -447,9 +447,9 @@ public void WhenPassedMultipleReferencesAndOneOfThemDoesNotExistItRemovesTheOneT
+                 .ExecuteWithCapturedOutput($"sln remove idontexist.csproj {projectToRemove} idontexisteither.csproj");
+             cmd.Should().Pass();
+ 
+-            string outputText = $@"{string.Format(CommonLocalizableStrings.ProjectReferenceCouldNotBeFound, "idontexist.csproj")}
+-{string.Format(CommonLocalizableStrings.ProjectReferenceRemoved, projectToRemove)}
+-{string.Format(CommonLocalizableStrings.ProjectReferenceCouldNotBeFound, "idontexisteither.csproj")}";
++            string outputText = $@"{string.Format(CommonLocalizableStrings.ProjectNotFoundInTheSolution, "idontexist.csproj")}
++{string.Format(CommonLocalizableStrings.ProjectRemovedFromTheSolution, projectToRemove)}
++{string.Format(CommonLocalizableStrings.ProjectNotFoundInTheSolution, "idontexisteither.csproj")}";
+ 
+             cmd.StdOut.Should().BeVisuallyEquivalentTo(outputText);
+ 
+@@ -483,6 +483,73 @@ public void WhenReferenceIsRemovedBuildConfigsAreAlsoRemoved()
+         }
+ 
+         [Fact]
++        public void WhenDirectoryContainingProjectIsGivenProjectIsRemoved()
++        {
++            var projectDirectory = TestAssets
++                .Get("TestAppWithSlnAndCsprojToRemove")
++                .CreateInstance()
++                .WithSourceFiles()
++                .Root
++                .FullName;
++
++            var solutionPath = Path.Combine(projectDirectory, "App.sln");
++            SlnFile slnFile = SlnFile.Read(solutionPath);
++            slnFile.Projects.Count.Should().Be(2);
++
++            var cmd = new DotnetCommand()
++                .WithWorkingDirectory(projectDirectory)
++                .ExecuteWithCapturedOutput("sln remove Lib");
++            cmd.Should().Pass();
++
++            File.ReadAllText(solutionPath)
++                .Should().BeVisuallyEquivalentTo(ExpectedSlnContentsAfterRemove);
++        }
++
++        [Fact]
++        public void WhenDirectoryContainsNoProjectsItCancelsWholeOperation()
++        {
++            var projectDirectory = TestAssets
++                .Get("TestAppWithSlnAndCsprojToRemove")
++                .CreateInstance()
++                .WithSourceFiles()
++                .Root
++                .FullName;
++            var directoryToRemove = "Empty";
++
++            var cmd = new DotnetCommand()
++                .WithWorkingDirectory(projectDirectory)
++                .ExecuteWithCapturedOutput($"sln remove {directoryToRemove}");
++            cmd.Should().Fail();
++            cmd.StdErr.Should().Be(
++                string.Format(
++                    CommonLocalizableStrings.CouldNotFindAnyProjectInDirectory,
++                    Path.Combine(projectDirectory, directoryToRemove)));
++            cmd.StdOut.Should().BeVisuallyEquivalentToIfNotLocalized(HelpText);
++        }
++
++        [Fact]
++        public void WhenDirectoryContainsMultipleProjectsItCancelsWholeOperation()
++        {
++            var projectDirectory = TestAssets
++                .Get("TestAppWithSlnAndCsprojToRemove")
++                .CreateInstance()
++                .WithSourceFiles()
++                .Root
++                .FullName;
++            var directoryToRemove = "Multiple";
++
++            var cmd = new DotnetCommand()
++                .WithWorkingDirectory(projectDirectory)
++                .ExecuteWithCapturedOutput($"sln remove {directoryToRemove}");
++            cmd.Should().Fail();
++            cmd.StdErr.Should().Be(
++                string.Format(
++                    CommonLocalizableStrings.MoreThanOneProjectInDirectory,
++                    Path.Combine(projectDirectory, directoryToRemove)));
++            cmd.StdOut.Should().BeVisuallyEquivalentToIfNotLocalized(HelpText);
++        }
++
++        [Fact]
+         public void WhenReferenceIsRemovedSlnBuilds()
+         {
+             var projectDirectory = TestAssets
+-- 
+2.7.4
+

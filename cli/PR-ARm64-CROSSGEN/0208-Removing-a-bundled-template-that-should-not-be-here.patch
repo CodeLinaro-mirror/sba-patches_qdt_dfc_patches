@@ -1,0 +1,25 @@
+From 8e2b99dae17ad1a066c7282ef68eb6846fc69f44 Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Tue, 17 Oct 2017 17:53:18 -0700
+Subject: [PATCH] Removing a bundled template that should not be here.
+
+Microsoft.DotNet.Web.Client.ItemTemplates should not be here yet.
+---
+ build/BundledTemplates.props | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/build/BundledTemplates.props b/build/BundledTemplates.props
+index 76dd565..397ed4f 100644
+--- a/build/BundledTemplates.props
++++ b/build/BundledTemplates.props
+@@ -6,7 +6,6 @@
+ 
+     <BundledTemplate Include="Microsoft.DotNet.Web.Spa.ProjectTemplates" Version="$(SpaTemplateVersion)" />
+ 
+-    <BundledTemplate Include="Microsoft.DotNet.Web.Client.ItemTemplates" Version="$(AspnetTemplateVersion)" />
+     <BundledTemplate Include="Microsoft.DotNet.Web.ItemTemplates" Version="$(AspnetTemplateVersion)" />
+     <BundledTemplate Include="Microsoft.DotNet.Web.ProjectTemplates.2.0" Version="$(AspnetTemplateVersion)" />
+   </ItemGroup>
+-- 
+2.7.4
+

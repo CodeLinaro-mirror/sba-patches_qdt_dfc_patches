@@ -1,0 +1,54 @@
+From ed8d9c6390bfd0cba9fe602e0776c020a9fbc428 Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Fri, 5 Jan 2018 23:11:47 +0000
+Subject: [PATCH] Download the 'dotnet-runtime-deps' installer file to address
+ the 'BuildSDKDeb' errors.
+
+---
+ build/BundledRuntimes.props      | 10 ++++++++++
+ build/package/Installer.DEB.proj |  1 +
+ 2 files changed, 11 insertions(+)
+
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index 4c7b3a1..f00ba94 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -7,6 +7,9 @@
+     <InstallerStartSuffix Condition="'$(HostOSName)' == 'osx'">-internal</InstallerStartSuffix>
+     
+     <!-- Downloaded Installers + Archives -->
++    <DownloadedSharedHostDepsInstallerFileName Condition=" '$(InstallerExtension)' != '' ">dotnet-runtime-deps-$(SharedHostVersion)-$(CoreSetupRid)$(InstallerExtension)</DownloadedSharedHostDepsInstallerFileName>
++    <DownloadedSharedHostDepsInstallerFile Condition=" '$(InstallerExtension)' != '' ">$(PackagesDirectory)/$(DownloadedSharedHostDepsInstallerFileName)</DownloadedSharedHostDepsInstallerFile>
++
+     <!-- Use the "x64" Rid when downloading Linux shared framework 'DEB' installer files. -->
+     <SharedFrameworkInstallerFileRid>$(CoreSetupRid)</SharedFrameworkInstallerFileRid>
+     <SharedFrameworkInstallerFileRid Condition=" '$(IsDebianBaseDistro)' == 'true' ">x64</SharedFrameworkInstallerFileRid>
+@@ -56,6 +59,13 @@
+       <ExtractDestination>$(SharedFrameworkPublishDirectory)</ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
++    <_DownloadAndExtractItem Include="DownloadedSharedHostDepsInstallerFile"
++                         Condition="'$(IsDebianBaseDistro)' == 'true' And $(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedHostDepsInstallerFile)') And '$(InstallerExtension)' != ''">
++      <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(DownloadedSharedHostDepsInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <DownloadFileName>$(DownloadedSharedHostDepsInstallerFile)</DownloadFileName>
++      <ExtractDestination></ExtractDestination>
++    </_DownloadAndExtractItem>
++    
+     <_DownloadAndExtractItem Include="DownloadedSharedFrameworkInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedFrameworkInstallerFile)') And '$(InstallerExtension)' != ''">
+       <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+diff --git a/build/package/Installer.DEB.proj b/build/package/Installer.DEB.proj
+index 4b684d1..672ee16 100644
+--- a/build/package/Installer.DEB.proj
++++ b/build/package/Installer.DEB.proj
+@@ -22,6 +22,7 @@
+       Outputs="$(SdkInstallerFile)" >
+ 
+       <!-- Install Shared Framework Packages -->
++      <Exec Command="sudo dpkg -i $(DownloadedSharedFrameworkDepsInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedHostInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedHostFxrInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedFrameworkInstallerFile)" />
+-- 
+2.7.4
+

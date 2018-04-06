@@ -1,0 +1,25 @@
+From 15ee853d4945ed1c07b18a20d4b62738d1d8fe26 Mon Sep 17 00:00:00 2001
+From: NuGet Team Bot <support@nuget.org>
+Date: Wed, 11 Oct 2017 18:44:34 -0700
+Subject: [PATCH] Insert NuGet Build 4.5.0-preview2-4529 into cli
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index e183f78..989e826 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -15,7 +15,7 @@
+     <CLI_NETSDK_Version>2.0.1-servicing-20170926-1</CLI_NETSDK_Version>
+     <CLI_MSBuildExtensions_Version>$(CLI_NETSDK_Version)</CLI_MSBuildExtensions_Version>
+ 
+-    <CLI_NuGet_Version>4.5.0-preview1-4526</CLI_NuGet_Version>
++    <CLI_NuGet_Version>4.5.0-preview2-4529</CLI_NuGet_Version>
+     <CLI_NETStandardLibraryNETFrameworkVersion>2.0.0-preview3-25514-04</CLI_NETStandardLibraryNETFrameworkVersion>
+     <CLI_WEBSDK_Version>2.0.0-rel-20171010-665</CLI_WEBSDK_Version>
+     <CLI_TestPlatform_Version>15.5.0-preview-20171009-10</CLI_TestPlatform_Version>
+-- 
+2.7.4
+

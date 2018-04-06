@@ -1,0 +1,35 @@
+From d3263aafb8b65578222528227ea262cb4090c9f0 Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Wed, 7 Feb 2018 09:59:13 -0800
+Subject: [PATCH] Fixing recent CLI test failures around ASP.NETcore in the
+ orchestrated build (#8553)
+
+* Fixing recent CLI test failures around ASP.NETcore in the orchestrated build.
+
+* Put back the dotnet-migrate test's 'tempaspnetpatch' Nuget.config
+
+* Fixing typos...
+---
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index 0ffdf83..b195d55 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -44,11 +44,7 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+             var rootPath = TestAssets.CreateTestDirectory().FullName;
+             var packagesDirectory = Path.Combine(rootPath, "packages");
+ 
+-            // For testing the 2.1 templates - some of their packages are currently only in private feeds.
+-            var configFile = Path.Combine(rootPath, "NuGet.Config");
+-            AspNetNuGetConfiguration.WriteNuGetConfigWithAspNetPrivateFeeds(configFile);
+-            // For "normal" builds, once the packages needed for 2.1 templates are in the public feeds
+-            //var configFile = Path.Combine(RepoDirectoriesProvider.RepoRoot, "NuGet.Config");
++            var configFile = Path.Combine(RepoDirectoriesProvider.RepoRoot, "NuGet.Config");
+ 
+             foreach (string cSharpTemplate in cSharpTemplates)
+             {
+-- 
+2.7.4
+

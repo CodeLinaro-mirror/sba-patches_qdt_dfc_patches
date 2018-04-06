@@ -1,0 +1,25 @@
+From e2ea046082850b351d2c1ee4bb58b03eb4bb9953 Mon Sep 17 00:00:00 2001
+From: Sean Peters <sepeters@microsoft.com>
+Date: Mon, 4 Dec 2017 13:09:05 -0800
+Subject: [PATCH] Update template engine to build 315
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index ba2ceb9..185f68a 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -23,7 +23,7 @@
+     <SharedFrameworkVersion>$(CLI_SharedFrameworkVersion)</SharedFrameworkVersion>
+     <SharedHostVersion>$(CLI_SharedFrameworkVersion)</SharedHostVersion>
+     <HostFxrVersion>$(CLI_SharedFrameworkVersion)</HostFxrVersion>
+-    <TemplateEngineVersion>1.0.0-beta3-20171117-314</TemplateEngineVersion>
++    <TemplateEngineVersion>1.0.0-beta3-20171204-315</TemplateEngineVersion>
+     <TemplateEngineTemplateVersion>1.0.0-beta3-20171117-314</TemplateEngineTemplateVersion>
+     <TemplateEngineTemplate2_0Version>1.0.0-beta3-20171117-314</TemplateEngineTemplate2_0Version>
+     <AspnetTemplateVersion>1.0.0-beta2-20171004-309</AspnetTemplateVersion>
+-- 
+2.7.4
+

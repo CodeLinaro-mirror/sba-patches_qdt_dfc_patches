@@ -1,0 +1,31 @@
+From 090a241a12a082c9047e22cc12d98ab71451da61 Mon Sep 17 00:00:00 2001
+From: test <test@net-dale.guest.corp.microsoft.com>
+Date: Mon, 4 Dec 2017 11:30:38 -0800
+Subject: [PATCH] update according to feedback
+
+---
+ src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs b/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs
+index 43cdc19..48c149c 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs
++++ b/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs
+@@ -64,13 +64,7 @@ public static PlatformFileNameSuffixes CurrentPlatform
+             StaticLib = ".a"
+         };
+ 
+-        public static PlatformFileNameSuffixes FreeBSD { get; } = new PlatformFileNameSuffixes
+-        {
+-            DynamicLib = ".so",
+-            Exe = "",
+-            ProgramDatabase = ".pdb",
+-            StaticLib = ".a"
+-        };
++        public static PlatformFileNameSuffixes FreeBSD { get; } = Linux;
+ 
+         public struct PlatformFileNameSuffixes
+         {
+-- 
+2.7.4
+

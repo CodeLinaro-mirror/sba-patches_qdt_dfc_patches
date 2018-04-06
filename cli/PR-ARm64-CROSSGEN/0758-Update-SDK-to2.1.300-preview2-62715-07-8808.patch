@@ -1,0 +1,25 @@
+From 3d13658f97cc8079ab1dffecd1af8c721bea269b Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Thu, 15 Mar 2018 18:36:48 -0700
+Subject: [PATCH] Update SDK to2.1.300-preview2-62715-07 (#8808)
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 29edc77..61ce5ff 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -14,7 +14,7 @@
+     <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+     <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
+-    <MicrosoftNETSdkPackageVersion>2.1.300-preview2-62628-06</MicrosoftNETSdkPackageVersion>
++    <MicrosoftNETSdkPackageVersion>2.1.300-preview2-62715-07</MicrosoftNETSdkPackageVersion>
+     <MicrosoftNETBuildExtensionsPackageVersion>$(MicrosoftNETSdkPackageVersion)</MicrosoftNETBuildExtensionsPackageVersion>
+     <MicrosoftNETSdkRazorPackageVersion>$(MicrosoftAspNetCoreAppPackageVersion)</MicrosoftNETSdkRazorPackageVersion>
+     <MicrosoftNETSdkWebPackageVersion>2.1.300-preview2-20180306-1448279</MicrosoftNETSdkWebPackageVersion>
+-- 
+2.7.4
+

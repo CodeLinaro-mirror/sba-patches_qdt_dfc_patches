@@ -1,0 +1,32 @@
+From 61e68e621ab44daf4b1ab6ca06474b60f74b95d0 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Wed, 9 Aug 2017 23:47:36 -0700
+Subject: [PATCH] Show path when directory delete fails in test setup
+
+---
+ src/Microsoft.DotNet.TestFramework/TestAssetInstance.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/Microsoft.DotNet.TestFramework/TestAssetInstance.cs b/src/Microsoft.DotNet.TestFramework/TestAssetInstance.cs
+index bf75f00..4d27d0f 100644
+--- a/src/Microsoft.DotNet.TestFramework/TestAssetInstance.cs
++++ b/src/Microsoft.DotNet.TestFramework/TestAssetInstance.cs
+@@ -51,8 +51,15 @@ public TestAssetInstance(TestAssetInfo testAssetInfo, DirectoryInfo root)
+ 
+             if (Root.Exists)
+             {
++                try
++                {
+                     Root.Delete(recursive: true);
+                 }
++                catch (IOException ex)
++                {
++                    throw new InvalidOperationException("Unable to delete directory: " + Root.FullName, ex);
++                }
++            }
+ 
+             Root.Create();
+ 
+-- 
+2.7.4
+

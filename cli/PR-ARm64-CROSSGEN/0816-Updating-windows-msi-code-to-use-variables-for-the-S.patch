@@ -1,0 +1,86 @@
+From f496a9bb18be39255d07c99097aacd2a7dbaa467 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 4 Apr 2018 10:37:38 -0700
+Subject: [PATCH] Updating windows msi code to use variables for the SDK and
+ Runtime brandings.
+
+---
+ build/package/Installer.MSI.targets         | 4 +++-
+ packaging/windows/clisdk/bundle.wxl         | 6 +++---
+ packaging/windows/clisdk/bundle.wxs         | 3 +++
+ packaging/windows/clisdk/generatebundle.ps1 | 6 +++++-
+ 4 files changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/build/package/Installer.MSI.targets b/build/package/Installer.MSI.targets
+index 22d6adf..96f9a27 100644
+--- a/build/package/Installer.MSI.targets
++++ b/build/package/Installer.MSI.targets
+@@ -154,7 +154,9 @@
+                       '$(SimpleVersion)'
+                       '$(NugetVersion)'
+                       '$(CombinedFrameworkSDKHostInstallerUpgradeCode)'
+-                      '$(Architecture)'" />
++                      '$(Architecture)'
++                      '$(SharedFrameworkVersion)'
++                      '$(AspNetCoreRuntimePackageVersion)'" />
+     </Target>
+ 
+     <Target Name="GenerateSdkNupkg"
+diff --git a/packaging/windows/clisdk/bundle.wxl b/packaging/windows/clisdk/bundle.wxl
+index 92deb51..18fc775 100644
+--- a/packaging/windows/clisdk/bundle.wxl
++++ b/packaging/windows/clisdk/bundle.wxl
+@@ -50,9 +50,9 @@
+   <String Id="FirstTimeWelcomeMessage">The installation was successful
+ 
+ The following were installed at [DOTNETHOME]
+-    • .NET Core SDK 2.1.300
+-    • .NET Core Runtime 2.1.0
+-    • ASP.NET Core Runtime 2.1.0
++    • .NET Core SDK [DOTNETSDKVERSION]
++    • .NET Core Runtime [DOTNETRUNTIMEVERSION]
++    • ASP.NET Core Runtime [ASPNETCOREVERSION]
+ 
+ This product collects usage data
+     • More information and opt-out https://aka.ms/dotnet-cli-telemetry
+diff --git a/packaging/windows/clisdk/bundle.wxs b/packaging/windows/clisdk/bundle.wxs
+index 5e6936a..aeae3aa 100644
+--- a/packaging/windows/clisdk/bundle.wxs
++++ b/packaging/windows/clisdk/bundle.wxs
+@@ -24,6 +24,9 @@
+ 
+     <Variable Name="DOTNETHOME" Type="string" Value="[ProgramFiles6432Folder]dotnet" bal:Overridable="no" />
+     <Variable Name="BUNDLEMONIKER" Type="string" Value="$(var.ProductMoniker)" bal:Overridable="no" />
++    <Variable Name="DOTNETSDKVERSION" Type="string" Value="$(var.DisplayVersion)" bal:Overridable="no" />
++    <Variable Name="DOTNETRUNTIMEVERSION" Type="string" Value="$(var.DotNetRuntimeVersion)" bal:Overridable="no" />
++    <Variable Name="ASPNETCOREVERSION" Type="string" Value="$(var.AspNetCoreVersion)" bal:Overridable="no" />
+ 
+     <Chain DisableSystemRestore="yes" ParallelCache="yes">
+       <MsiPackage SourceFile="$(var.SharedFXMsiSourcePath)">
+diff --git a/packaging/windows/clisdk/generatebundle.ps1 b/packaging/windows/clisdk/generatebundle.ps1
+index 8b53d95..a2b166b 100644
+--- a/packaging/windows/clisdk/generatebundle.ps1
++++ b/packaging/windows/clisdk/generatebundle.ps1
+@@ -14,7 +14,9 @@ param(
+     [Parameter(Mandatory=$true)][string]$DotnetCLIDisplayVersion,
+     [Parameter(Mandatory=$true)][string]$DotnetCLINugetVersion,
+     [Parameter(Mandatory=$true)][string]$UpgradeCode,
+-    [Parameter(Mandatory=$true)][string]$Architecture
++    [Parameter(Mandatory=$true)][string]$Architecture,
++    [Parameter(Mandatory=$true)][string]$DotNetRuntimeVersion,
++    [Parameter(Mandatory=$true)][string]$AspNetCoreVersion
+ )
+ 
+ . "$PSScriptRoot\..\..\..\scripts\common\_common.ps1"
+@@ -43,6 +45,8 @@ function RunCandleForBundle
+         -dAdditionalSharedFXMsiSourcePath="$AdditionalSharedFxMSIFile" `
+         -dAdditionalHostFXRMsiSourcePath="$AdditionalHostFxrMSIFile" `
+         -dAdditionalSharedHostMsiSourcePath="$AdditionalSharedHostMSIFile" `
++        -dDotNetRuntimeVersion="$DotNetRuntimeVersion" `
++        -dAspNetCoreVersion="$AspNetCoreVersion" `
+         -arch "$Architecture" `
+         -ext WixBalExtension.dll `
+         -ext WixUtilExtension.dll `
+-- 
+2.7.4
+

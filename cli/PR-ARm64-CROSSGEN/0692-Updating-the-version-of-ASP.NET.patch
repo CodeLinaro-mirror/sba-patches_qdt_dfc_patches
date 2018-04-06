@@ -1,0 +1,25 @@
+From abec8bb31e16247ab5a11c76c2e9e5d2ab0e614e Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Fri, 23 Feb 2018 14:58:41 -0800
+Subject: [PATCH] Updating the version of ASP.NET
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 75a72bc..a82e698 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <MicrosoftAspNetCoreAppPackageVersion>2.1.0-preview2-30169</MicrosoftAspNetCoreAppPackageVersion>
++    <MicrosoftAspNetCoreAppPackageVersion>2.1.0-preview2-30171</MicrosoftAspNetCoreAppPackageVersion>
+     <MicrosoftNETCoreAppPackageVersion>2.1.0-preview2-26131-06</MicrosoftNETCoreAppPackageVersion>
+     <MicrosoftNETCoreDotNetHostResolverPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</MicrosoftNETCoreDotNetHostResolverPackageVersion>
+     <MicrosoftBuildPackageVersion>15.6.82</MicrosoftBuildPackageVersion>
+-- 
+2.7.4
+

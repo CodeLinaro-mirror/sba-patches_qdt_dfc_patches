@@ -1,0 +1,3465 @@
+From 7ebfdde749013d56fe81aaa072d82f5cf0b49cf3 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Wed, 17 Jan 2018 19:26:52 -0800
+Subject: [PATCH] Add verbosity option to `install tool` command.
+
+This commit adds the `--verbosity` option to the `install tool` command.
+
+MSBuild/NuGet output is now controllable by the user and defaults to being "quiet".
+
+This enables users to see warnings from NuGet that otherwise would be swallowed
+unless NuGet returned a non-zero exit code. As a byproduct of this change, the
+exception handling and error messages related to obtaining tool packages was
+retooled. We no longer display `install tool` command line help for installation
+failures, as it should only be displayed for command line syntax errors.
+
+Fixes #8465.
+---
+ Microsoft.DotNet.Cli.sln                           | 29 ++++++-
+ src/dotnet/CommonLocalizableStrings.resx           | 30 ++++----
+ src/dotnet/ToolPackage/IProjectRestorer.cs         |  4 +-
+ src/dotnet/ToolPackage/IToolPackageObtainer.cs     |  4 +-
+ src/dotnet/ToolPackage/ToolConfiguration.cs        | 28 ++++---
+ .../ToolPackage/ToolConfigurationDeserializer.cs   | 28 +++----
+ src/dotnet/ToolPackage/ToolPackageObtainer.cs      |  7 +-
+ .../dotnet-install-tool/InstallToolCommand.cs      | 54 ++++++-------
+ .../InstallToolCommandParser.cs                    |  3 +-
+ .../dotnet-install-tool/LocalizableStrings.resx    | 30 +++-----
+ .../dotnet-install-tool/ProjectRestorer.cs         | 28 +++++--
+ .../xlf/LocalizableStrings.cs.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.de.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.es.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.fr.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.it.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.ja.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.ko.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.pl.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.pt-BR.xlf               | 53 +++++--------
+ .../xlf/LocalizableStrings.ru.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.tr.xlf                  | 53 +++++--------
+ .../xlf/LocalizableStrings.zh-Hans.xlf             | 53 +++++--------
+ .../xlf/LocalizableStrings.zh-Hant.xlf             | 53 +++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.cs.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.de.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.es.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.fr.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.it.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.ja.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.ko.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.pl.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf  | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.ru.xlf     | 64 ++++++++--------
+ src/dotnet/xlf/CommonLocalizableStrings.tr.xlf     | 64 ++++++++--------
+ .../xlf/CommonLocalizableStrings.zh-Hans.xlf       | 64 ++++++++--------
+ .../xlf/CommonLocalizableStrings.zh-Hant.xlf       | 64 ++++++++--------
+ test/Microsoft.DotNet.Cli.Tests.sln                | 16 +++-
+ .../FakeReporter.cs                                | 28 -------
+ .../LinuxEnvironmentPathTests.cs                   | 20 ++---
+ .../OsxEnvironmentPathTests.cs                     | 18 ++---
+ .../ToolConfigurationDeserializerTests.cs          | 11 ++-
+ .../ToolPackageObtainerTests.cs                    | 63 +++++++++++----
+ .../ToolPackageObtainerMock.cs                     |  3 +-
+ .../BufferedReporter.cs                            | 26 +++++++
+ .../Commands/InstallCommand.cs                     | 20 +++++
+ .../GivenDotnetInstallTool.cs                      | 42 ++++++++++
+ .../dotnet-install-tool.Tests.csproj               | 20 +++++
+ .../InstallToolCommandTests.cs                     | 89 +++++++++++-----------
+ .../ParserTests/InstallToolParserTests.cs          | 11 +++
+ 50 files changed, 1049 insertions(+), 1084 deletions(-)
+ delete mode 100644 test/Microsoft.DotNet.ShellShim.Tests/FakeReporter.cs
+ create mode 100644 test/Microsoft.DotNet.Tools.Tests.Utilities/BufferedReporter.cs
+ create mode 100644 test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs
+ create mode 100644 test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs
+ create mode 100644 test/dotnet-install-tool.Tests/dotnet-install-tool.Tests.csproj
+
+diff --git a/Microsoft.DotNet.Cli.sln b/Microsoft.DotNet.Cli.sln
+index 6e03ba1..c9bddd0 100644
+--- a/Microsoft.DotNet.Cli.sln
++++ b/Microsoft.DotNet.Cli.sln
+@@ -1,4 +1,4 @@
+-Microsoft Visual Studio Solution File, Format Version 12.00
++﻿Microsoft Visual Studio Solution File, Format Version 12.00
+ # Visual Studio 15
+ VisualStudioVersion = 15.0.27130.2020
+ MinimumVisualStudioVersion = 10.0.40219.1
+@@ -236,6 +236,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.DotNet.Tools.Test
+ EndProject
+ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "tool_launcher", "src\tool_launcher\tool_launcher.csproj", "{EDF19BE6-F20F-4AD0-8E3B-E837030726A5}"
+ EndProject
++Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "dotnet-install-tool.Tests", "test\dotnet-install-tool.Tests\dotnet-install-tool.Tests.csproj", "{8FE9D802-57F3-493B-9E14-72DF905E3838}"
++EndProject
+ Global
+ 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+ 		Debug|Any CPU = Debug|Any CPU
+@@ -1692,6 +1694,30 @@ Global
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.RelWithDebInfo|x64.Build.0 = Release|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.RelWithDebInfo|x86.ActiveCfg = Release|Any CPU
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295}.RelWithDebInfo|x86.Build.0 = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|x64.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|x64.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|x86.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Debug|x86.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.MinSizeRel|Any CPU.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.MinSizeRel|Any CPU.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.MinSizeRel|x64.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.MinSizeRel|x64.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.MinSizeRel|x86.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.MinSizeRel|x86.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Release|Any CPU.Build.0 = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Release|x64.ActiveCfg = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Release|x64.Build.0 = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Release|x86.ActiveCfg = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.Release|x86.Build.0 = Release|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|Any CPU.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|Any CPU.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x64.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x64.Build.0 = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x86.ActiveCfg = Debug|Any CPU
++		{8FE9D802-57F3-493B-9E14-72DF905E3838}.RelWithDebInfo|x86.Build.0 = Debug|Any CPU
+ 	EndGlobalSection
+ 	GlobalSection(SolutionProperties) = preSolution
+ 		HideSolutionNode = FALSE
+@@ -1767,6 +1793,7 @@ Global
+ 		{91BFE800-1624-4A58-A1CE-339705A8FFD0} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
+ 		{EDF19BE6-F20F-4AD0-8E3B-E837030726A5} = {ED2FE3E2-F7E7-4389-8231-B65123F2076F}
+ 		{E442F4C1-08DB-470F-B9A6-197444CD0295} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
++		{8FE9D802-57F3-493B-9E14-72DF905E3838} = {17735A9D-BFD9-4585-A7CB-3208CA6EA8A7}
+ 	EndGlobalSection
+ 	GlobalSection(ExtensibilityGlobals) = postSolution
+ 		SolutionGuid = {B526D2CE-EE2D-4AD4-93EF-1867D90FF1F5}
+diff --git a/src/dotnet/CommonLocalizableStrings.resx b/src/dotnet/CommonLocalizableStrings.resx
+index 8a236f5..7a5b6d6 100644
+--- a/src/dotnet/CommonLocalizableStrings.resx
++++ b/src/dotnet/CommonLocalizableStrings.resx
+@@ -520,28 +520,26 @@
+   <data name="NoRestoreDescription" xml:space="preserve">
+     <value>Does not do an implicit restore when executing the command.</value>
+   </data>
+-  <data name="CannotBeNullOrWhitespace" xml:space="preserve">
+-    <value>Cannot be null or whitespace.</value>
+-  </data>
+-  <data name="ContainInvalidCharacters" xml:space="preserve">
+-    <value>Contains one or more invalid characters: {0}</value>
+-  </data>
+   <data name="NuGetConfigurationFileDoesNotExist" xml:space="preserve">
+     <value>NuGet configuration file {0} does not exist.</value>
+   </data>
+-  <data name="ToolSettingInvalidRunner" xml:space="preserve">
+-    <value>The tool's settings file has non "dotnet" as runner.</value>
++  <data name="ToolSettingsInvalidXml" xml:space="preserve">
++    <value>Invalid XML: {0}</value>
++  </data>
++  <data name="ToolSettingsMissingCommandName" xml:space="preserve">
++    <value>Tool defines a command with a missing name setting.</value>
+   </data>
+-  <data name="ToolSettingMoreThanOneCommand" xml:space="preserve">
+-    <value>The tool's settings file has more than one command defined.</value>
++  <data name="ToolSettingsMissingEntryPoint" xml:space="preserve">
++    <value>Command '{0}' is missing an entry point setting.</value>
+   </data>
+-  <data name="ToolSettingsContainError" xml:space="preserve">
+-    <value>The tool's settings file contains error.
+-{0}</value>
++  <data name="ToolSettingsInvalidCommandName" xml:space="preserve">
++    <value>Command '{0}' contains one or more of the following invalid characters: {1}.</value>
+   </data>
+-  <data name="ToolSettingsInvalidXml" xml:space="preserve">
+-    <value>The tool's settings file is invalid xml.
+-{0}</value>
++  <data name="ToolSettingsMoreThanOneCommand" xml:space="preserve">
++    <value>More than one command is defined for the tool.</value>
++  </data>
++  <data name="ToolSettingsUnsupportedRunner" xml:space="preserve">
++    <value>Command '{0}' uses unsupported runner '{1}'."</value>
+   </data>
+   <data name="EnvironmentPathLinuxManualInstruction" xml:space="preserve">
+     <value>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
+diff --git a/src/dotnet/ToolPackage/IProjectRestorer.cs b/src/dotnet/ToolPackage/IProjectRestorer.cs
+index a20a2c1..ef68a78 100644
+--- a/src/dotnet/ToolPackage/IProjectRestorer.cs
++++ b/src/dotnet/ToolPackage/IProjectRestorer.cs
+@@ -1,6 +1,7 @@
+ ﻿// Copyright (c) .NET Foundation and contributors. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
++using System.Collections.Generic;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+@@ -11,6 +12,7 @@ internal interface IProjectRestorer
+             FilePath projectPath,
+             DirectoryPath assetJsonOutput, 
+             FilePath? nugetconfig,
+-            string source);
++            string source,
++            string verbosity);
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/IToolPackageObtainer.cs b/src/dotnet/ToolPackage/IToolPackageObtainer.cs
+index e48694f..5bc95c6 100644
+--- a/src/dotnet/ToolPackage/IToolPackageObtainer.cs
++++ b/src/dotnet/ToolPackage/IToolPackageObtainer.cs
+@@ -1,6 +1,7 @@
+ ﻿// Copyright (c) .NET Foundation and contributors. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
++using System.Collections.Generic;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+@@ -12,6 +13,7 @@ internal interface IToolPackageObtainer
+             string packageVersion = null, 
+             FilePath? nugetconfig = null, 
+             string targetframework = null,
+-            string source = null);
++            string source = null,
++            string verbosity = null);
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolConfiguration.cs b/src/dotnet/ToolPackage/ToolConfiguration.cs
+index 83862c3..286d7db 100644
+--- a/src/dotnet/ToolPackage/ToolConfiguration.cs
++++ b/src/dotnet/ToolPackage/ToolConfiguration.cs
+@@ -3,6 +3,7 @@
+ 
+ using System;
+ using System.IO;
++using System.Linq;
+ using Microsoft.DotNet.Tools;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+@@ -15,33 +16,36 @@ internal class ToolConfiguration
+         {
+             if (string.IsNullOrWhiteSpace(commandName))
+             {
+-                throw new ArgumentNullException(nameof(commandName), CommonLocalizableStrings.CannotBeNullOrWhitespace);
++                throw new ToolConfigurationException(CommonLocalizableStrings.ToolSettingsMissingCommandName);
+             }
+ 
+-            EnsureNoInvalidFilenameCharacters(commandName, nameof(toolAssemblyEntryPoint));
+-
+             if (string.IsNullOrWhiteSpace(toolAssemblyEntryPoint))
+             {
+-                throw new ArgumentNullException(nameof(toolAssemblyEntryPoint), CommonLocalizableStrings.CannotBeNullOrWhitespace);
++                throw new ToolConfigurationException(
++                    string.Format(
++                        CommonLocalizableStrings.ToolSettingsMissingEntryPoint,
++                        commandName));
+             }
+ 
++            EnsureNoInvalidFilenameCharacters(commandName);
++
+             CommandName = commandName;
+             ToolAssemblyEntryPoint = toolAssemblyEntryPoint;
+         }
+ 
+-        private void EnsureNoInvalidFilenameCharacters(string commandName, string nameOfParam)
++        private void EnsureNoInvalidFilenameCharacters(string commandName)
+         {
+-            char[] invalidCharactors = Path.GetInvalidFileNameChars();
+-            if (commandName.IndexOfAny(invalidCharactors) != -1)
++            var invalidCharacters = Path.GetInvalidFileNameChars();
++            if (commandName.IndexOfAny(invalidCharacters) != -1)
+             {
+-                throw new ArgumentException(
+-                    paramName: nameof(nameOfParam),
+-                    message: string.Format(CommonLocalizableStrings.ContainInvalidCharacters,
+-                        new string(invalidCharactors)));
++                throw new ToolConfigurationException(
++                    string.Format(
++                        CommonLocalizableStrings.ToolSettingsInvalidCommandName,
++                        commandName,
++                        string.Join(", ", invalidCharacters.Select(c => $"'{c}'"))));
+             }
+         }
+ 
+-
+         public string CommandName { get; }
+         public string ToolAssemblyEntryPoint { get; }
+     }
+diff --git a/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs b/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
+index 4938111..4b1a7a8 100644
+--- a/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
++++ b/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
+@@ -29,35 +29,29 @@ public static ToolConfiguration Deserialize(string pathToXml)
+                 catch (InvalidOperationException e) when (e.InnerException is XmlException)
+                 {
+                     throw new ToolConfigurationException(
+-                        string.Format(CommonLocalizableStrings.ToolSettingsInvalidXml, e.InnerException.Message));
++                        string.Format(
++                            CommonLocalizableStrings.ToolSettingsInvalidXml,
++                            e.InnerException.Message));
+                 }
+             }
+ 
+             if (dotNetCliTool.Commands.Length != 1)
+             {
+-                throw new ToolConfigurationException(
+-                    CommonLocalizableStrings.ToolSettingMoreThanOneCommand);
++                throw new ToolConfigurationException(CommonLocalizableStrings.ToolSettingsMoreThanOneCommand);
+             }
+ 
+             if (dotNetCliTool.Commands[0].Runner != "dotnet")
+             {
+                 throw new ToolConfigurationException(
+-                    CommonLocalizableStrings.ToolSettingInvalidRunner);
++                    string.Format(
++                        CommonLocalizableStrings.ToolSettingsUnsupportedRunner,
++                        dotNetCliTool.Commands[0].Name,
++                        dotNetCliTool.Commands[0].Runner));
+             }
+ 
+-            var commandName = dotNetCliTool.Commands[0].Name;
+-            var toolAssemblyEntryPoint = dotNetCliTool.Commands[0].EntryPoint;
+-
+-            try
+-            {
+-                return new ToolConfiguration(commandName, toolAssemblyEntryPoint);
+-            }
+-            catch (ArgumentException e)
+-            {
+-                throw new ToolConfigurationException(
+-                    string.Format(CommonLocalizableStrings.ToolSettingsContainError,
+-                    e.Message));
+-            }
++            return new ToolConfiguration(
++                dotNetCliTool.Commands[0].Name,
++                dotNetCliTool.Commands[0].EntryPoint);
+         }
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolPackageObtainer.cs b/src/dotnet/ToolPackage/ToolPackageObtainer.cs
+index 3066c7e..bd44fc1 100644
+--- a/src/dotnet/ToolPackage/ToolPackageObtainer.cs
++++ b/src/dotnet/ToolPackage/ToolPackageObtainer.cs
+@@ -1,4 +1,6 @@
+ ﻿using System;
++using System.Collections.Generic;
++using System.Diagnostics;
+ using System.IO;
+ using System.Linq;
+ using System.Xml.Linq;
+@@ -38,7 +40,8 @@ IProjectRestorer projectRestorer
+             string packageVersion = null,
+             FilePath? nugetconfig = null,
+             string targetframework = null,
+-            string source = null)
++            string source = null,
++            string verbosity = null)
+         {
+             if (packageId == null)
+             {
+@@ -71,7 +74,7 @@ IProjectRestorer projectRestorer
+                 targetframework,
+                 toolDirectory);
+ 
+-            _projectRestorer.Restore(tempProjectPath, toolDirectory, nugetconfig, source);
++            _projectRestorer.Restore(tempProjectPath, toolDirectory, nugetconfig, source, verbosity);
+ 
+             if (packageVersionOrPlaceHolder.IsPlaceholder)
+             {
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+index e8d288c..d19fc88 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+@@ -2,6 +2,7 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
++using System.Collections.Generic;
+ using System.IO;
+ using System.Linq;
+ using Microsoft.DotNet.Cli;
+@@ -27,6 +28,7 @@ internal class InstallToolCommand : CommandBase
+         private readonly string _framework;
+         private readonly string _source;
+         private readonly bool _global;
++        private readonly string _verbosity;
+ 
+         public InstallToolCommand(
+             AppliedOption appliedCommand,
+@@ -48,6 +50,7 @@ internal class InstallToolCommand : CommandBase
+             _framework = appliedCommand.ValueOrDefault<string>("framework");
+             _source = appliedCommand.ValueOrDefault<string>("source");
+             _global = appliedCommand.ValueOrDefault<bool>("global");
++            _verbosity = appliedCommand.SingleArgumentOrDefault("verbosity");
+ 
+             var cliFolderPathCalculator = new CliFolderPathCalculator();
+             var offlineFeedPath = new DirectoryPath(cliFolderPathCalculator.CliFallbackFolderPath);
+@@ -58,7 +61,7 @@ internal class InstallToolCommand : CommandBase
+                                            .WithSubDirectories(Path.GetRandomFileName())
+                                            .WithFile(Path.GetRandomFileName() + ".csproj"),
+                                        new Lazy<string>(BundledTargetFramework.GetTargetFrameworkMoniker),
+-                                       new ProjectRestorer());
++                                       new ProjectRestorer(reporter));
+ 
+             _environmentPathInstruction = environmentPathInstruction
+                                           ?? EnvironmentPathFactory
+@@ -66,16 +69,20 @@ internal class InstallToolCommand : CommandBase
+ 
+             _shellShimMaker = shellShimMaker ?? new ShellShimMaker(cliFolderPathCalculator.ToolsShimPath);
+ 
+-            _reporter = reporter ?? Reporter.Output;
++            _reporter = reporter;
+         }
+ 
+         public override int Execute()
+         {
++            var reporter = (_reporter ?? Reporter.Output);
++            var errorReporter = (_reporter ?? Reporter.Error);
+             if (!_global)
+             {
+                 throw new GracefulException(LocalizableStrings.InstallToolCommandOnlySupportGlobal);
+             }
+ 
++            try
++            {
+                 var toolConfigurationAndExecutablePath = ObtainPackage();
+ 
+                 var commandName = toolConfigurationAndExecutablePath.Configuration.CommandName;
+@@ -88,16 +95,29 @@ public override int Execute()
+                 _environmentPathInstruction
+                     .PrintAddPathInstructionIfPathDoesNotExist();
+ 
+-            _reporter.WriteLine(
++                reporter.WriteLine(
+                     string.Format(LocalizableStrings.InstallationSucceeded, commandName));
+-
++            }
++            catch (PackageObtainException ex)
++            {
++                errorReporter.WriteLine(ex.Message.Red());
++                errorReporter.WriteLine(string.Format(LocalizableStrings.ToolInstallationFailed, _packageId).Red());
++                return 1;
++            }
++            catch (ToolConfigurationException ex)
++            {
++                errorReporter.WriteLine(
++                    string.Format(
++                        LocalizableStrings.InvalidToolConfiguration,
++                        ex.Message).Red());
++                errorReporter.WriteLine(string.Format(LocalizableStrings.ToolInstallationFailedContactAuthor, _packageId).Red());
++                return 1;
++            }
+             return 0;
+         }
+ 
+         private ToolConfigurationAndExecutablePath ObtainPackage()
+         {
+-            try
+-            {
+             FilePath? configFile = null;
+             if (_configFilePath != null)
+             {
+@@ -109,26 +129,8 @@ private ToolConfigurationAndExecutablePath ObtainPackage()
+                 packageVersion: _packageVersion,
+                 nugetconfig: configFile,
+                 targetframework: _framework,
+-                    source: _source);
+-            }
+-
+-            catch (PackageObtainException ex)
+-            {
+-                throw new GracefulException(
+-                    message:
+-                    string.Format(LocalizableStrings.InstallFailedNuget,
+-                        ex.Message),
+-                    innerException: ex);
+-            }
+-            catch (ToolConfigurationException ex)
+-            {
+-                throw new GracefulException(
+-                    message:
+-                    string.Format(
+-                        LocalizableStrings.InstallFailedPackage,
+-                        ex.Message),
+-                    innerException: ex);
+-            }
++                source: _source,
++                verbosity: _verbosity);
+         }
+     }
+ }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+index 6422517..c4d2a96 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+@@ -36,7 +36,8 @@ public static Command InstallTool()
+                     "-f|--framework",
+                     LocalizableStrings.FrameworkOptionDescription,
+                     Accept.ExactlyOneArgument()),
+-                CommonOptions.HelpOption());
++                CommonOptions.HelpOption(),
++                CommonOptions.VerbosityOption());
+         }
+     }
+ }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+index d689f4b..7d543ca 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+@@ -150,24 +150,6 @@ WorkingDirectory: {0}
+ Arguments: {1}
+ Output: {2}{3}</value>
+   </data>
+-  <data name="FailedToRestorePackage" xml:space="preserve">
+-    <value>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</value>
+-  </data>
+-  <data name="InstallFailedNuget" xml:space="preserve">
+-    <value>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</value>
+-  </data>
+-  <data name="InstallFailedPackage" xml:space="preserve">
+-    <value>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</value>
+-  </data>
+   <data name="InstallationSucceeded" xml:space="preserve">
+     <value>
+ The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</value>
+@@ -181,4 +163,16 @@ The installation succeeded. If there are no further instructions, you can type t
+   <data name="InstallToolCommandOnlySupportGlobal" xml:space="preserve">
+     <value>The --global switch (-g) is currently required because only user wide tools are supported.</value>
+   </data>
++  <data name="InvalidToolConfiguration" xml:space="preserve">
++    <value>The settings file in the tool's NuGet package is invalid: {0}</value>
++  </data>
++  <data name="ToolInstallationFailed" xml:space="preserve">
++    <value>Tool '{0}' failed to install.</value>
++  </data>
++  <data name="ToolInstallationFailedContactAuthor" xml:space="preserve">
++    <value>Tool '{0}' failed to install. Please contact the tool author for assistance.</value>
++  </data>
++  <data name="ToolInstallationRestoreFailed" xml:space="preserve">
++    <value>The tool package could not be restored.</value>
++  </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+index 1419e0e..ba4548c 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+@@ -14,11 +14,19 @@ namespace Microsoft.DotNet.Tools.Install.Tool
+ {
+     internal class ProjectRestorer : IProjectRestorer
+     {
++        private IReporter _reporter;
++
++        public ProjectRestorer(IReporter reporter)
++        {
++            _reporter = reporter;
++        }
++
+         public void Restore(
+             FilePath projectPath,
+             DirectoryPath assetJsonOutput,
+             FilePath? nugetconfig,
+-            string source = null)
++            string source = null,
++            string verbosity = null)
+         {
+             var argsToPassToRestore = new List<string>();
+ 
+@@ -42,18 +50,22 @@ internal class ProjectRestorer : IProjectRestorer
+                 $"/p:BaseIntermediateOutputPath={assetJsonOutput.ToQuotedString()}"
+             });
+ 
++            argsToPassToRestore.Add($"/verbosity:{verbosity ?? "quiet"}");
++
+             var command = new DotNetCommandFactory(alwaysRunOutOfProc: true)
+-                .Create("restore", argsToPassToRestore)
+-                .CaptureStdOut()
+-                .CaptureStdErr();
++                .Create("restore", argsToPassToRestore);
++
++            if (_reporter != null)
++            {
++                command = command
++                    .OnOutputLine((line) => _reporter.WriteLine(line))
++                    .OnErrorLine((line) => _reporter.WriteLine(line));
++            }
+ 
+             var result = command.Execute();
+             if (result.ExitCode != 0)
+             {
+-                throw new PackageObtainException(
+-                    string.Format(
+-                        LocalizableStrings.FailedToRestorePackage,
+-                        result.StartInfo.WorkingDirectory, result.StartInfo.Arguments, result.StdErr, result.StdOut));
++                throw new PackageObtainException(LocalizableStrings.ToolInstallationRestoreFailed);
+             }
+         }
+ 
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+index 0904e75..80067a1 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+index 87144c3..3d4767d 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+index 7449fa3..4eb2f1e 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+index 789a063..9070e4f 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+index b6ef111..93acec7 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+index d5f88a8..473677f 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+index 2cf8b32..33a95ac 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+index c6f63ff..bbdbfa9 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+index 61cfe82..d624b71 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+index 6c4047f..67099dc 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+index 61059f2..18d4535 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+index e51c1c8..d9baee0 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+index c74ff69..1d77ef9 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -30,39 +30,6 @@ Arguments: {1}
+ Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="PackageIdArgumentDescription">
+         <source>NuGet Package Id of the tool to install.</source>
+         <target state="new">NuGet Package Id of the tool to install.</target>
+@@ -113,6 +80,26 @@ The error was:
+         <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolConfiguration">
++        <source>The settings file in the tool's NuGet package is invalid: {0}</source>
++        <target state="new">The settings file in the tool's NuGet package is invalid: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailed">
++        <source>Tool '{0}' failed to install.</source>
++        <target state="new">Tool '{0}' failed to install.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationFailedContactAuthor">
++        <source>Tool '{0}' failed to install. Please contact the tool author for assistance.</source>
++        <target state="new">Tool '{0}' failed to install. Please contact the tool author for assistance.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolInstallationRestoreFailed">
++        <source>The tool package could not be restored.</source>
++        <target state="new">The tool package could not be restored.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+index fcff78d..2d90f22 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Projekt {0} byl z řešení odebrán.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+index 2ef3600..31bfc8b 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Das Projekt "{0}" wurde aus der Projektmappe entfernt.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+index 082d2d6..55c0b6f 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Se ha quitado el proyecto "{0}" de la solución.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+index 04790f3..591b4ec 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Projet '{0}' retiré de la solution.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+index 2f43ff6..8d9df7d 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Il progetto `{0}` è stato rimosso dalla soluzione.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+index b2648f4..fb91a7f 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">プロジェクト `{0}` がソリューションから削除されました。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+index c8e626e..828dd3b 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">'{0}' 프로젝트가 솔루션에서 제거되었습니다.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+index 866502e..71096bf 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Projekt „{0}” został skasowany z rozwiązania.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+index d6590ff..e145028 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">O projeto `{0}` foi removido da solução.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+index 0c80830..0198396 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">Проект "{0}" удален из решения.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+index f1ff54b..5809680 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">`{0}` projesi çözümden kaldırıldı.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+index bbe3418..d950c2c 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">已从解决方案中移除项目“{0}”。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+index 314f986..3c81ce8 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+@@ -674,40 +674,6 @@
+         <target state="translated">專案 `{0}` 已從解決方案移除。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="CannotBeNullOrWhitespace">
+-        <source>Cannot be null or whitespace.</source>
+-        <target state="new">Cannot be null or whitespace.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ContainInvalidCharacters">
+-        <source>Contains one or more invalid characters: {0}</source>
+-        <target state="new">Contains one or more invalid characters: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsInvalidXml">
+-        <source>The tool's settings file is invalid xml.
+-{0}</source>
+-        <target state="new">The tool's settings file is invalid xml.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingInvalidRunner">
+-        <source>The tool's settings file has non "dotnet" as runner.</source>
+-        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingMoreThanOneCommand">
+-        <source>The tool's settings file has more than one command defined.</source>
+-        <target state="new">The tool's settings file has more than one command defined.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="ToolSettingsContainError">
+-        <source>The tool's settings file contains error.
+-{0}</source>
+-        <target state="new">The tool's settings file contains error.
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="NuGetConfigurationFileDoesNotExist">
+         <source>NuGet configuration file {0} does not exist.</source>
+         <target state="new">NuGet configuration file {0} does not exist.</target>
+@@ -797,6 +763,36 @@ setx PATH "%PATH%;{1}"</target>
+         <target state="new">Package '{0}' is missing tool settings file DotnetToolSettings.xml.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>Invalid XML: {0}</source>
++        <target state="new">Invalid XML: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingCommandName">
++        <source>Tool defines a command with a missing name setting.</source>
++        <target state="new">Tool defines a command with a missing name setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMissingEntryPoint">
++        <source>Command '{0}' is missing an entry point setting.</source>
++        <target state="new">Command '{0}' is missing an entry point setting.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidCommandName">
++        <source>Command '{0}' contains one or more of the following invalid characters: {1}.</source>
++        <target state="new">Command '{0}' contains one or more of the following invalid characters: {1}.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsMoreThanOneCommand">
++        <source>More than one command is defined for the tool.</source>
++        <target state="new">More than one command is defined for the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsUnsupportedRunner">
++        <source>Command '{0}' uses unsupported runner '{1}'."</source>
++        <target state="new">Command '{0}' uses unsupported runner '{1}'."</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/Microsoft.DotNet.Cli.Tests.sln b/test/Microsoft.DotNet.Cli.Tests.sln
+index 05bde07..9e41297 100644
+--- a/test/Microsoft.DotNet.Cli.Tests.sln
++++ b/test/Microsoft.DotNet.Cli.Tests.sln
+@@ -1,4 +1,4 @@
+-Microsoft Visual Studio Solution File, Format Version 12.00
++﻿Microsoft Visual Studio Solution File, Format Version 12.00
+ # Visual Studio 15
+ VisualStudioVersion = 15.0.27004.2008
+ MinimumVisualStudioVersion = 10.0.40219.1
+@@ -88,6 +88,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.DotNet.ToolPackag
+ EndProject
+ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.DotNet.Tools.Tests.ComponentMocks", "Microsoft.DotNet.Tools.Tests.ComponentMocks\Microsoft.DotNet.Tools.Tests.ComponentMocks.csproj", "{A3DE5654-7755-45C8-8AE5-5B5B00BEB248}"
+ EndProject
++Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "dotnet-install-tool.Tests", "dotnet-install-tool.Tests\dotnet-install-tool.Tests.csproj", "{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}"
++EndProject
+ Global
+ 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+ 		Debug|Any CPU = Debug|Any CPU
+@@ -578,6 +580,18 @@ Global
+ 		{A3DE5654-7755-45C8-8AE5-5B5B00BEB248}.Release|x64.Build.0 = Release|Any CPU
+ 		{A3DE5654-7755-45C8-8AE5-5B5B00BEB248}.Release|x86.ActiveCfg = Release|Any CPU
+ 		{A3DE5654-7755-45C8-8AE5-5B5B00BEB248}.Release|x86.Build.0 = Release|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Debug|x64.ActiveCfg = Debug|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Debug|x64.Build.0 = Debug|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Debug|x86.ActiveCfg = Debug|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Debug|x86.Build.0 = Debug|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Release|Any CPU.Build.0 = Release|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Release|x64.ActiveCfg = Release|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Release|x64.Build.0 = Release|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Release|x86.ActiveCfg = Release|Any CPU
++		{E2F5F115-0DE4-4CC0-920C-EF6F89D15EAB}.Release|x86.Build.0 = Release|Any CPU
+ 	EndGlobalSection
+ 	GlobalSection(SolutionProperties) = preSolution
+ 		HideSolutionNode = FALSE
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/FakeReporter.cs b/test/Microsoft.DotNet.ShellShim.Tests/FakeReporter.cs
+deleted file mode 100644
+index a75956d..0000000
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs b/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs
+index e039e39..1457e62 100644
+--- a/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs
++++ b/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs
+@@ -19,10 +19,10 @@ public class LinuxEnvironmentPathTests
+         [Fact]
+         public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+         {
+-            var fakeReporter = new FakeReporter();
++            var reporter = new BufferedReporter();
+             var linuxEnvironmentPath = new LinuxEnvironmentPath(
+                 new BashPathUnderHomeDirectory("/myhome", "executable/path"),
+-                fakeReporter,
++                reporter,
+                 new FakeEnvironmentProvider(
+                     new Dictionary<string, string>
+                     {
+@@ -33,7 +33,7 @@ public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+             linuxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+             // similar to https://code.visualstudio.com/docs/setup/mac
+-            fakeReporter.Message.Should().Be(
++            reporter.Lines.Should().Equal(
+                 string.Format(
+                     CommonLocalizableStrings.EnvironmentPathLinuxManualInstruction,
+                     "/myhome/executable/path", "/myhome/executable/path"));
+@@ -42,10 +42,10 @@ public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+         [Fact]
+         public void GivenEnvironmentAndReporterItPrintsNothingWhenenvironmentExists()
+         {
+-            var fakeReporter = new FakeReporter();
++            var reporter = new BufferedReporter();
+             var linuxEnvironmentPath = new LinuxEnvironmentPath(
+                 new BashPathUnderHomeDirectory("/myhome", "executable/path"),
+-                fakeReporter,
++                reporter,
+                 new FakeEnvironmentProvider(
+                     new Dictionary<string, string>
+                     {
+@@ -55,16 +55,16 @@ public void GivenEnvironmentAndReporterItPrintsNothingWhenenvironmentExists()
+ 
+             linuxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+-            fakeReporter.Message.Should().BeEmpty();
++            reporter.Lines.Should().BeEmpty();
+         }
+ 
+         [Fact]
+         public void GivenAddPackageExecutablePathToUserPathJustRunItPrintsInstructionToLogout()
+         {
+-            var fakeReporter = new FakeReporter();
++            var reporter = new BufferedReporter();
+             var linuxEnvironmentPath = new LinuxEnvironmentPath(
+                 new BashPathUnderHomeDirectory("/myhome", "executable/path"),
+-                fakeReporter,
++                reporter,
+                 new FakeEnvironmentProvider(
+                     new Dictionary<string, string>
+                     {
+@@ -75,8 +75,8 @@ public void GivenAddPackageExecutablePathToUserPathJustRunItPrintsInstructionToL
+ 
+             linuxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+-            fakeReporter.Message.Should()
+-                .Be(CommonLocalizableStrings.EnvironmentPathLinuxNeedLogout);
++            reporter.Lines.Should()
++                .Equal(CommonLocalizableStrings.EnvironmentPathLinuxNeedLogout);
+         }
+     }
+ }
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs b/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs
+index 2306926..df37a6b 100644
+--- a/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs
++++ b/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs
+@@ -19,10 +19,10 @@ public class OsxEnvironmentPathTests
+         [Fact]
+         public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+         {
+-            var fakeReporter = new FakeReporter();
++            var reporter = new BufferedReporter();
+             var osxEnvironmentPath = new OSXEnvironmentPath(
+                 new BashPathUnderHomeDirectory("/myhome", "executable/path"),
+-                fakeReporter,
++                reporter,
+                 new FakeEnvironmentProvider(
+                     new Dictionary<string, string>
+                     {
+@@ -33,7 +33,7 @@ public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+             osxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+             // similar to https://code.visualstudio.com/docs/setup/mac
+-            fakeReporter.Message.Should().Be(
++            reporter.Lines.Should().Equal(
+                 string.Format(
+                     CommonLocalizableStrings.EnvironmentPathOSXManualInstruction,
+                     "/myhome/executable/path", "/myhome/executable/path"));
+@@ -44,10 +44,10 @@ public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+         [InlineData("~/executable/path")]
+         public void GivenEnvironmentAndReporterItPrintsNothingWhenenvironmentExists(string existingPath)
+         {
+-            var fakeReporter = new FakeReporter();
++            var reporter = new BufferedReporter();
+             var osxEnvironmentPath = new OSXEnvironmentPath(
+                 new BashPathUnderHomeDirectory("/myhome", "executable/path"),
+-                fakeReporter,
++                reporter,
+                 new FakeEnvironmentProvider(
+                     new Dictionary<string, string>
+                     {
+@@ -57,16 +57,16 @@ public void GivenEnvironmentAndReporterItPrintsNothingWhenenvironmentExists(stri
+ 
+             osxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+-            fakeReporter.Message.Should().BeEmpty();
++            reporter.Lines.Should().BeEmpty();
+         }
+ 
+         [Fact]
+         public void GivenAddPackageExecutablePathToUserPathJustRunItPrintsInstructionToLogout()
+         {
+-            var fakeReporter = new FakeReporter();
++            var reporter = new BufferedReporter();
+             var osxEnvironmentPath = new OSXEnvironmentPath(
+                 new BashPathUnderHomeDirectory("/myhome", "executable/path"),
+-                fakeReporter,
++                reporter,
+                 new FakeEnvironmentProvider(
+                     new Dictionary<string, string>
+                     {
+@@ -77,7 +77,7 @@ public void GivenAddPackageExecutablePathToUserPathJustRunItPrintsInstructionToL
+ 
+             osxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+-            fakeReporter.Message.Should().Be(CommonLocalizableStrings.EnvironmentPathOSXNeedReopen);
++            reporter.Lines.Should().Equal(CommonLocalizableStrings.EnvironmentPathOSXNeedReopen);
+         }
+     }
+ }
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
+index 0c739f6..977efdf 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
+@@ -38,16 +38,21 @@ public void GivenMissingContentItThrows()
+             Action a = () => ToolConfigurationDeserializer.Deserialize("DotnetToolSettingsMissing.xml");
+             a.ShouldThrow<ToolConfigurationException>()
+                 .And.Message.Should()
+-                .Contain(string.Format(CommonLocalizableStrings.ToolSettingsContainError, string.Empty));
++                .Contain(CommonLocalizableStrings.ToolSettingsMissingCommandName);
+         }
+ 
+         [Fact]
+         public void GivenInvalidCharAsFileNameItThrows()
+         {
+-            Action a = () => new ToolConfiguration("na\0me", "my.dll");
++            var invalidCommandName = "na\0me";
++            Action a = () => new ToolConfiguration(invalidCommandName, "my.dll");
+             a.ShouldThrow<ArgumentException>()
+                 .And.Message.Should()
+-                .Contain(string.Format(CommonLocalizableStrings.ContainInvalidCharacters, string.Empty));
++                .Contain(
++                    string.Format(
++                        CommonLocalizableStrings.ToolSettingsInvalidCommandName,
++                        invalidCommandName,
++                        string.Join(", ", Path.GetInvalidFileNameChars().Select(c => $"'{c}'"))));
+         }
+     }
+ }
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs
+index 08a8d14..b57e5cd 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs
+@@ -9,6 +9,7 @@
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ using Microsoft.DotNet.Cli;
++using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Tools;
+ using Microsoft.DotNet.Tools.Install.Tool;
+ using Xunit;
+@@ -21,6 +22,7 @@ public class ToolPackageObtainerTests : TestBase
+         [Fact]
+         public void GivenNoFeedItThrows()
+         {
++            var reporter = new BufferedReporter();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             ToolPackageObtainer packageObtainer =
+@@ -29,7 +31,7 @@ public void GivenNoFeedItThrows()
+                 new DirectoryPath("no such path"),
+                 GetUniqueTempProjectPathEachTest,
+                 new Lazy<string>(),
+-                new ProjectRestorer());
++                new ProjectRestorer(reporter));
+ 
+             Action a = () => packageObtainer.ObtainAndReturnExecutablePath(
+                 packageId: TestPackageId,
+@@ -37,11 +39,15 @@ public void GivenNoFeedItThrows()
+                 targetframework: _testTargetframework);
+ 
+             a.ShouldThrow<PackageObtainException>();
++
++            reporter.Lines.Count.Should().Be(1);
++            reporter.Lines[0].Should().Contain(TestPackageId);
+         }
+ 
+         [Fact]
+         public void GivenOfflineFeedWhenCallItCanDownloadThePackage()
+         {
++            var reporter = new BufferedReporter();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             ToolPackageObtainer packageObtainer =
+@@ -50,7 +56,7 @@ public void GivenOfflineFeedWhenCallItCanDownloadThePackage()
+                     offlineFeedPath: new DirectoryPath(GetTestLocalFeedPath()),
+                     getTempProjectPath: GetUniqueTempProjectPathEachTest,
+                     bundledTargetFrameworkMoniker: new Lazy<string>(),
+-                    projectRestorer: new ProjectRestorer());
++                    projectRestorer: new ProjectRestorer(reporter));
+ 
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath =
+                 packageObtainer.ObtainAndReturnExecutablePath(
+@@ -58,6 +64,8 @@ public void GivenOfflineFeedWhenCallItCanDownloadThePackage()
+                     packageVersion: TestPackageVersion,
+                     targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             var executable = toolConfigurationAndExecutablePath
+                 .Executable;
+ 
+@@ -77,11 +85,12 @@ public void GivenOfflineFeedWhenCallItCanDownloadThePackage()
+         public void GivenNugetConfigAndPackageNameAndVersionAndTargetFrameworkWhenCallItCanDownloadThePackage(
+             bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             FilePath nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             var packageObtainer =
+-                ConstructDefaultPackageObtainer(toolsPath, testMockBehaviorIsInSync, nugetConfigPath.Value);
++                ConstructDefaultPackageObtainer(toolsPath, reporter, testMockBehaviorIsInSync, nugetConfigPath.Value);
+ 
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath
+                 = packageObtainer.ObtainAndReturnExecutablePath(
+@@ -90,6 +99,8 @@ ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath
+                     nugetconfig: nugetConfigPath,
+                     targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             FilePath executable = toolConfigurationAndExecutablePath.Executable;
+             File.Exists(executable.Value)
+                 .Should()
+@@ -104,11 +115,12 @@ ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath
+         public void GivenNugetConfigAndPackageNameAndVersionAndTargetFrameworkWhenCallItCreateAssetFile(
+             bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             var packageObtainer =
+-                ConstructDefaultPackageObtainer(toolsPath, testMockBehaviorIsInSync, nugetConfigPath.Value);
++                ConstructDefaultPackageObtainer(toolsPath, reporter, testMockBehaviorIsInSync, nugetConfigPath.Value);
+ 
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutableDirectory =
+                 packageObtainer.ObtainAndReturnExecutablePath(
+@@ -117,6 +129,8 @@ ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath
+                     nugetconfig: nugetConfigPath,
+                     targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             /*
+               From mytool.dll to project.assets.json
+                .dotnet/.tools/packageid/version/packageid/version/mytool.dll
+@@ -146,6 +160,7 @@ ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath
+         [InlineData(true)]
+         public void GivenAllButNoNugetConfigFilePathItCanDownloadThePackage(bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var uniqueTempProjectPath = GetUniqueTempProjectPathEachTest();
+             var tempProjectDirectory = uniqueTempProjectPath.GetDirectoryPath();
+             var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+@@ -171,7 +186,7 @@ public void GivenAllButNoNugetConfigFilePathItCanDownloadThePackage(bool testMoc
+                     new DirectoryPath("no such path"),
+                     () => uniqueTempProjectPath,
+                     new Lazy<string>(),
+-                    new ProjectRestorer());
++                    new ProjectRestorer(reporter));
+             }
+ 
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath =
+@@ -180,6 +195,8 @@ public void GivenAllButNoNugetConfigFilePathItCanDownloadThePackage(bool testMoc
+                     packageVersion: TestPackageVersion,
+                     targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             var executable = toolConfigurationAndExecutablePath.Executable;
+ 
+             File.Exists(executable.Value)
+@@ -194,11 +211,12 @@ public void GivenAllButNoNugetConfigFilePathItCanDownloadThePackage(bool testMoc
+         [InlineData(true)]
+         public void GivenAllButNoPackageVersionItCanDownloadThePackage(bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             var packageObtainer =
+-                ConstructDefaultPackageObtainer(toolsPath, testMockBehaviorIsInSync, nugetConfigPath.Value);
++                ConstructDefaultPackageObtainer(toolsPath, reporter, testMockBehaviorIsInSync, nugetConfigPath.Value);
+ 
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath =
+                 packageObtainer.ObtainAndReturnExecutablePath(
+@@ -206,6 +224,8 @@ public void GivenAllButNoPackageVersionItCanDownloadThePackage(bool testMockBeha
+                     nugetconfig: nugetConfigPath,
+                     targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             var executable = toolConfigurationAndExecutablePath.Executable;
+ 
+             File.Exists(executable.Value)
+@@ -220,22 +240,27 @@ public void GivenAllButNoPackageVersionItCanDownloadThePackage(bool testMockBeha
+         [InlineData(true)]
+         public void GivenAllButNoPackageVersionAndInvokeTwiceItShouldNotThrow(bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             var packageObtainer =
+-                ConstructDefaultPackageObtainer(toolsPath, testMockBehaviorIsInSync, nugetConfigPath.Value);
++                ConstructDefaultPackageObtainer(toolsPath, reporter, testMockBehaviorIsInSync, nugetConfigPath.Value);
+ 
+             packageObtainer.ObtainAndReturnExecutablePath(
+                 packageId: TestPackageId,
+                 nugetconfig: nugetConfigPath,
+                 targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             Action secondCall = () => packageObtainer.ObtainAndReturnExecutablePath(
+                 packageId: TestPackageId,
+                 nugetconfig: nugetConfigPath,
+                 targetframework: _testTargetframework);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             secondCall.ShouldNotThrow();
+         }
+ 
+@@ -244,6 +269,7 @@ public void GivenAllButNoPackageVersionAndInvokeTwiceItShouldNotThrow(bool testM
+         [InlineData(true)]
+         public void GivenAllButNoTargetFrameworkItCanDownloadThePackage(bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+@@ -261,7 +287,7 @@ public void GivenAllButNoTargetFrameworkItCanDownloadThePackage(bool testMockBeh
+                             {
+                                 new MockFeedPackage
+                                 {
+-                                    PackageId = "global.tool.console.demo",
++                                    PackageId = TestPackageId,
+                                     Version = "1.0.4"
+                                 }
+                             }
+@@ -275,7 +301,7 @@ public void GivenAllButNoTargetFrameworkItCanDownloadThePackage(bool testMockBeh
+                     new DirectoryPath("no such path"),
+                     GetUniqueTempProjectPathEachTest,
+                     new Lazy<string>(() => BundledTargetFramework.GetTargetFrameworkMoniker()),
+-                    new ProjectRestorer());
++                    new ProjectRestorer(reporter));
+             }
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath =
+                 packageObtainer.ObtainAndReturnExecutablePath(
+@@ -283,6 +309,8 @@ public void GivenAllButNoTargetFrameworkItCanDownloadThePackage(bool testMockBeh
+                     packageVersion: TestPackageVersion,
+                     nugetconfig: nugetConfigPath);
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             var executable = toolConfigurationAndExecutablePath.Executable;
+ 
+             File.Exists(executable.Value)
+@@ -297,10 +325,11 @@ public void GivenAllButNoTargetFrameworkItCanDownloadThePackage(bool testMockBeh
+         [InlineData(true)]
+         public void GivenNonExistentNugetConfigFileItThrows(bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+             var packageObtainer =
+-                ConstructDefaultPackageObtainer(toolsPath, testMockBehaviorIsInSync);
++                ConstructDefaultPackageObtainer(toolsPath, reporter, testMockBehaviorIsInSync);
+ 
+             var nonExistNugetConfigFile = new FilePath("NonExistent.file");
+             Action a = () =>
+@@ -317,6 +346,8 @@ public void GivenNonExistentNugetConfigFileItThrows(bool testMockBehaviorIsInSyn
+                 .Message.Should().Contain(string.Format(
+                     CommonLocalizableStrings.NuGetConfigurationFileDoesNotExist,
+                     Path.GetFullPath(nonExistNugetConfigFile.Value)));
++
++            reporter.Lines.Should().BeEmpty();
+         }
+ 
+         [Theory]
+@@ -324,15 +355,18 @@ public void GivenNonExistentNugetConfigFileItThrows(bool testMockBehaviorIsInSyn
+         [InlineData(true)]
+         public void GivenASourceItCanObtainThePackageFromThatSource(bool testMockBehaviorIsInSync)
+         {
++            var reporter = new BufferedReporter();
+             var toolsPath = Path.Combine(Directory.GetCurrentDirectory(), Path.GetRandomFileName());
+ 
+-            var packageObtainer = ConstructDefaultPackageObtainer(toolsPath);
++            var packageObtainer = ConstructDefaultPackageObtainer(toolsPath, reporter);
+             var toolConfigurationAndExecutableDirectory = packageObtainer.ObtainAndReturnExecutablePath(
+                 packageId: TestPackageId,
+                 packageVersion: TestPackageVersion,
+                 targetframework: _testTargetframework,
+                 source:GetTestLocalFeedPath());
+ 
++            reporter.Lines.Should().BeEmpty();
++
+             var executable = toolConfigurationAndExecutableDirectory.Executable;
+ 
+             File.Exists(executable.Value)
+@@ -353,6 +387,7 @@ public void GivenASourceItCanObtainThePackageFromThatSource(bool testMockBehavio
+ 
+         private static IToolPackageObtainer ConstructDefaultPackageObtainer(
+             string toolsPath,
++            IReporter reporter,
+             bool testMockBehaviorIsInSync = false,
+             string addNugetConfigFeedWithFilePath = null,
+             string addSourceFeedWithFilePath = null)
+@@ -372,7 +407,7 @@ public void GivenASourceItCanObtainThePackageFromThatSource(bool testMockBehavio
+                                 {
+                                     new MockFeedPackage
+                                     {
+-                                        PackageId = "global.tool.console.demo",
++                                        PackageId = TestPackageId,
+                                         Version = "1.0.4"
+                                     }
+                                 }
+@@ -393,7 +428,7 @@ public void GivenASourceItCanObtainThePackageFromThatSource(bool testMockBehavio
+                                 {
+                                     new MockFeedPackage
+                                     {
+-                                        PackageId = "global.tool.console.demo",
++                                        PackageId = TestPackageId,
+                                         Version = "1.0.4"
+                                     }
+                                 }
+@@ -409,7 +444,7 @@ public void GivenASourceItCanObtainThePackageFromThatSource(bool testMockBehavio
+                 new DirectoryPath("no such path"),
+                 GetUniqueTempProjectPathEachTest,
+                 new Lazy<string>(),
+-                new ProjectRestorer());
++                new ProjectRestorer(reporter));
+         }
+ 
+         private static FilePath WriteNugetConfigFileToPointToTheFeed()
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageObtainerMock.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageObtainerMock.cs
+index efc42f4..6c1e31b 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageObtainerMock.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageObtainerMock.cs
+@@ -56,7 +56,8 @@ internal class ToolPackageObtainerMock : IToolPackageObtainer
+             string packageVersion = null,
+             FilePath? nugetconfig = null,
+             string targetframework = null,
+-            string source = null)
++            string source = null,
++            string verbosity = null)
+         {
+             _beforeRunObtain();
+ 
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/BufferedReporter.cs b/test/Microsoft.DotNet.Tools.Tests.Utilities/BufferedReporter.cs
+new file mode 100644
+index 0000000..d4c865b
+--- /dev/null
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/BufferedReporter.cs
+@@ -0,0 +1,26 @@
++using System;
++using System.Collections.Generic;
++using Microsoft.DotNet.Cli.Utils;
++
++namespace Microsoft.DotNet.Tools.Test.Utilities
++{
++    public class BufferedReporter : IReporter
++    {
++        public List<string> Lines { get; private set; } = new List<string>();
++
++        public void WriteLine(string message)
++        {
++            Lines.Add(message);
++        }
++
++        public void WriteLine()
++        {
++            Lines.Add("");
++        }
++
++        public void Write(string message)
++        {
++            throw new NotImplementedException();
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs b/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs
+new file mode 100644
+index 0000000..ee1daa8
+--- /dev/null
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs
+@@ -0,0 +1,20 @@
++// Copyright (c) .NET Foundation and contributors. All rights reserved.
++// Licensed under the MIT license. See LICENSE file in the project root for full license information.
++
++using Microsoft.DotNet.Cli.Utils;
++
++namespace Microsoft.DotNet.Tools.Test.Utilities
++{
++    public sealed class InstallCommand : DotnetCommand
++    {
++        public override CommandResult Execute(string args = "")
++        {
++            return base.Execute($"install {args}");
++        }
++
++        public override CommandResult ExecuteWithCapturedOutput(string args = "")
++        {
++            return base.ExecuteWithCapturedOutput($"install {args}");
++        }
++    }
++}
+diff --git a/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs b/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs
+new file mode 100644
+index 0000000..8fecb09
+--- /dev/null
++++ b/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs
+@@ -0,0 +1,42 @@
++// Copyright (c) .NET Foundation and contributors. All rights reserved.
++// Licensed under the MIT license. See LICENSE file in the project root for full license information.
++
++using System;
++using FluentAssertions;
++using Microsoft.DotNet.Tools.Test.Utilities;
++using Xunit;
++
++namespace Microsoft.DotNet.Cli.Install.Tests
++{
++    public class GivenDotnetInstallTool : TestBase
++    {
++        [Fact]
++        public void ItRunsWithQuietVerbosityByDefault()
++        {
++            var result = new InstallCommand()
++                .ExecuteWithCapturedOutput("tool -g nonexistent_tool_package");
++
++            result
++                .Should()
++                .Fail()
++                .And
++                .NotHaveStdOutContaining("Restoring");
++        }
++
++        [Fact]
++        public void ItRunsWithTheSpecifiedVerbosity()
++        {
++            var result = new InstallCommand()
++                .ExecuteWithCapturedOutput("tool -g -v:m nonexistent_tool_package");
++
++            result
++                .Should()
++                .Fail();
++
++            result
++                .StdOut
++                .Should()
++                .ContainVisuallySameFragmentIfNotLocalized("Restoring");
++        }
++    }
++}
+diff --git a/test/dotnet-install-tool.Tests/dotnet-install-tool.Tests.csproj b/test/dotnet-install-tool.Tests/dotnet-install-tool.Tests.csproj
+new file mode 100644
+index 0000000..775ca7f
+--- /dev/null
++++ b/test/dotnet-install-tool.Tests/dotnet-install-tool.Tests.csproj
+@@ -0,0 +1,20 @@
++<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
++  <PropertyGroup>
++    <TargetFramework>$(CliTargetFramework)</TargetFramework>
++    <RuntimeFrameworkVersion>$(MicrosoftNETCoreAppPackageVersion)</RuntimeFrameworkVersion>
++    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
++    <AssemblyName>dotnet-install-tool.Tests</AssemblyName>
++    <AssetTargetFallback>$(AssetTargetFallback);dotnet5.4;portable-net451+win8</AssetTargetFallback>
++  </PropertyGroup>
++
++  <ItemGroup>
++    <ProjectReference Include="..\Microsoft.DotNet.Tools.Tests.Utilities\Microsoft.DotNet.Tools.Tests.Utilities.csproj" />
++  </ItemGroup>
++
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="15.3.0" />
++    <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0" />
++    <PackageReference Include="xunit" Version="2.2.0" />
++  </ItemGroup>
++
++</Project>
+diff --git a/test/dotnet.Tests/InstallToolCommandTests/InstallToolCommandTests.cs b/test/dotnet.Tests/InstallToolCommandTests/InstallToolCommandTests.cs
+index 118db74..60effad 100644
+--- a/test/dotnet.Tests/InstallToolCommandTests/InstallToolCommandTests.cs
++++ b/test/dotnet.Tests/InstallToolCommandTests/InstallToolCommandTests.cs
+@@ -12,6 +12,7 @@
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.Tools.Install.Tool;
+ using Microsoft.DotNet.Tools.Tests.ComponentMocks;
++using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ using Newtonsoft.Json;
+@@ -29,7 +30,7 @@ public class InstallToolCommandTests
+         private readonly EnvironmentPathInstructionMock _environmentPathInstructionMock;
+         private readonly AppliedOption _appliedCommand;
+         private readonly ParseResult _parseResult;
+-        private readonly FakeReporter _fakeReporter;
++        private readonly BufferedReporter _reporter;
+         private const string PathToPlaceShim = "pathToPlace";
+ 
+         public InstallToolCommandTests()
+@@ -37,9 +38,9 @@ public InstallToolCommandTests()
+             _fileSystemWrapper = new FileSystemMockBuilder().Build();
+             _toolPackageObtainerMock = new ToolPackageObtainerMock(_fileSystemWrapper);
+             _shellShimMakerMock = new ShellShimMakerMock(PathToPlaceShim, _fileSystemWrapper);
+-            _fakeReporter = new FakeReporter();
++            _reporter = new BufferedReporter();
+             _environmentPathInstructionMock =
+-                new EnvironmentPathInstructionMock(_fakeReporter, PathToPlaceShim);
++                new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim);
+ 
+             ParseResult result = Parser.Instance.Parse("dotnet install tool -g global.tool.console.demo");
+             _appliedCommand = result["dotnet"]["install"]["tool"];
+@@ -56,7 +57,7 @@ public void WhenRunWithPackageIdItShouldCreateValidShim()
+                 _shellShimMakerMock,
+                 _environmentPathInstructionMock);
+ 
+-            installToolCommand.Execute();
++            installToolCommand.Execute().Should().Be(0);
+ 
+             // It is hard to simulate shell behavior. Only Assert shim can point to executable dll
+             _fileSystemWrapper.File.Exists(Path.Combine("pathToPlace", ToolPackageObtainerMock.FakeCommandName))
+@@ -99,7 +100,7 @@ public void WhenRunWithPackageIdWithSourceItShouldCreateValidShim()
+                 _shellShimMakerMock,
+                 _environmentPathInstructionMock);
+ 
+-            installToolCommand.Execute();
++            installToolCommand.Execute().Should().Be(0);
+ 
+             // It is hard to simulate shell behavior. Only Assert shim can point to executable dll
+             _fileSystemWrapper.File.Exists(Path.Combine("pathToPlace", ToolPackageObtainerMock.FakeCommandName))
+@@ -121,13 +122,13 @@ public void WhenRunWithPackageIdItShouldShowPathInstruction()
+                 _shellShimMakerMock,
+                 _environmentPathInstructionMock);
+ 
+-            installToolCommand.Execute();
++            installToolCommand.Execute().Should().Be(0);
+ 
+-            _fakeReporter.Message.Single().Should().NotBeEmpty();
++            _reporter.Lines.Single().Should().NotBeEmpty();
+         }
+ 
+         [Fact]
+-        public void GivenFailedPackageObtainWhenRunWithPackageIdItShouldThrow()
++        public void GivenFailedPackageObtainWhenRunWithPackageIdItShouldFail()
+         {
+             var toolPackageObtainerSimulatorThatThrows
+                 = new ToolPackageObtainerMock(
+@@ -139,17 +140,25 @@ var toolPackageObtainerSimulatorThatThrows
+                 toolPackageObtainerSimulatorThatThrows,
+                 _shellShimMakerMock,
+                 _environmentPathInstructionMock,
+-                _fakeReporter);
++                _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            installToolCommand.Execute().Should().Be(1);
+ 
+-            a.ShouldThrow<GracefulException>()
+-                .And.Message.Should()
+-                .Contain(string.Format(LocalizableStrings.InstallFailedNuget, "Simulated error"));
++            _reporter.Lines.Count.Should().Be(2);
++
++            _reporter
++                .Lines[0]
++                .Should()
++                .Contain("Simulated error");
++
++            _reporter
++                .Lines[1]
++                .Should()
++                .Contain(string.Format(LocalizableStrings.ToolInstallationFailed, "global.tool.console.demo"));
+         }
+ 
+         [Fact]
+-        public void GivenInCorrectToolConfigurationWhenRunWithPackageIdItShouldThrow()
++        public void GivenInCorrectToolConfigurationWhenRunWithPackageIdItShouldFail()
+         {
+             var toolPackageObtainerSimulatorThatThrows
+                 = new ToolPackageObtainerMock(
+@@ -161,12 +170,24 @@ var toolPackageObtainerSimulatorThatThrows
+                 toolPackageObtainerSimulatorThatThrows,
+                 _shellShimMakerMock,
+                 _environmentPathInstructionMock,
+-                _fakeReporter);
++                _reporter);
++
++            installToolCommand.Execute().Should().Be(1);
++
++            _reporter.Lines.Count.Should().Be(2);
++
++            _reporter
++                .Lines[0]
++                .Should()
++                .Contain(
++                    string.Format(
++                        LocalizableStrings.InvalidToolConfiguration,
++                        "Simulated error"));
+ 
+-            Action a = () => installToolCommand.Execute();
+-            a.ShouldThrow<GracefulException>()
+-                .And.Message.Should()
+-                .Contain(string.Format(LocalizableStrings.InstallFailedPackage, "Simulated error"));
++            _reporter
++                .Lines[1]
++                .Should()
++                .Contain(string.Format(LocalizableStrings.ToolInstallationFailedContactAuthor, "global.tool.console.demo"));
+         }
+ 
+         [Fact]
+@@ -177,35 +198,15 @@ public void WhenRunWithPackageIdItShouldShowSuccessMessage()
+                 _parseResult,
+                 _toolPackageObtainerMock,
+                 _shellShimMakerMock,
+-                new EnvironmentPathInstructionMock(_fakeReporter, PathToPlaceShim, true),
+-                _fakeReporter);
++                new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
++                _reporter);
+ 
+-            installToolCommand.Execute();
++            installToolCommand.Execute().Should().Be(0);
+ 
+-            _fakeReporter
+-                .Message
++            _reporter
++                .Lines
+                 .Single().Should()
+                 .Contain(string.Format(LocalizableStrings.InstallationSucceeded, "SimulatorCommand"));
+         }
+-
+-        internal class FakeReporter : IReporter
+-        {
+-            public List<string> Message { get; set; } = new List<string>();
+-
+-            public void WriteLine(string message)
+-            {
+-                Message.Add(message);
+-            }
+-
+-            public void WriteLine()
+-            {
+-                throw new NotImplementedException();
+-            }
+-
+-            public void Write(string message)
+-            {
+-                throw new NotImplementedException();
+-            }
+-        }
+     }
+ }
+diff --git a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+index 625f110..72d04d1 100644
+--- a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+@@ -68,5 +68,16 @@ public void InstallToolParserCanGetGlobalOption()
+             var appliedOptions = result["dotnet"]["install"]["tool"];
+             appliedOptions.ValueOrDefault<bool>("global").Should().Be(true);
+         }
++
++        [Fact]
++        public void InstallToolParserCanParseVerbosityOption()
++        {
++            const string expectedVerbosityLevel = "diag";
++
++            var result = Parser.Instance.Parse($"dotnet install tool -g --verbosity:{expectedVerbosityLevel} console.test.app");
++
++            var appliedOptions = result["dotnet"]["install"]["tool"];
++            appliedOptions.SingleArgumentOrDefault("verbosity").Should().Be(expectedVerbosityLevel);
++        }
+     }
+ }
+-- 
+2.7.4
+

@@ -1,0 +1,1783 @@
+From 9cc2b7cd2f9dc165ee3a04b1de6fa5065b142dd3 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Mon, 19 Mar 2018 22:22:45 -0700
+Subject: [PATCH] Change --source to --source-feed and make it additional
+ (#8833)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Other than change source to source-feed and make it additional instead of exclusive. I changed source to be multiple. Because restore support multiple source https://github.com/Microsoft/dotnet/issues/361
+
+As for mock. The offline feed and source feed is considered the same, so remove the category of “source”. I renamed source to “AdditionalFeed” because that is more accurate on implementation level.
+
+Note:
+NuGet feed don’t have order. Whichever responses the fastest, is the first.
+No change on restore.
+
+scripts/cli-test-env.sh change is due to mac 10.13 is finally added to RID graph. And it is “considered” one of the CLI supported RID
+---
+ scripts/cli-test-env.sh                            |  2 +-
+ src/dotnet/ToolPackage/IProjectRestorer.cs         |  4 +-
+ src/dotnet/ToolPackage/IToolPackageInstaller.cs    |  5 +-
+ src/dotnet/ToolPackage/ToolPackageInstaller.cs     | 37 +++++++----
+ .../dotnet-install-tool/InstallToolCommand.cs      |  6 +-
+ .../InstallToolCommandParser.cs                    |  8 +--
+ .../dotnet-install-tool/LocalizableStrings.resx    |  8 +--
+ .../dotnet-install-tool/ProjectRestorer.cs         | 10 +--
+ .../xlf/LocalizableStrings.cs.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.de.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.es.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.fr.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.it.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.ja.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.ko.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.pl.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.pt-BR.xlf               | 20 +++---
+ .../xlf/LocalizableStrings.ru.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.tr.xlf                  | 20 +++---
+ .../xlf/LocalizableStrings.zh-Hans.xlf             | 20 +++---
+ .../xlf/LocalizableStrings.zh-Hant.xlf             | 20 +++---
+ .../dotnet-update/tool/LocalizableStrings.resx     |  8 +--
+ .../dotnet-update/tool/UpdateToolCommand.cs        |  6 +-
+ .../dotnet-update/tool/UpdateToolCommandParser.cs  |  8 +--
+ .../tool/xlf/LocalizableStrings.cs.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.de.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.es.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.fr.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.it.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.ja.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.ko.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.pl.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.pt-BR.xlf          | 20 +++---
+ .../tool/xlf/LocalizableStrings.ru.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.tr.xlf             | 20 +++---
+ .../tool/xlf/LocalizableStrings.zh-Hans.xlf        | 20 +++---
+ .../tool/xlf/LocalizableStrings.zh-Hant.xlf        | 20 +++---
+ .../ToolPackageInstallerTests.cs                   | 72 ++++++++++++++++++----
+ .../MockFeedType.cs                                |  3 +-
+ .../ProjectRestorerMock.cs                         | 37 ++++-------
+ .../ToolPackageInstallerMock.cs                    |  6 +-
+ .../CommandTests/InstallToolCommandTests.cs        |  6 +-
+ .../ParserTests/InstallToolParserTests.cs          | 23 ++++++-
+ .../ParserTests/UpdateToolParserTests.cs           | 22 ++++++-
+ 44 files changed, 431 insertions(+), 360 deletions(-)
+
+diff --git a/scripts/cli-test-env.sh b/scripts/cli-test-env.sh
+index 888200d..556e032 100755
+--- a/scripts/cli-test-env.sh
++++ b/scripts/cli-test-env.sh
+@@ -16,7 +16,7 @@ REPO_ROOT="$( cd -P "$( dirname "$SOURCE" )/../" && pwd )"
+ uname=$(uname)
+ if [ "$(uname)" = "Darwin" ]
+ then
+-  RID=osx.10.13-x64
++  RID=osx-x64
+ else
+   RID=linux-x64
+ fi
+diff --git a/src/dotnet/ToolPackage/IProjectRestorer.cs b/src/dotnet/ToolPackage/IProjectRestorer.cs
+index 86aa06e..0546c39 100644
+--- a/src/dotnet/ToolPackage/IProjectRestorer.cs
++++ b/src/dotnet/ToolPackage/IProjectRestorer.cs
+@@ -8,11 +8,9 @@ namespace Microsoft.DotNet.ToolPackage
+ {
+     internal interface IProjectRestorer
+     {
+-        void Restore(
+-            FilePath project,
++        void Restore(FilePath project,
+             DirectoryPath assetJsonOutput,
+             FilePath? nugetConfig = null,
+-            string source = null,
+             string verbosity = null);
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/IToolPackageInstaller.cs b/src/dotnet/ToolPackage/IToolPackageInstaller.cs
+index d54de54..c4b8f9b 100644
+--- a/src/dotnet/ToolPackage/IToolPackageInstaller.cs
++++ b/src/dotnet/ToolPackage/IToolPackageInstaller.cs
+@@ -10,13 +10,12 @@ namespace Microsoft.DotNet.ToolPackage
+ {
+     internal interface IToolPackageInstaller
+     {
+-        IToolPackage InstallPackage(
+-            PackageId packageId,
++        IToolPackage InstallPackage(PackageId packageId,
+             VersionRange versionRange = null,
+             string targetFramework = null,
+             FilePath? nugetConfig = null,
+             DirectoryPath? rootConfigDirectory = null,
+-            string source = null,
++            string[] additionalFeeds = null,
+             string verbosity = null);
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolPackageInstaller.cs b/src/dotnet/ToolPackage/ToolPackageInstaller.cs
+index 355dabc..9e3fb29 100644
+--- a/src/dotnet/ToolPackage/ToolPackageInstaller.cs
++++ b/src/dotnet/ToolPackage/ToolPackageInstaller.cs
+@@ -30,13 +30,12 @@ internal class ToolPackageInstaller : IToolPackageInstaller
+             _offlineFeed = offlineFeed ?? new DirectoryPath(new CliFolderPathCalculator().CliFallbackFolderPath);
+         }
+ 
+-        public IToolPackage InstallPackage(
+-            PackageId packageId,
++        public IToolPackage InstallPackage(PackageId packageId,
+             VersionRange versionRange = null,
+             string targetFramework = null,
+             FilePath? nugetConfig = null,
+             DirectoryPath? rootConfigDirectory = null,
+-            string source = null,
++            string[] additionalFeeds = null,
+             string verbosity = null)
+         {
+             var packageRootDirectory = _store.GetRootPackageDirectory(packageId);
+@@ -55,7 +54,8 @@ internal class ToolPackageInstaller : IToolPackageInstaller
+                             versionRange: versionRange,
+                             targetFramework: targetFramework ?? BundledTargetFramework.GetTargetFrameworkMoniker(),
+                             restoreDirectory: stageDirectory,
+-                            rootConfigDirectory: rootConfigDirectory);
++                            rootConfigDirectory: rootConfigDirectory,
++                            additionalFeeds: additionalFeeds);
+ 
+                         try
+                         {
+@@ -63,8 +63,7 @@ internal class ToolPackageInstaller : IToolPackageInstaller
+                                 tempProject,
+                                 stageDirectory,
+                                 nugetConfig,
+-                                source,
+-                                verbosity);
++                                verbosity: verbosity);
+                         }
+                         finally
+                         {
+@@ -113,12 +112,12 @@ internal class ToolPackageInstaller : IToolPackageInstaller
+                 });
+         }
+ 
+-        private FilePath CreateTempProject(
+-            PackageId packageId,
++        private FilePath CreateTempProject(PackageId packageId,
+             VersionRange versionRange,
+             string targetFramework,
+             DirectoryPath restoreDirectory,
+-            DirectoryPath? rootConfigDirectory)
++            DirectoryPath? rootConfigDirectory,
++            string[] additionalFeeds)
+         {
+             var tempProject = _tempProject ?? new DirectoryPath(Path.GetTempPath())
+                 .WithSubDirectories(Path.GetRandomFileName())
+@@ -141,8 +140,7 @@ internal class ToolPackageInstaller : IToolPackageInstaller
+                         new XElement("RestoreRootConfigDirectory", rootConfigDirectory?.Value ?? Directory.GetCurrentDirectory()), // config file probing start directory
+                         new XElement("DisableImplicitFrameworkReferences", "true"), // no Microsoft.NETCore.App in tool folder
+                         new XElement("RestoreFallbackFolders", "clear"), // do not use fallbackfolder, tool package need to be copied to tool folder
+-                        new XElement("RestoreAdditionalProjectSources", // use fallbackfolder as feed to enable offline
+-                            Directory.Exists(_offlineFeed.Value) ? _offlineFeed.Value : string.Empty),
++                        new XElement("RestoreAdditionalProjectSources", JoinSourceAndOfflineCache(additionalFeeds)),
+                         new XElement("RestoreAdditionalProjectFallbackFolders", string.Empty), // block other
+                         new XElement("RestoreAdditionalProjectFallbackFoldersExcludes", string.Empty),  // block other
+                         new XElement("DisableImplicitNuGetFallbackFolder", "true")),  // disable SDK side implicit NuGetFallbackFolder
+@@ -157,5 +155,22 @@ internal class ToolPackageInstaller : IToolPackageInstaller
+             File.WriteAllText(tempProject.Value, tempProjectContent.ToString());
+             return tempProject;
+         }
++
++        private string JoinSourceAndOfflineCache(string[] additionalFeeds)
++        {
++            var feeds = new List<string>();
++            if (additionalFeeds != null)
++            {
++                feeds.AddRange(additionalFeeds);
++            }
++
++            // use fallbackfolder as feed to enable offline
++            if (Directory.Exists(_offlineFeed.Value))
++            {
++                feeds.Add(_offlineFeed.ToXmlEncodeString());
++            }
++
++            return string.Join(";", feeds);
++        }
+     }
+ }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+index f0fec0a..36d1d1a 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+@@ -32,7 +32,7 @@ internal class InstallToolCommand : CommandBase
+         private readonly string _packageVersion;
+         private readonly string _configFilePath;
+         private readonly string _framework;
+-        private readonly string _source;
++        private readonly string[] _source;
+         private readonly bool _global;
+         private readonly string _verbosity;
+         private readonly string _toolPath;
+@@ -55,7 +55,7 @@ internal class InstallToolCommand : CommandBase
+             _packageVersion = appliedCommand.ValueOrDefault<string>("version");
+             _configFilePath = appliedCommand.ValueOrDefault<string>("configfile");
+             _framework = appliedCommand.ValueOrDefault<string>("framework");
+-            _source = appliedCommand.ValueOrDefault<string>("source");
++            _source = appliedCommand.ValueOrDefault<string[]>("source-feed");
+             _global = appliedCommand.ValueOrDefault<bool>("global");
+             _verbosity = appliedCommand.SingleArgumentOrDefault("verbosity");
+             _toolPath = appliedCommand.SingleArgumentOrDefault("tool-path");
+@@ -137,7 +137,7 @@ public override int Execute()
+                         versionRange: versionRange,
+                         targetFramework: _framework,
+                         nugetConfig: configFile,
+-                        source: _source,
++                        additionalFeeds: _source,
+                         verbosity: _verbosity);
+ 
+                     foreach (var command in package.Commands)
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+index 2d5e980..6bb80d4 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+@@ -32,10 +32,10 @@ public static Command InstallTool()
+                     LocalizableStrings.ConfigFileOptionDescription,
+                     Accept.ExactlyOneArgument()),
+                 Create.Option(
+-                    "--source",
+-                    LocalizableStrings.SourceOptionDescription,
+-                    Accept.ExactlyOneArgument()
+-                        .With(name: LocalizableStrings.SourceOptionName)),
++                    "--source-feed",
++                    LocalizableStrings.SourceFeedOptionDescription,
++                    Accept.OneOrMoreArguments()
++                        .With(name: LocalizableStrings.SourceFeedOptionName)),
+                 Create.Option(
+                     "-f|--framework",
+                     LocalizableStrings.FrameworkOptionDescription,
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+index a6f6cc5..d74dda5 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+@@ -129,11 +129,11 @@
+   <data name="VersionOptionDescription" xml:space="preserve">
+     <value>Version of the tool package in NuGet.</value>
+   </data>
+-  <data name="SourceOptionDescription" xml:space="preserve">
+-    <value>Specifies a NuGet package source to use during installation.</value>
++  <data name="SourceFeedOptionDescription" xml:space="preserve">
++    <value>Adds an additional NuGet package source to use during installation.</value>
+   </data>
+-  <data name="SourceOptionName" xml:space="preserve">
+-    <value>SOURCE</value>
++  <data name="SourceFeedOptionName" xml:space="preserve">
++    <value>SOURCE_FEED</value>
+   </data>
+   <data name="CommandDescription" xml:space="preserve">
+     <value>Installs a tool for use on the command line.</value>
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+index 5ba8a17..64a382d 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+@@ -26,11 +26,9 @@ public ProjectRestorer(IReporter reporter = null)
+             _forceOutputRedirection = reporter != null;
+         }
+ 
+-        public void Restore(
+-            FilePath project,
++        public void Restore(FilePath project,
+             DirectoryPath assetJsonOutput,
+             FilePath? nugetConfig = null,
+-            string source = null,
+             string verbosity = null)
+         {
+             var argsToPassToRestore = new List<string>();
+@@ -42,12 +40,6 @@ public ProjectRestorer(IReporter reporter = null)
+                 argsToPassToRestore.Add(nugetConfig.Value.Value);
+             }
+ 
+-            if (source != null)
+-            {
+-                argsToPassToRestore.Add("--source");
+-                argsToPassToRestore.Add(source);
+-            }
+-
+             argsToPassToRestore.AddRange(new List<string>
+             {
+                 "--runtime",
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+index bb04e2b..035aa55 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="cs" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Určuje zdroj balíčku NuGet, který se použije při instalaci.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Instalace byla úspěšná. Pokud nejsou další pokyny, můžete přímo do já
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+index e97c39e..5830c4a 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="de" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Gibt eine NuGet-Paketquelle für die Installation an.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Die Installation war erfolgreich. Sofern keine weiteren Anweisungen vorliegen, k
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+index c5e4465..d4c2b4d 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="es" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Especifica el origen de un paquete NuGet para usarlo durante la instalación.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">ORIGEN</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ La instalación se completó correctamente. Si no hay más instrucciones, puede
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+index e9e97f2..067258b 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="fr" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Spécifie un package NuGet source à utiliser durant l'installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ L'installation a réussi. En l'absence d'instructions supplémentaires, vous pou
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+index 578339d..70816d4 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="it" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Consente di specificare un'origine pacchetto NuGet da usare durante l'installazione.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">ORIGINE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ L'installazione è riuscita. Se non ci sono altre istruzioni, è possibile digit
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+index cd32d2d..8aec591 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="ja" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">インストール中に使用する NuGet パッケージを指定します。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+index 3f5c314..18a1f09 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="ko" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">설치 중 사용할 NuGet 패키지 소스를 지정합니다.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+index 33fbb68..d8dcac4 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="pl" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Określa źródło pakietu NuGet do użycia podczas instalacji.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">ŹRÓDŁO</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Instalacja powiodła się. Jeśli nie ma dodatkowych instrukcji, możesz wpisać
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+index 3de8ddb..def0a00 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="pt-BR" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Especifica uma origem do pacote NuGet a ser usada durante a instalação.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">ORIGEM</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ A instalação foi bem-sucedida. Se não houver outras instruções, digite o se
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+index 2d167c9..2365e75 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="ru" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Задает источник пакета NuGet, используемый во время установки.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+index de1fd3e..481e356 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="tr" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">Yükleme sırasında kullanılacak bir NuGet paket kaynağı belirtir.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Yükleme başarılı oldu. Daha fazla yönerge yoksa, çağırmak için şu komu
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+index 98c614b..b522b02 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="zh-Hans" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">指定安装期间使用的 NuGet 包源。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+index 82e9231..299606d 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -2,16 +2,6 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="zh-Hant" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="translated">指定於安裝期間要使用的 NuGet 套件來源。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="translated">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>If there were no additional instructions, you can type the following command to invoke the tool: {0}
+ Tool '{1}' (version '{2}') was successfully installed.</source>
+@@ -119,6 +109,16 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+         <target state="new">Location of shim to access tool</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during installation.</source>
++        <target state="new">Adds an additional NuGet package source to use during installation.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-update/tool/LocalizableStrings.resx
+index 73612c2..c650501 100644
+--- a/src/dotnet/commands/dotnet-update/tool/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-update/tool/LocalizableStrings.resx
+@@ -129,11 +129,11 @@
+   <data name="VersionOptionDescription" xml:space="preserve">
+     <value>Version of the tool package in NuGet.</value>
+   </data>
+-  <data name="SourceOptionDescription" xml:space="preserve">
+-    <value>Specifies a NuGet package source to use during update.</value>
++  <data name="SourceFeedOptionDescription" xml:space="preserve">
++    <value>Adds an additional NuGet package source to use during update.</value>
+   </data>
+-  <data name="SourceOptionName" xml:space="preserve">
+-    <value>SOURCE</value>
++  <data name="SourceFeedOptionName" xml:space="preserve">
++    <value>SOURCE_FEED</value>
+   </data>
+   <data name="CommandDescription" xml:space="preserve">
+     <value>Updates a tool to the latest stable version for use.</value>
+diff --git a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs b/src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs
+index d17ba3b..9bfe529 100644
+--- a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs
++++ b/src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs
+@@ -32,7 +32,7 @@ internal class UpdateToolCommand : CommandBase
+         private readonly PackageId _packageId;
+         private readonly string _configFilePath;
+         private readonly string _framework;
+-        private readonly string _source;
++        private readonly string[] _additionalFeeds;
+         private readonly bool _global;
+         private readonly string _verbosity;
+         private readonly string _toolPath;
+@@ -52,7 +52,7 @@ internal class UpdateToolCommand : CommandBase
+             _packageId = new PackageId(appliedCommand.Arguments.Single());
+             _configFilePath = appliedCommand.ValueOrDefault<string>("configfile");
+             _framework = appliedCommand.ValueOrDefault<string>("framework");
+-            _source = appliedCommand.ValueOrDefault<string>("source");
++            _additionalFeeds = appliedCommand.ValueOrDefault<string[]>("source-feed");
+             _global = appliedCommand.ValueOrDefault<bool>("global");
+             _verbosity = appliedCommand.SingleArgumentOrDefault("verbosity");
+             _toolPath = appliedCommand.SingleArgumentOrDefault("tool-path");
+@@ -136,7 +136,7 @@ public override int Execute()
+                         packageId: _packageId,
+                         targetFramework: _framework,
+                         nugetConfig: configFile,
+-                        source: _source,
++                        additionalFeeds: _additionalFeeds,
+                         verbosity: _verbosity);
+ 
+                     foreach (CommandSettings command in newInstalledPackage.Commands)
+diff --git a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs b/src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs
+index b54157c..00f21ce 100644
+--- a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs
+@@ -28,10 +28,10 @@ public static Command Update()
+                     LocalizableStrings.ConfigFileOptionDescription,
+                     Accept.ExactlyOneArgument()),
+                 Create.Option(
+-                    "--source",
+-                    LocalizableStrings.SourceOptionDescription,
+-                    Accept.ExactlyOneArgument()
+-                        .With(name: LocalizableStrings.SourceOptionName)),
++                    "--source-feed",
++                    LocalizableStrings.SourceFeedOptionDescription,
++                    Accept.OneOrMoreArguments()
++                        .With(name: LocalizableStrings.SourceFeedOptionName)),
+                 Create.Option(
+                     "-f|--framework",
+                     LocalizableStrings.FrameworkOptionDescription,
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.cs.xlf
+index dce83fc..07d7de0 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.cs.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.de.xlf
+index 2ebfc47..6fc9de4 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.de.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.es.xlf
+index cf2a1d0..49c987e 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.es.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.fr.xlf
+index 39f0235..77c9413 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.fr.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.it.xlf
+index d4ac17a..107e148 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.it.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ja.xlf
+index 8f8ed7a..13d09a3 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ja.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ko.xlf
+index a26b131..a280e9d 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ko.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pl.xlf
+index acc3e3e..618b1d1 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pl.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pt-BR.xlf
+index 85d3a25..71b3448 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ru.xlf
+index 3863fd8..60d5499 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ru.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.tr.xlf
+index b2425f5..fd97125 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.tr.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hans.xlf
+index 8f41382..6e8e4c2 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hant.xlf
+index a64e6a4..9e073a7 100644
+--- a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -22,16 +22,6 @@
+         <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during update.</source>
+-        <target state="new">Specifies a NuGet package source to use during update.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="CommandDescription">
+         <source>Updates a tool to the latest stable version for use.</source>
+         <target state="new">Updates a tool to the latest stable version for use.</target>
+@@ -102,6 +92,16 @@
+         <target state="new">Tool '{0}' failed to update due to the following:</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SourceFeedOptionDescription">
++        <source>Adds an additional NuGet package source to use during update.</source>
++        <target state="new">Adds an additional NuGet package source to use during update.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SourceFeedOptionName">
++        <source>SOURCE_FEED</source>
++        <target state="new">SOURCE_FEED</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
+index b487c7d..b8def92 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
+@@ -46,7 +46,7 @@ public void GivenNoFeedInstallFailsWithException(bool testMockBehaviorIsInSync)
+         [Theory]
+         [InlineData(false)]
+         [InlineData(true)]
+-        public void GivenOfflineFeedInstallSuceeds(bool testMockBehaviorIsInSync)
++        public void GivenOfflineFeedInstallSucceeds(bool testMockBehaviorIsInSync)
+         {
+             var (store, installer, reporter, fileSystem) = Setup(
+                 useMock: testMockBehaviorIsInSync,
+@@ -66,6 +66,30 @@ public void GivenOfflineFeedInstallSuceeds(bool testMockBehaviorIsInSync)
+         [Theory]
+         [InlineData(false)]
+         [InlineData(true)]
++        public void GivenAEmptySourceAndOfflineFeedInstallSucceeds(bool testMockBehaviorIsInSync)
++        {
++            var emptySource = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
++            Directory.CreateDirectory(emptySource);
++
++            var (store, installer, reporter, fileSystem) = Setup(
++                useMock: testMockBehaviorIsInSync,
++                offlineFeed: new DirectoryPath(GetTestLocalFeedPath()),
++                feeds: GetOfflineMockFeed());
++
++            var package = installer.InstallPackage(
++                packageId: TestPackageId,
++                versionRange: VersionRange.Parse(TestPackageVersion),
++                targetFramework: _testTargetframework,
++                additionalFeeds: new[] {emptySource});
++
++            AssertPackageInstall(reporter, fileSystem, package, store);
++
++            package.Uninstall();
++        }
++
++        [Theory]
++        [InlineData(false)]
++        [InlineData(true)]
+         public void GivenNugetConfigInstallSucceeds(bool testMockBehaviorIsInSync)
+         {
+             var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
+@@ -228,7 +252,31 @@ public void GivenASourceInstallSucceeds(bool testMockBehaviorIsInSync)
+                 packageId: TestPackageId,
+                 versionRange: VersionRange.Parse(TestPackageVersion),
+                 targetFramework: _testTargetframework,
+-                source: source);
++                additionalFeeds: new[] {source});
++
++            AssertPackageInstall(reporter, fileSystem, package, store);
++
++            package.Uninstall();
++        }
++
++        [Theory]
++        [InlineData(false)]
++        [InlineData(true)]
++        public void GivenAEmptySourceAndNugetConfigInstallSucceeds(bool testMockBehaviorIsInSync)
++        {
++            var nugetConfigPath = WriteNugetConfigFileToPointToTheFeed();
++            var emptySource = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
++            Directory.CreateDirectory(emptySource);
++
++            var (store, installer, reporter, fileSystem) = Setup(
++                useMock: testMockBehaviorIsInSync,
++                feeds: GetMockFeedsForSource(emptySource));
++
++            var package = installer.InstallPackage(
++                packageId: TestPackageId,
++                versionRange: VersionRange.Parse(TestPackageVersion),
++                targetFramework: _testTargetframework,
++                nugetConfig: nugetConfigPath, additionalFeeds: new[] {emptySource});
+ 
+             AssertPackageInstall(reporter, fileSystem, package, store);
+ 
+@@ -281,7 +329,7 @@ public void GivenFailureAfterRestoreInstallWillRollback(bool testMockBehaviorIsI
+                         packageId: TestPackageId,
+                         versionRange: VersionRange.Parse(TestPackageVersion),
+                         targetFramework: _testTargetframework,
+-                        source: source);
++                        additionalFeeds: new[] {source});
+ 
+                     FailedStepAfterSuccessRestore();
+                     t.Complete();
+@@ -313,7 +361,7 @@ public void GivenSecondInstallInATransactionTheFirstInstallShouldRollback(bool t
+                         packageId: TestPackageId,
+                         versionRange: VersionRange.Parse(TestPackageVersion),
+                         targetFramework: _testTargetframework,
+-                        source: source);
++                        additionalFeeds: new[] {source});
+ 
+                     first.ShouldNotThrow();
+ 
+@@ -321,7 +369,7 @@ public void GivenSecondInstallInATransactionTheFirstInstallShouldRollback(bool t
+                         packageId: TestPackageId,
+                         versionRange: VersionRange.Parse(TestPackageVersion),
+                         targetFramework: _testTargetframework,
+-                        source: source);
++                        additionalFeeds: new[] {source});
+ 
+                     t.Complete();
+                 }
+@@ -352,7 +400,7 @@ public void GivenSecondInstallWithoutATransactionTheFirstShouldNotRollback(bool
+                 packageId: TestPackageId,
+                 versionRange: VersionRange.Parse(TestPackageVersion),
+                 targetFramework: _testTargetframework,
+-                source: source);
++                additionalFeeds: new[] {source});
+ 
+             AssertPackageInstall(reporter, fileSystem, package, store);
+ 
+@@ -360,7 +408,7 @@ public void GivenSecondInstallWithoutATransactionTheFirstShouldNotRollback(bool
+                 packageId: TestPackageId,
+                 versionRange: VersionRange.Parse(TestPackageVersion),
+                 targetFramework: _testTargetframework,
+-                source: source);
++                additionalFeeds: new[] {source});
+ 
+             reporter.Lines.Should().BeEmpty();
+ 
+@@ -401,7 +449,7 @@ public void GivenAnInstalledPackageUninstallRemovesThePackage(bool testMockBehav
+                 packageId: TestPackageId,
+                 versionRange: VersionRange.Parse(TestPackageVersion),
+                 targetFramework: _testTargetframework,
+-                source: source);
++                additionalFeeds: new[] {source});
+ 
+             AssertPackageInstall(reporter, fileSystem, package, store);
+ 
+@@ -425,7 +473,7 @@ public void GivenAnInstalledPackageUninstallRollsbackWhenTransactionFails(bool t
+                 packageId: TestPackageId,
+                 versionRange: VersionRange.Parse(TestPackageVersion),
+                 targetFramework: _testTargetframework,
+-                source: source);
++                additionalFeeds: new[] {source});
+ 
+             AssertPackageInstall(reporter, fileSystem, package, store);
+ 
+@@ -458,7 +506,7 @@ public void GivenAnInstalledPackageUninstallRemovesThePackageWhenTransactionComm
+                 packageId: TestPackageId,
+                 versionRange: VersionRange.Parse(TestPackageVersion),
+                 targetFramework: _testTargetframework,
+-                source: source);
++                additionalFeeds: new[] {source});
+ 
+             AssertPackageInstall(reporter, fileSystem, package, store);
+ 
+@@ -597,7 +645,7 @@ private static IEnumerable<MockFeed> GetMockFeedsForSource(string source)
+             {
+                 new MockFeed
+                 {
+-                    Type = MockFeedType.Source,
++                    Type = MockFeedType.ImplicitAdditionalFeed,
+                     Uri = source,
+                     Packages = new List<MockFeedPackage>
+                     {
+@@ -617,7 +665,7 @@ private static IEnumerable<MockFeed> GetOfflineMockFeed()
+             {
+                 new MockFeed
+                 {
+-                    Type = MockFeedType.OfflineFeed,
++                    Type = MockFeedType.ImplicitAdditionalFeed,
+                     Uri = GetTestLocalFeedPath(),
+                     Packages = new List<MockFeedPackage>
+                     {
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/MockFeedType.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/MockFeedType.cs
+index a6fd5c5..19ab330 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/MockFeedType.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/MockFeedType.cs
+@@ -7,7 +7,6 @@ public enum MockFeedType
+     {
+         FeedFromLookUpNugetConfig,
+         ExplicitNugetConfig,
+-        Source,
+-        OfflineFeed
++        ImplicitAdditionalFeed
+     }
+ }
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs
+index 7161daf..3e49114 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs
+@@ -56,17 +56,14 @@ internal class ProjectRestorerMock : IProjectRestorer
+             }
+         }
+ 
+-        public void Restore(
+-            FilePath project,
++        public void Restore(FilePath project,
+             DirectoryPath assetJsonOutput,
+             FilePath? nugetConfig = null,
+-            string source = null,
+             string verbosity = null)
+         {
+             string packageId;
+             VersionRange versionRange;
+             string targetFramework;
+-
+             try
+             {
+                 // The mock installer wrote a mock project file containing id:version:framework
+@@ -94,8 +91,7 @@ internal class ProjectRestorerMock : IProjectRestorer
+             var feedPackage = GetPackage(
+                 packageId,
+                 versionRange,
+-                nugetConfig,
+-                source);
++                nugetConfig);
+ 
+             var packageVersion = feedPackage.Version;
+             targetFramework = string.IsNullOrEmpty(targetFramework) ? "targetFramework" : targetFramework;
+@@ -118,19 +114,16 @@ internal class ProjectRestorerMock : IProjectRestorer
+         private MockFeedPackage GetPackage(
+             string packageId,
+             VersionRange versionRange = null,
+-            FilePath? nugetConfig = null,
+-            string source = null)
++            FilePath? nugetConfig = null)
+         {
+             var allPackages = _feeds
+-                .Where(f => {
+-                    if (nugetConfig != null)
++                .Where(f =>
+                 {
+-                        return f.Type == MockFeedType.ExplicitNugetConfig && f.Uri == nugetConfig.Value.Value;
+-                    }
+-                    if (source != null)
++                    if (nugetConfig != null)
+                     {
+-                        return f.Type == MockFeedType.Source && f.Uri == source;
++                        return ExcludeOtherFeeds(nugetConfig, f);
+                     }
++
+                     return true;
+                 })
+                 .SelectMany(f => f.Packages)
+@@ -142,25 +135,17 @@ internal class ProjectRestorerMock : IProjectRestorer
+ 
+             if (package == null)
+             {
+-                if (_reporter != null)
+-                {
+-                    _reporter.WriteLine($"Error: failed to restore package {packageId}.");
+-                }
++                _reporter?.WriteLine($"Error: failed to restore package {packageId}.");
+                 throw new ToolPackageException(LocalizableStrings.ToolInstallationRestoreFailed);
+             }
+ 
+             return package;
+         }
+ 
+-        private static bool MatchPackage(MockFeedPackage p, string packageId, VersionRange versionRange)
+-        {
+-            if (string.Compare(p.PackageId, packageId, StringComparison.CurrentCultureIgnoreCase) != 0)
++        private static bool ExcludeOtherFeeds(FilePath? nugetConfig, MockFeed f)
+         {
+-                return false;
+-            }
+-
+-            return versionRange == null ||
+-                   versionRange.FindBestMatch(new[] { NuGetVersion.Parse(p.Version) }) != null;
++            return f.Type == MockFeedType.ImplicitAdditionalFeed
++                   || (f.Type == MockFeedType.ExplicitNugetConfig && f.Uri == nugetConfig.Value.Value);
+         }
+     }
+ }
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs
+index 2d058d6..539205c 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs
+@@ -35,13 +35,12 @@ internal class ToolPackageInstallerMock : IToolPackageInstaller
+             _installCallback = installCallback;
+         }
+ 
+-        public IToolPackage InstallPackage(
+-            PackageId packageId,
++        public IToolPackage InstallPackage(PackageId packageId,
+             VersionRange versionRange = null,
+             string targetFramework = null,
+             FilePath? nugetConfig = null,
+             DirectoryPath? rootConfigDirectory = null,
+-            string source = null,
++            string[] additionalFeeds = null,
+             string verbosity = null)
+         {
+             var packageRootDirectory = _store.GetRootPackageDirectory(packageId);
+@@ -65,7 +64,6 @@ internal class ToolPackageInstallerMock : IToolPackageInstaller
+                         tempProject,
+                         stageDirectory,
+                         nugetConfig,
+-                        source,
+                         verbosity);
+ 
+                     if (_installCallback != null)
+diff --git a/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs b/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
+index a09ad4a..923b34f 100644
+--- a/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
+@@ -81,17 +81,17 @@ public void WhenRunWithPackageIdItShouldCreateValidShim()
+         public void WhenRunWithPackageIdWithSourceItShouldCreateValidShim()
+         {
+             const string sourcePath = "http://mysouce.com";
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --source {sourcePath}");
++            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --source-feed {sourcePath}");
+             AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
+             ParseResult parseResult =
+-                Parser.Instance.ParseFrom("dotnet install", new[] { "tool", PackageId, "--source", sourcePath });
++                Parser.Instance.ParseFrom("dotnet install", new[] { "tool", PackageId, "--source-feed", sourcePath });
+ 
+ 
+             var toolToolPackageInstaller = CreateToolPackageInstaller(
+             feeds: new MockFeed[] {
+                     new MockFeed
+                     {
+-                        Type = MockFeedType.Source,
++                        Type = MockFeedType.ImplicitAdditionalFeed,
+                         Uri = sourcePath,
+                         Packages = new List<MockFeedPackage>
+                         {
+diff --git a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+index 1c9b54e..305400e 100644
+--- a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+@@ -54,10 +54,29 @@ public void InstallToolParserCanParseSourceOption()
+         {
+             const string expectedSourceValue = "TestSourceValue";
+ 
+-            var result = Parser.Instance.Parse($"dotnet install tool -g --source {expectedSourceValue} console.test.app");
++            var result =
++                Parser.Instance.Parse($"dotnet install tool -g --source-feed {expectedSourceValue} console.test.app");
++
++            var appliedOptions = result["dotnet"]["install"]["tool"];
++            appliedOptions.ValueOrDefault<string[]>("source-feed").First().Should().Be(expectedSourceValue);
++        }
++
++        [Fact]
++        public void InstallToolParserCanParseMultipleSourceOption()
++        {
++            const string expectedSourceValue1 = "TestSourceValue1";
++            const string expectedSourceValue2 = "TestSourceValue2";
++
++            var result =
++                Parser.Instance.Parse(
++                    $"dotnet install tool -g " +
++                    $"--source-feed {expectedSourceValue1} " +
++                    $"--source-feed {expectedSourceValue2} console.test.app");
+ 
+             var appliedOptions = result["dotnet"]["install"]["tool"];
+-            appliedOptions.ValueOrDefault<string>("source").Should().Be(expectedSourceValue);
++
++            appliedOptions.ValueOrDefault<string[]>("source-feed")[0].Should().Be(expectedSourceValue1);
++            appliedOptions.ValueOrDefault<string[]>("source-feed")[1].Should().Be(expectedSourceValue2);
+         }
+ 
+         [Fact]
+diff --git a/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs b/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs
+index ce870ff..b0c7b52 100644
+--- a/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs
+@@ -62,10 +62,28 @@ public void UpdateToolParserCanParseSourceOption()
+             const string expectedSourceValue = "TestSourceValue";
+ 
+             var result =
+-                Parser.Instance.Parse($"dotnet update tool -g --source {expectedSourceValue} console.test.app");
++                Parser.Instance.Parse($"dotnet update tool -g --source-feed {expectedSourceValue} console.test.app");
+ 
+             var appliedOptions = result["dotnet"]["update"]["tool"];
+-            appliedOptions.ValueOrDefault<string>("source").Should().Be(expectedSourceValue);
++            appliedOptions.ValueOrDefault<string[]>("source-feed").First().Should().Be(expectedSourceValue);
++        }
++
++        [Fact]
++        public void UpdateToolParserCanParseMultipleSourceOption()
++        {
++            const string expectedSourceValue1 = "TestSourceValue1";
++            const string expectedSourceValue2 = "TestSourceValue2";
++
++            var result =
++                Parser.Instance.Parse(
++                    $"dotnet update tool -g " +
++                    $"--source-feed {expectedSourceValue1} " +
++                    $"--source-feed {expectedSourceValue2} console.test.app");
++
++            var appliedOptions = result["dotnet"]["update"]["tool"];
++
++            appliedOptions.ValueOrDefault<string[]>("source-feed")[0].Should().Be(expectedSourceValue1);
++            appliedOptions.ValueOrDefault<string[]>("source-feed")[1].Should().Be(expectedSourceValue2);
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

@@ -1,0 +1,25 @@
+From e55de710cbfb154db2bd20e95f7db89f919e56fd Mon Sep 17 00:00:00 2001
+From: Andy Gerlicher <angerlic@microsoft.com>
+Date: Wed, 24 Jan 2018 09:14:40 -0800
+Subject: [PATCH] MSBuild 15.6.69
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index a9bd789..6ab777c 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -3,7 +3,7 @@
+   <PropertyGroup>
+     <MicrosoftNETCoreAppPackageVersion>2.0.5</MicrosoftNETCoreAppPackageVersion>
+     <MicrosoftNETCoreDotNetHostResolverPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</MicrosoftNETCoreDotNetHostResolverPackageVersion>
+-    <MicrosoftBuildPackageVersion>15.6.0-preview-000054-1286830</MicrosoftBuildPackageVersion>
++    <MicrosoftBuildPackageVersion>15.6.0-preview-000069-1314993</MicrosoftBuildPackageVersion>
+     <MicrosoftBuildFrameworkPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildFrameworkPackageVersion>
+     <MicrosoftBuildRuntimePackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildRuntimePackageVersion>
+     <MicrosoftBuildLocalizationPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildLocalizationPackageVersion>
+-- 
+2.7.4
+

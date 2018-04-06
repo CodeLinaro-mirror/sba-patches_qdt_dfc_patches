@@ -1,0 +1,62 @@
+From 8de1dea7c9b1cc635f9ba2c72fe39006826eb4aa Mon Sep 17 00:00:00 2001
+From: Nate McMaster <nate.mcmaster@microsoft.com>
+Date: Fri, 5 Jan 2018 19:27:24 -0800
+Subject: [PATCH] Remove unnecessary aspnetcore myget feeds
+
+---
+ build/NugetConfigFile.targets                          | 5 +----
+ test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config | 3 +--
+ test/dotnet-new.Tests/NuGet.tempaspnetpatch.config     | 2 --
+ 3 files changed, 2 insertions(+), 8 deletions(-)
+
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 06eb5cf..128a689 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -20,9 +20,7 @@
+         <![CDATA[
+     <add key="BlobFeed" value="https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json" />
+     <add key="templating" value="https://dotnet.myget.org/F/templating/api/v3/index.json" />
+-    <add key="aspnet" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
+-    <!-- Remove all other 2.0.0 aspnet entries when we start taking new ASP.NET packages -->
+-    <add key="aspnet-next" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
++    <add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
+     <add key="websdkfeed" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+     <add key="cli-deps" value="https://dotnet.myget.org/F/cli-deps/api/v3/index.json" />
+     <add key="roslyn" value="https://dotnet.myget.org/f/roslyn/api/v3/index.json" />
+@@ -32,7 +30,6 @@
+     <add key="vstest" value="https://dotnet.myget.org/F/vstest/api/v3/index.json" />
+     <add key="web-api" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+     <add key="symreader-native" value="https://dotnet.myget.org/F/symreader-native/api/v3/index.json" />
+-    <add key="AspNetMaster" value="https://dotnet.myget.org/F/aspnetcore-master/api/v3/index.json" /> 
+     <add key="nuget-build" value="https://dotnet.myget.org/F/nuget-build/api/v3/index.json" /> 
+         ]]>
+       </NugetConfigCLIFeeds>
+diff --git a/test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config b/test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config
+index 33b9693..f2758d9 100644
+--- a/test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config
++++ b/test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config
+@@ -5,7 +5,6 @@
+     <clear />
+     <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
+     <add key="DotnetCore" value="https://dotnet.myget.org/F/dotnet-core/api/v3/index.json" />
+-    <add key="aspnet-final" value="https://dotnet.myget.org/F/aspnetcore-2-0-0-preview1-no-timestamp/api/v3/index.json" />
+-    <add key="aspnet-release" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
++    <add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
+   </packageSources>
+ </configuration>
+diff --git a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+index 87150a2..f2758d9 100644
+--- a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
++++ b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+@@ -6,7 +6,5 @@
+     <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
+     <add key="DotnetCore" value="https://dotnet.myget.org/F/dotnet-core/api/v3/index.json" />
+     <add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
+-    <add key="aspnet-final" value="https://dotnet.myget.org/F/aspnetcore-2-0-0-preview1-no-timestamp/api/v3/index.json" />
+-    <add key="aspnet-release" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
+   </packageSources>
+ </configuration>
+-- 
+2.7.4
+

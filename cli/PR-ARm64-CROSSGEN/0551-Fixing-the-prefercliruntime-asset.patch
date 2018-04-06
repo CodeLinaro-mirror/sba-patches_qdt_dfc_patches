@@ -1,0 +1,25 @@
+From a9c4a1ccab438208a197059ab03de5c817f6ad04 Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Thu, 18 Jan 2018 13:06:33 -0800
+Subject: [PATCH] Fixing the prefercliruntime asset
+
+---
+ .../TestPackages/dotnet-prefercliruntime/dotnet-prefercliruntime.csproj | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TestAssets/TestPackages/dotnet-prefercliruntime/dotnet-prefercliruntime.csproj b/TestAssets/TestPackages/dotnet-prefercliruntime/dotnet-prefercliruntime.csproj
+index 21eb0a6..e024fb2 100644
+--- a/TestAssets/TestPackages/dotnet-prefercliruntime/dotnet-prefercliruntime.csproj
++++ b/TestAssets/TestPackages/dotnet-prefercliruntime/dotnet-prefercliruntime.csproj
+@@ -10,7 +10,7 @@
+   <ItemGroup>
+     <Content Include="prefercliruntime">
+       <Pack>true</Pack>
+-      <PackagePath>\prefercliruntime</PackagePath>
++      <PackagePath>/</PackagePath>
+     </Content>
+   </ItemGroup>
+ </Project>
+-- 
+2.7.4
+

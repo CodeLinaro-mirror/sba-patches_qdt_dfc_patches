@@ -1,0 +1,25 @@
+From 6fd727b646699bfcd3fd05dc54de99914e34a0b3 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Mon, 29 Jan 2018 14:16:51 -0800
+Subject: [PATCH] Updating Roslyn to 2.7.0-beta3-62529-05.
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 0aa1ef4..45dee7b 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -9,7 +9,7 @@
+     <MicrosoftBuildLocalizationPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildLocalizationPackageVersion>
+     <MicrosoftBuildUtilitiesCorePackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildUtilitiesCorePackageVersion>
+     <MicrosoftFSharpCompilerPackageVersion>10.1.1-rtm-180125-0</MicrosoftFSharpCompilerPackageVersion>
+-    <MicrosoftCodeAnalysisCSharpPackageVersion>2.6.0-beta3-62309-01</MicrosoftCodeAnalysisCSharpPackageVersion>
++    <MicrosoftCodeAnalysisCSharpPackageVersion>2.7.0-beta3-62529-05</MicrosoftCodeAnalysisCSharpPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+     <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+     <MicrosoftNETSdkPackageVersion>15.5.0-preview-62518-04</MicrosoftNETSdkPackageVersion>
+-- 
+2.7.4
+

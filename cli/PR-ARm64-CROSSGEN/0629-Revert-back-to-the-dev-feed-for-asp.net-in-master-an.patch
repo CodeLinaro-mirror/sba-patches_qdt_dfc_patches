@@ -1,0 +1,40 @@
+From 0dc22a3b41a8ccaee5807428f00ace8ea9f52579 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Thu, 8 Feb 2018 11:29:57 -0800
+Subject: [PATCH] Revert back to the dev feed for asp.net in master and move
+ the asp.net core version up.
+
+---
+ build/DependencyVersions.props | 2 +-
+ build/NugetConfigFile.targets  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index bf91e21..94cc0f5 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <MicrosoftAspNetCoreAllPackageVersion>2.1.0-preview1-28228</MicrosoftAspNetCoreAllPackageVersion>
++    <MicrosoftAspNetCoreAllPackageVersion>2.1.0-preview2-30057</MicrosoftAspNetCoreAllPackageVersion>
+     <MicrosoftNETCoreAppPackageVersion>2.1.0-preview2-26131-06</MicrosoftNETCoreAppPackageVersion>
+     <MicrosoftNETCoreDotNetHostResolverPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</MicrosoftNETCoreDotNetHostResolverPackageVersion>
+     <MicrosoftBuildPackageVersion>15.6.0-preview-000054-1286830</MicrosoftBuildPackageVersion>
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index f8b4183..f6d1361 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -20,7 +20,7 @@
+         <![CDATA[
+     <add key="BlobFeed" value="https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json" />
+     <add key="templating" value="https://dotnet.myget.org/F/templating/api/v3/index.json" />
+-    <add key="aspnetcore-release" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
++    <add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
+     <add key="websdkfeed" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+     <add key="cli-deps" value="https://dotnet.myget.org/F/cli-deps/api/v3/index.json" />
+     <add key="roslyn" value="https://dotnet.myget.org/f/roslyn/api/v3/index.json" />
+-- 
+2.7.4
+

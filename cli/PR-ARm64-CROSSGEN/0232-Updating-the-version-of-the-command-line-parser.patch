@@ -1,0 +1,25 @@
+From dfd20eaf302459a01d03e25085573e635b501652 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Fri, 27 Oct 2017 11:17:18 -0700
+Subject: [PATCH] Updating the version of the command line parser.
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 519f56e..e9ef673 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -29,7 +29,7 @@
+     <AspnetTemplateVersion>1.0.0-beta2-20171004-309</AspnetTemplateVersion>
+     <PlatformAbstractionsVersion>2.1.0-preview1-25825-07</PlatformAbstractionsVersion>
+     <DependencyModelVersion>2.1.0-preview1-25825-07</DependencyModelVersion>
+-    <CliCommandLineParserVersion>0.1.1-alpha-167</CliCommandLineParserVersion>
++    <CliCommandLineParserVersion>0.1.1-alpha-174</CliCommandLineParserVersion>
+     <CliMigrateVersion>1.2.1-alpha-002133</CliMigrateVersion>
+     <MicroBuildVersion>0.2.0</MicroBuildVersion>
+     <SpaTemplateVersion>1.0.417</SpaTemplateVersion>
+-- 
+2.7.4
+

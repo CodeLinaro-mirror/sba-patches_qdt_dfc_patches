@@ -1,0 +1,207 @@
+From 1043231a4e78f2268cf9c36f0d800def03b721c6 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Wed, 28 Mar 2018 17:46:34 -0700
+Subject: [PATCH] Fix wrong instruction (#8922)
+
+---
+ src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx         | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf   | 2 +-
+ .../commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf       | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf   | 2 +-
+ src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf   | 2 +-
+ .../commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf     | 2 +-
+ .../commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf     | 2 +-
+ 14 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx
+index 9f60c82..af448e1 100644
+--- a/src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx
+@@ -163,7 +163,7 @@ Tool '{1}' (version '{2}') was successfully installed.</value>
+   <data name="ToolInstallationFailed" xml:space="preserve">
+     <value>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</value>
++   dotnet tool install -g {0} --version &lt;version&gt;</value>
+   </data>
+   <data name="ToolInstallationFailedContactAuthor" xml:space="preserve">
+     <value>Tool '{0}' failed to install. Please contact the tool author for assistance.</value>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf
+index 033a6f7..6d683ff 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf
+@@ -62,7 +62,7 @@ Nástroj {1} (verze {2}) byl úspěšně nainstalován.</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Nástroj {0} se nepodařilo nainstalovat.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf
+index c69f5c2..c96dd1d 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf
+@@ -62,7 +62,7 @@ Das Tool "{1}" (Version "{2}") wurde erfolgreich installiert.</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Fehler bei der Installation des Tools "{0}".</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf
+index 20fa6a4..1978faa 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf
+@@ -62,7 +62,7 @@ La herramienta "{1}" (versión "{2}") se instaló correctamente.</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">No se pudo instalar la herramienta “{0}”.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf
+index 3b6af99..fb105c6 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf
+@@ -62,7 +62,7 @@ L'outil '{1}' (version '{2}') a été installé.</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Impossible d'installer l'outil '{0}'.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf
+index 331b721..972f854 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf
+@@ -62,7 +62,7 @@ Lo strumento '{1}' (versione '{2}') è stato installato.</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Non è stato possibile installare lo strumento '{0}'.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf
+index a3a22c7..d04d679 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf
+@@ -62,7 +62,7 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">ツール '{0}' をインストールできませんでした。</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf
+index a6c052a..36543e2 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf
+@@ -62,7 +62,7 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">'{0}' 도구를 설치하지 못했습니다.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf
+index 1247d74..57ac9d2 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf
+@@ -62,7 +62,7 @@ Pomyślnie zainstalowano narzędzie „{1}” (wersja: „{2}”).</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Zainstalowanie narzędzia „{0}” nie powiodło się.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf
+index b680aa4..961c58a 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf
+@@ -62,7 +62,7 @@ A ferramenta '{1}' (versão '{2}') foi instalada com êxito.</target>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Não foi possível instalar a ferramenta '{0}'.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf
+index 0cacba3..f953077 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf
+@@ -62,7 +62,7 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">Не удалось установить инструмент "{0}".</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf
+index a959e81..f596ce6 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf
+@@ -62,7 +62,7 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">'{0}' aracı yüklenemedi.</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf
+index abe652e..ede31a8 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -62,7 +62,7 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">工具“{0}”安装失败。</target>
+         <note />
+       </trans-unit>
+diff --git a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf
+index c5b61c0..3c41fff 100644
+--- a/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -62,7 +62,7 @@ Tool '{1}' (version '{2}') was successfully installed.</source>
+       <trans-unit id="ToolInstallationFailed">
+         <source>Tool '{0}' failed to install. You may need to specify the version using
+ 
+-   dotnet tool install -g t-rex --version &lt;version&gt;</source>
++   dotnet tool install -g {0} --version &lt;version&gt;</source>
+         <target state="needs-review-translation">工具 '{0}' 無法安裝。</target>
+         <note />
+       </trans-unit>
+-- 
+2.7.4
+

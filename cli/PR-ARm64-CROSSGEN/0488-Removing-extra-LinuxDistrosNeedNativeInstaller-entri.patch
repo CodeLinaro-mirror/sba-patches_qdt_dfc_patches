@@ -1,0 +1,32 @@
+From ed0df1c0f02fc797ba975c2c5c0cadcb97014556 Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Tue, 9 Jan 2018 20:05:58 +0000
+Subject: [PATCH] Removing extra 'LinuxDistrosNeedNativeInstaller' entries
+
+---
+ build/LinuxDistrosNativeInstaller.props | 10 ----------
+ 1 file changed, 10 deletions(-)
+
+diff --git a/build/LinuxDistrosNativeInstaller.props b/build/LinuxDistrosNativeInstaller.props
+index f697842..2b7c61c 100644
+--- a/build/LinuxDistrosNativeInstaller.props
++++ b/build/LinuxDistrosNativeInstaller.props
+@@ -1,15 +1,5 @@
+ <Project>
+   <ItemGroup>
+-    <LinuxDistrosNeedNativeInstaller Include="ubuntu.16.04-x64">
+-      <InstallerExtension>deb</InstallerExtension>
+-      <RepositoryId>$(ubuntu1604x64RepositoryId)</RepositoryId>
+-      <DistroNameInInstaller>x64</DistroNameInInstaller>
+-    </LinuxDistrosNeedNativeInstaller>
+-    <LinuxDistrosNeedNativeInstaller Include="ubuntu.14.04-x64">
+-      <InstallerExtension>deb</InstallerExtension>
+-      <RepositoryId>$(ubuntu1404x64RepositoryId)</RepositoryId>
+-      <DistroNameInInstaller>x64</DistroNameInInstaller>
+-    </LinuxDistrosNeedNativeInstaller>
+     <LinuxDistrosNeedNativeInstaller Include="debian.8-x64">
+       <DockerFolder>debian</DockerFolder>
+       <InstallerExtension>deb</InstallerExtension>
+-- 
+2.7.4
+

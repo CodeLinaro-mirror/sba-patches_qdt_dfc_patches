@@ -1,0 +1,718 @@
+From 0181c67bb0798bcf826c4d25602c1ef06d686965 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Tue, 3 Apr 2018 13:53:55 -0700
+Subject: [PATCH] Fix validation of tool-path option for tool list and
+ uninstall commands.
+
+This commit checks that the `--tool-path` option for the `tool list` and `tool
+uninstall` commands is a directory that exists.
+
+If the directory does not exist, an error and the command help is displayed.
+
+Fixes #8931.
+---
+ .../dotnet-tool/list/LocalizableStrings.resx       |  3 ++
+ .../commands/dotnet-tool/list/ToolListCommand.cs   |  9 ++++
+ .../dotnet-tool/list/xlf/LocalizableStrings.cs.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.de.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.es.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.fr.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.it.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.ja.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.ko.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.pl.xlf |  5 +++
+ .../list/xlf/LocalizableStrings.pt-BR.xlf          |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.ru.xlf |  5 +++
+ .../dotnet-tool/list/xlf/LocalizableStrings.tr.xlf |  5 +++
+ .../list/xlf/LocalizableStrings.zh-Hans.xlf        |  5 +++
+ .../list/xlf/LocalizableStrings.zh-Hant.xlf        |  5 +++
+ .../dotnet-tool/uninstall/LocalizableStrings.resx  |  3 ++
+ .../dotnet-tool/uninstall/ToolUninstallCommand.cs  | 22 ++++++----
+ .../uninstall/xlf/LocalizableStrings.cs.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.de.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.es.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.fr.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.it.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.ja.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.ko.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.pl.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.pt-BR.xlf     |  5 +++
+ .../uninstall/xlf/LocalizableStrings.ru.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.tr.xlf        |  5 +++
+ .../uninstall/xlf/LocalizableStrings.zh-Hans.xlf   |  5 +++
+ .../uninstall/xlf/LocalizableStrings.zh-Hant.xlf   |  5 +++
+ .../CommandTests/ToolListCommandTests.cs           | 26 +++++++++++-
+ .../CommandTests/ToolUninstallCommandTests.cs      | 49 ++++++++++++++++------
+ 32 files changed, 220 insertions(+), 22 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-tool/list/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/list/LocalizableStrings.resx
+index 852ca83..0ae133e 100644
+--- a/src/dotnet/commands/dotnet-tool/list/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-tool/list/LocalizableStrings.resx
+@@ -144,4 +144,7 @@
+   <data name="CommandsColumn" xml:space="preserve">
+     <value>Commands</value>
+   </data>
++  <data name="InvalidToolPathOption" xml:space="preserve">
++    <value>Tool path '{0}' does not exist.</value>
++  </data>
+ </root>
+diff --git a/src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs b/src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs
+index df76160..ca899c0 100644
+--- a/src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs
+@@ -3,6 +3,7 @@
+ 
+ using System;
+ using System.Collections.Generic;
++using System.IO;
+ using System.Linq;
+ using Microsoft.DotNet.Cli;
+ using Microsoft.DotNet.Cli.CommandLine;
+@@ -44,6 +45,14 @@ public override int Execute()
+             DirectoryPath? toolPath = null;
+             if (!string.IsNullOrWhiteSpace(toolPathOption))
+             {
++                if (!Directory.Exists(toolPathOption))
++                {
++                    throw new GracefulException(
++                        string.Format(
++                            LocalizableStrings.InvalidToolPathOption,
++                            toolPathOption));
++                }
++
+                 toolPath = new DirectoryPath(toolPathOption);
+             }
+ 
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.cs.xlf
+index 2885762..6538e2d 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.cs.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.de.xlf
+index 9eabad8..605712c 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.de.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.es.xlf
+index 2db3a8d..db31852 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.es.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.fr.xlf
+index c0beb0f..a08c785 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.fr.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.it.xlf
+index 28e1a30..d34aa31 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.it.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ja.xlf
+index b0e1114..cfce0ea 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ja.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ko.xlf
+index 5829435..920f070 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ko.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pl.xlf
+index c6a02e1..17adc3e 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pl.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pt-BR.xlf
+index e269929..bbedbc4 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pt-BR.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ru.xlf
+index d8b7343..48fda0f 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ru.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.tr.xlf
+index 0eca3ac..3827bab 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.tr.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hans.xlf
+index 34e5657..820dd01 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hant.xlf
+index 395b10b..fe82025 100644
+--- a/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -47,6 +47,11 @@
+         <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/uninstall/LocalizableStrings.resx
+index a077fd0..226deca 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-tool/uninstall/LocalizableStrings.resx
+@@ -153,4 +153,7 @@
+   <data name="UninstallToolCommandInvalidGlobalAndToolPath" xml:space="preserve">
+     <value>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</value>
+   </data>
++  <data name="InvalidToolPathOption" xml:space="preserve">
++    <value>Tool path '{0}' does not exist.</value>
++  </data>
+ </root>
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs
+index 3347895..a559a64 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs
+@@ -49,20 +49,28 @@ public override int Execute()
+             var global = _options.ValueOrDefault<bool>("global");
+             var toolPath = _options.SingleArgumentOrDefault("tool-path");
+ 
+-            if (string.IsNullOrWhiteSpace(toolPath) && !global)
++            DirectoryPath? toolDirectoryPath = null;
++            if (!string.IsNullOrWhiteSpace(toolPath))
+             {
+-                throw new GracefulException(LocalizableStrings.UninstallToolCommandNeedGlobalOrToolPath);
++                if (!Directory.Exists(toolPath))
++                {
++                    throw new GracefulException(
++                        string.Format(
++                            LocalizableStrings.InvalidToolPathOption,
++                            toolPath));
+                 }
+ 
+-            if (!string.IsNullOrWhiteSpace(toolPath) && global)
++                toolDirectoryPath = new DirectoryPath(toolPath);
++            }
++
++            if (toolDirectoryPath == null && !global)
+             {
+-                throw new GracefulException(LocalizableStrings.UninstallToolCommandInvalidGlobalAndToolPath);
++                throw new GracefulException(LocalizableStrings.UninstallToolCommandNeedGlobalOrToolPath);
+             }
+ 
+-            DirectoryPath? toolDirectoryPath = null;
+-            if (!string.IsNullOrWhiteSpace(toolPath))
++            if (toolDirectoryPath != null && global)
+             {
+-                toolDirectoryPath = new DirectoryPath(toolPath);
++                throw new GracefulException(LocalizableStrings.UninstallToolCommandInvalidGlobalAndToolPath);
+             }
+ 
+             IToolPackageStore toolPackageStore = _createToolPackageStore(toolDirectoryPath);
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.cs.xlf
+index a43c706..38a4243 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.cs.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Globální cesta a cesta k nástroji nemůžou být zadané současně.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.de.xlf
+index f1b6312..23e7ac6 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.de.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Die gleichzeitige Angabe von "global" und "tool-path" ist nicht möglich.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.es.xlf
+index 0f64e95..5b67b28 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.es.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">No puede tener una ruta global y de herramienta como opinión al mismo tiempo."</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.fr.xlf
+index 4cd67ae..e77c08f 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.fr.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Impossible d'avoir une propriété opinion avec les paramètres global et tool-path en même temps."</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.it.xlf
+index 20cc843..194300a 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.it.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Non è possibile specificare contemporaneamente global e tool-path come opzione."</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ja.xlf
+index 1ed94e4..08428d0 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ja.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">global と tool-path を意見として同時に指定することはできません。"</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ko.xlf
+index 5384141..1e905c4 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ko.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">전역 및 도구 경로를 의견으로 동시에 사용할 수 없습니다."</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pl.xlf
+index d06a3ab..31c2ed8 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pl.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Nie można jednocześnie używać ścieżki globalnej i ścieżki narzędzia jako opinii.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pt-BR.xlf
+index 82a4870..e2b3b57 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pt-BR.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Não é possível ter o caminho de ferramenta e o global como opinião ao mesmo tempo."</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ru.xlf
+index 0e1bfe3..0117b85 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ru.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Невозможно указать глобальный параметр и параметр tool-path в качестве оценки одновременно.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.tr.xlf
+index d57c84a..67781f1 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.tr.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">Fikir olarak aynı anda hem genel yol hem de araç yolu kullanılamaz.”</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hans.xlf
+index 86f92fa..3ae9966 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">无法同时主张全局和工具路径。”</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hant.xlf
+index a0d7000..540670d 100644
+--- a/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -62,6 +62,11 @@
+         <target state="needs-review-translation">無法同時將全域與工具路徑作為選項。」</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InvalidToolPathOption">
++        <source>Tool path '{0}' does not exist.</source>
++        <target state="new">Tool path '{0}' does not exist.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/dotnet.Tests/CommandTests/ToolListCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolListCommandTests.cs
+index d7aca4c..57acbd8 100644
+--- a/test/dotnet.Tests/CommandTests/ToolListCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolListCommandTests.cs
+@@ -55,7 +55,8 @@ public void GivenBothGlobalAndToolPathOptionsItErrors()
+         {
+             var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
+ 
+-            var command = CreateCommand(store.Object, "-g --tool-path /tools", "/tools");
++            var toolPath = Path.GetTempPath();
++            var command = CreateCommand(store.Object, $"-g --tool-path {toolPath}", toolPath);
+ 
+             Action a = () => {
+                 command.Execute();
+@@ -84,6 +85,26 @@ public void GivenNoInstalledPackagesItPrintsEmptyTable()
+         }
+ 
+         [Fact]
++        public void GivenAnInvalidToolPathItThrowsException()
++        {
++            var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
++            store
++                .Setup(s => s.EnumeratePackages())
++                .Returns(new IToolPackage[0]);
++
++            var toolPath = "tool-path-does-not-exist";
++            var command = CreateCommand(store.Object, $"--tool-path {toolPath}", toolPath);
++
++            Action a = () => command.Execute();
++
++            a.ShouldThrow<GracefulException>()
++             .And
++             .Message
++             .Should()
++             .Be(string.Format(LocalizableStrings.InvalidToolPathOption, toolPath));
++        }
++
++        [Fact]
+         public void GivenAToolPathItPassesToolPathToStoreFactory()
+         {
+             var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
+@@ -91,7 +112,8 @@ public void GivenAToolPathItPassesToolPathToStoreFactory()
+                 .Setup(s => s.EnumeratePackages())
+                 .Returns(new IToolPackage[0]);
+ 
+-            var command = CreateCommand(store.Object, "--tool-path /tools", "/tools");
++            var toolPath = Path.GetTempPath();
++            var command = CreateCommand(store.Object, $"--tool-path {toolPath}", toolPath);
+ 
+             command.Execute().Should().Be(0);
+ 
+diff --git a/test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs
+index a9440f0..2e47036 100644
+--- a/test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs
+@@ -51,11 +51,11 @@ public void GivenANonExistentPackageItErrors()
+ 
+             Action a = () => command.Execute();
+ 
+-            a.ShouldThrow<GracefulException>().And.Message
+-                .Should().Contain(
+-                    string.Format(
+-                    LocalizableStrings.ToolNotInstalled,
+-                    packageId));
++            a.ShouldThrow<GracefulException>()
++                .And
++                .Message
++                .Should()
++                .Be(string.Format(LocalizableStrings.ToolNotInstalled, packageId));
+         }
+ 
+         [Fact]
+@@ -131,9 +131,10 @@ public void GivenAFailureToUninstallItLeavesItInstalled()
+                 .Execute();
+ 
+             a.ShouldThrow<GracefulException>()
+-                .And.Message
+-                .Should().Contain(
+-                    string.Format(
++                .And
++                .Message
++                .Should()
++                .Be(string.Format(
+                     CommonLocalizableStrings.FailedToUninstallToolPackage,
+                     PackageId,
+                     "simulated error"));
+@@ -145,12 +146,31 @@ public void GivenAFailureToUninstallItLeavesItInstalled()
+         [Fact]
+         public void WhenRunWithBothGlobalAndToolPathShowErrorMessage()
+         {
+-            var uninstallCommand = CreateUninstallCommand($"-g --tool-path /tmp/folder {PackageId}");
++            var uninstallCommand = CreateUninstallCommand($"-g --tool-path {Path.GetTempPath()} {PackageId}");
+ 
+             Action a = () => uninstallCommand.Execute();
+ 
+-            a.ShouldThrow<GracefulException>().And.Message
+-                .Should().Contain(LocalizableStrings.UninstallToolCommandInvalidGlobalAndToolPath);
++            a.ShouldThrow<GracefulException>()
++                .And
++                .Message
++                .Should()
++                .Be(LocalizableStrings.UninstallToolCommandInvalidGlobalAndToolPath);
++        }
++
++        [Fact]
++        public void GivenAnInvalidToolPathItThrowsException()
++        {
++            var toolPath = "tool-path-does-not-exist";
++
++            var uninstallCommand = CreateUninstallCommand($"--tool-path {toolPath} {PackageId}");
++
++            Action a = () => uninstallCommand.Execute();
++
++            a.ShouldThrow<GracefulException>()
++                .And
++                .Message
++                .Should()
++                .Be(string.Format(LocalizableStrings.InvalidToolPathOption, toolPath));
+         }
+ 
+         [Fact]
+@@ -160,8 +180,11 @@ public void WhenRunWithNeitherOfGlobalNorToolPathShowErrorMessage()
+ 
+             Action a = () => uninstallCommand.Execute();
+ 
+-            a.ShouldThrow<GracefulException>().And.Message
+-                .Should().Contain(LocalizableStrings.UninstallToolCommandNeedGlobalOrToolPath);
++            a.ShouldThrow<GracefulException>()
++                .And
++                .Message
++                .Should()
++                .Be(LocalizableStrings.UninstallToolCommandNeedGlobalOrToolPath);
+         }
+ 
+         private ToolInstallCommand CreateInstallCommand(string options)
+-- 
+2.7.4
+

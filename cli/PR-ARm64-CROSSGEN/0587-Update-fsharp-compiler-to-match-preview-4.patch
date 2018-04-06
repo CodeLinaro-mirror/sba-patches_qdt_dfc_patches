@@ -1,0 +1,25 @@
+From e6c8fa6cdd33cc7bfbeea4d7fd9f77b1667fc49d Mon Sep 17 00:00:00 2001
+From: Kevin Ransom <codecutter@fsharp@hotmail.com>
+Date: Thu, 25 Jan 2018 18:13:02 -0800
+Subject: [PATCH] Update fsharp compiler to match preview 4
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 1384d99..442b1bc 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -8,7 +8,7 @@
+     <MicrosoftBuildRuntimePackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildRuntimePackageVersion>
+     <MicrosoftBuildLocalizationPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildLocalizationPackageVersion>
+     <MicrosoftBuildUtilitiesCorePackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildUtilitiesCorePackageVersion>
+-    <MicrosoftFSharpCompilerPackageVersion>10.1.0-rtm-180115-0 </MicrosoftFSharpCompilerPackageVersion>
++    <MicrosoftFSharpCompilerPackageVersion>10.1.1-rtm-180125-0</MicrosoftFSharpCompilerPackageVersion>
+     <MicrosoftCodeAnalysisCSharpPackageVersion>2.6.0-beta3-62309-01</MicrosoftCodeAnalysisCSharpPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+     <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+-- 
+2.7.4
+

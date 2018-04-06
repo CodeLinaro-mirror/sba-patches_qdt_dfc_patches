@@ -1,0 +1,25 @@
+From 0d233cd9d0cfc1a4d903a963045ce21483e0ab4c Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Tue, 26 Sep 2017 18:13:03 -0700
+Subject: [PATCH] Insert SDK 2.0.2-vspre-20170927-1
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 0b028d7..4f43825 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -12,7 +12,7 @@
+     <!-- We'll usually want to keep these versions in sync, but we may want to diverge in some
+          cases, so use separate properties but derive one from the other unless we want to
+          explicitly use different versions. -->
+-    <CLI_NETSDK_Version>2.0.2-vspre-20170921-5</CLI_NETSDK_Version>
++    <CLI_NETSDK_Version>2.0.2-vspre-20170927-1</CLI_NETSDK_Version>
+     <CLI_MSBuildExtensions_Version>$(CLI_NETSDK_Version)</CLI_MSBuildExtensions_Version>
+ 
+     <CLI_NuGet_Version>4.4.0-preview3-4475</CLI_NuGet_Version>
+-- 
+2.7.4
+

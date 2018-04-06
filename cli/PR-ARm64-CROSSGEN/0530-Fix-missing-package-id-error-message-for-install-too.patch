@@ -1,0 +1,280 @@
+From 2f26f10ed28aaa75794b949d643fb9c71bcc2a48 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Tue, 16 Jan 2018 13:57:26 -0800
+Subject: [PATCH] Fix missing package id error message for install tool
+ command.
+
+This commit fixes the error message that is displayed when the `install
+tool` command is not given a package id to install.  Previously, only
+`packageId` was output, which was confusing.
+
+Fixes #8381.
+---
+ .../dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs   | 2 +-
+ .../dotnet-install/dotnet-install-tool/LocalizableStrings.resx       | 3 +++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf | 5 +++++
+ .../dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf             | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf | 5 +++++
+ .../dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf | 5 +++++
+ .../dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf           | 5 +++++
+ .../dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf           | 5 +++++
+ 15 files changed, 69 insertions(+), 1 deletion(-)
+
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+index 6f6dc73..75744bf 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+@@ -12,7 +12,7 @@ public static Command InstallTool()
+         {
+             return Create.Command("tool",
+                 LocalizableStrings.CommandDescription,
+-                Accept.ExactlyOneArgument(o => "packageId")
++                Accept.ExactlyOneArgument(errorMessage: o => LocalizableStrings.SpecifyExactlyOnePackageId)
+                     .With(name: LocalizableStrings.PackageIdArgumentName,
+                           description: LocalizableStrings.PackageIdArgumentDescription),
+                 Create.Option(
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+index be65de0..5217148 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+@@ -123,6 +123,9 @@
+   <data name="PackageIdArgumentDescription" xml:space="preserve">
+     <value>NuGet Package Id of the tool to install.</value>
+   </data>
++  <data name="SpecifyExactlyOnePackageId" xml:space="preserve">
++    <value>Please specify one tool Package Id to install.</value>
++  </data>
+   <data name="VersionOptionDescription" xml:space="preserve">
+     <value>Version of the tool package in NuGet.</value>
+   </data>
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+index ba9e3d0..8cbde8a 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+index d35901b..2f8bd6e 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+index 6c53a87..0e69dee 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+index 8a2c7fc..e5db638 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+index 8c41dda..ab3f71d 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+index ca5a86c..12683d8 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+index f240e14..3fae3a9 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+index 3793e06..cbd45c1 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+index f69d8f0..2d8e96c 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+index 26dc69b..5e3fb87 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+index 6bae1cd..40b5f0c 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+index eb296cc..32a4348 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+index 6ab077f..fac88c0 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -93,6 +93,11 @@ The error was:
+         <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SpecifyExactlyOnePackageId">
++        <source>Please specify one tool Package Id to install.</source>
++        <target state="new">Please specify one tool Package Id to install.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+-- 
+2.7.4
+

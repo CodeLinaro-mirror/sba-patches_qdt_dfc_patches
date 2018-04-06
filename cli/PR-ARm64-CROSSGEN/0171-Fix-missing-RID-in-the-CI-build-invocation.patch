@@ -1,0 +1,25 @@
+From 9b75c07bf18c968d3df2202d4bf0867671146902 Mon Sep 17 00:00:00 2001
+From: Jan Vorlicek <janvorli@microsoft.com>
+Date: Tue, 10 Oct 2017 20:00:12 +0200
+Subject: [PATCH] Fix missing RID in the CI build invocation
+
+---
+ netci.groovy | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/netci.groovy b/netci.groovy
+index 2d2f6d2..fd1e9c5 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -48,7 +48,7 @@ set DOTNET_CLI_UI_LANGUAGE=es
+     }
+     else if (os == 'RHEL6') {
+         osUsedForMachineAffinity = 'Ubuntu16.04';
+-        buildCommand = "./build.sh --skip-prereqs --configuration ${configuration} --docker rhel.6 --targets Default"
++        buildCommand = "./build.sh --skip-prereqs --configuration ${configuration} --runtime-id rhel.6-x64 --docker rhel.6 --targets Default"
+     }
+     else {
+         // Jenkins non-Ubuntu CI machines don't have docker
+-- 
+2.7.4
+

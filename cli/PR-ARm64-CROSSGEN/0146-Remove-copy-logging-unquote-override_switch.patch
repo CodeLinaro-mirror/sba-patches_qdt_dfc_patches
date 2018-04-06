@@ -1,0 +1,29 @@
+From 0ee5b46cd7e5e3aeb778841b5d5d874504568c9e Mon Sep 17 00:00:00 2001
+From: David Ben Knoble <ben.knoble@gmail.com>
+Date: Wed, 4 Oct 2017 12:06:29 -0400
+Subject: [PATCH] Remove copy logging; unquote override_switch
+
+The copy logging is no longer needed (cf. 191ffece6)
+
+The quotes around the override switch caused cp to see "" as a target
+---
+ scripts/obtain/dotnet-install.sh | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/scripts/obtain/dotnet-install.sh b/scripts/obtain/dotnet-install.sh
+index 2fd9b3c..cd40c27 100755
+--- a/scripts/obtain/dotnet-install.sh
++++ b/scripts/obtain/dotnet-install.sh
+@@ -544,8 +544,7 @@ copy_files_or_dirs_from_list() {
+         local target="$out_path"/"$path"
+         if [ "$override" = true ] || (! ([ -d "$target" ] || [ -e "$target" ])); then
+             mkdir -p "$out_path"/"$(dirname "$path")"
+-            say "cp -R $override_switch $root_path/$path $target"
+-            cp -R "$override_switch" "$root_path"/"$path" "$target"
++            cp -R $override_switch "$root_path"/"$path" "$target"
+         fi
+     done
+ }
+-- 
+2.7.4
+

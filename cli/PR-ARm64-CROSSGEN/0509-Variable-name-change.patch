@@ -1,0 +1,30 @@
+From b1cc035ff6a34e332ed5a588290a916e52373239 Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Fri, 12 Jan 2018 00:42:16 +0000
+Subject: [PATCH] Variable name change.
+
+---
+ run-build.sh | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/run-build.sh b/run-build.sh
+index cd9f929..508f0f5 100755
+--- a/run-build.sh
++++ b/run-build.sh
+@@ -126,10 +126,10 @@ done
+ # The first 'pass' call to "dotnet msbuild build.proj" has a hard-coded "WriteDynamicPropsToStaticPropsFiles" target
+ #    therefore, this call should not have other targets defined. Remove all targets passed in as 'extra parameters'.
+ argsnotargets=( )
+-for element in ${args[@]} 
++for arg in ${args[@]} 
+ do  
+-  if [[ $element != '/t'* ]] && [[ $element != '/T'* ]]; then    
+-    argsnotargets+=($element)  
++  if [[ $arg != '/t'* ]] && [[ $arg != '/T'* ]]; then    
++    argsnotargets+=($arg)  
+   fi
+ done
+ 
+-- 
+2.7.4
+

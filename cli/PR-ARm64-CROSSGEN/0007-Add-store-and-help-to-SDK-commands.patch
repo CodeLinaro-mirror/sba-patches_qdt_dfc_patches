@@ -1,0 +1,293 @@
+From ed2a8f4432ad3c626864f06950457dff3da334a1 Mon Sep 17 00:00:00 2001
+From: Mikkel Nylander Bundgaard <mikkelbu@gmail.com>
+Date: Sun, 20 Aug 2017 00:57:32 +0200
+Subject: [PATCH] Add store and help to SDK commands
+
+I've added the store command as a localizable string (the
+help command was already one), but I've not supplied any
+translations.
+
+Fixes #7432
+---
+ src/dotnet/commands/dotnet-help/HelpUsageText.cs                   | 2 ++
+ src/dotnet/commands/dotnet-help/LocalizableStrings.resx            | 3 +++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf   | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf      | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf | 5 +++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf | 5 +++++
+ test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs | 2 ++
+ 16 files changed, 72 insertions(+)
+
+diff --git a/src/dotnet/commands/dotnet-help/HelpUsageText.cs b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+index 68c637f..cdf7f4e 100644
+--- a/src/dotnet/commands/dotnet-help/HelpUsageText.cs
++++ b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+@@ -27,6 +27,8 @@ internal static class HelpUsageText
+   nuget            {LocalizableStrings.NugetDefinition}
+   msbuild          {LocalizableStrings.MsBuildDefinition}
+   vstest           {LocalizableStrings.VsTestDefinition}
++  store            {LocalizableStrings.StoreDefinition}
++  help             {LocalizableStrings.HelpDefinition}
+ 
+ {LocalizableStrings.CommonOptions}:
+   -v|--verbosity        {CommonLocalizableStrings.VerbosityOptionDescription}
+diff --git a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+index fc45551..d7832e5 100644
+--- a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+@@ -180,6 +180,9 @@
+   <data name="MigrateDefinition" xml:space="preserve">
+     <value>Migrates a project.json based project to a msbuild based project.</value>
+   </data>
++  <data name="StoreDefinition" xml:space="preserve">
++    <value>Stores the specified assemblies in the runtime package store.</value>
++  </data>
+   <data name="ProjectModificationCommands" xml:space="preserve">
+     <value>Project modification commands</value>
+   </data>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index 6f393b6..c128d91 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Cesta k dodatečnému souboru deps.json.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index c4fc45c..cb27b9b 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Pfad zur zusätzlichen "deps.json"-Datei.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index 9a444fd..d22acea 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Ruta de acceso al archivo deps.json adicional.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index 1e4cc57..fb4c490 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Chemin du fichier deps.json supplémentaire.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index f5f514d..7164b7e 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Percorso del file deps.json aggiuntivo.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index fb9cf18..aac7726 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">追加 deps.json ファイルへのパス。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index 52b75e8..e6abdbd 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">추가 deps.json 파일의 경로입니다.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index 8c1f513..b5c8bb7 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Ścieżka do dodatkowego pliku deps.json.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index 7c293dc..07ceb1c 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Caminho para o arquivo deps.json adicional.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index 1d6ed69..6008c1b 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Путь к дополнительному файлу deps.json.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index a5c9fcc..b7ae8f1 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">Ek deps.json dosyasının yolu.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index 995d7b6..93a3359 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">其他 deps.json 文件的路径。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index 31a8025..bf96995 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -237,6 +237,11 @@
+         <target state="needs-review-translation">其他 deps.json 檔案的路徑。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="StoreDefinition">
++        <source>Stores the specified assemblies in the runtime package store.</source>
++        <target state="new">Stores the specified assemblies in the runtime package store.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+index b4aacb0..e919936 100644
+--- a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
++++ b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+@@ -38,6 +38,8 @@ public class GivenThatIWantToShowHelpForDotnetCommand : TestBase
+   nuget            Provides additional NuGet commands.
+   msbuild          Runs Microsoft Build Engine (MSBuild).
+   vstest           Runs Microsoft Test Execution Command Line Tool.
++  store            Stores the specified assemblies in the runtime package store.
++  help             Show help.
+ 
+ Common options:
+   -v|--verbosity        Set the verbosity level of the command. Allowed values are q[uiet], m[inimal], n[ormal], d[etailed], and diag[nostic].
+-- 
+2.7.4
+

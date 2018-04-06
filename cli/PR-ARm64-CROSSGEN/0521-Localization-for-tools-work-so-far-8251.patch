@@ -1,0 +1,3911 @@
+From e8f7ddd01b63bd0e2b518b974a5aa2d00cd39d60 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Sat, 13 Jan 2018 09:40:48 -0800
+Subject: [PATCH] Localization for tools work so far (#8251)
+
+---
+ src/dotnet/CommonLocalizableStrings.resx           |  64 ++++++++++++
+ src/dotnet/ShellShim/LinuxEnvironmentPath.cs       |  12 +--
+ src/dotnet/ShellShim/OsxEnvironmentPath.cs         |  12 +--
+ src/dotnet/ShellShim/ShellShimMaker.cs             |   9 +-
+ src/dotnet/ShellShim/WindowsEnvironmentPath.cs     |   9 +-
+ src/dotnet/ToolPackage/ToolConfiguration.cs        |   8 +-
+ .../ToolPackage/ToolConfigurationDeserializer.cs   |  12 ++-
+ src/dotnet/ToolPackage/ToolPackageObtainer.cs      |   5 +-
+ src/dotnet/commands/dotnet-help/HelpUsageText.cs   |   1 +
+ .../commands/dotnet-help/LocalizableStrings.resx   |   3 +
+ .../dotnet-help/xlf/LocalizableStrings.cs.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.de.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.es.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.fr.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.it.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.ja.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.ko.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.pl.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.pt-BR.xlf   |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.ru.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.tr.xlf      |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf |   5 +
+ .../dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf |   5 +
+ .../commands/dotnet-install/InstallCommand.cs      |   3 +-
+ .../dotnet-install/InstallCommandParser.cs         |   3 +-
+ .../dotnet-install/LocalizableStrings.resx         |  49 +++++++++
+ .../dotnet-install-tool/InstallToolCommand.cs      |  15 ++-
+ .../InstallToolCommandParser.cs                    |  12 +--
+ .../PackageToProjectFileAdder.cs                   |  13 ++-
+ .../dotnet-install-tool/ProjectRestorer.cs         |  13 ++-
+ .../dotnet-install/xlf/LocalizableStrings.cs.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.de.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.es.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.fr.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.it.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.ja.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.ko.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.pl.xlf   |  86 ++++++++++++++++
+ .../xlf/LocalizableStrings.pt-BR.xlf               |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.ru.xlf   |  86 ++++++++++++++++
+ .../dotnet-install/xlf/LocalizableStrings.tr.xlf   |  86 ++++++++++++++++
+ .../xlf/LocalizableStrings.zh-Hans.xlf             |  86 ++++++++++++++++
+ .../xlf/LocalizableStrings.zh-Hant.xlf             |  86 ++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.cs.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.de.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.es.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.fr.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.it.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.ja.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.ko.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.pl.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf  | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.ru.xlf     | 113 +++++++++++++++++++++
+ src/dotnet/xlf/CommonLocalizableStrings.tr.xlf     | 113 +++++++++++++++++++++
+ .../xlf/CommonLocalizableStrings.zh-Hans.xlf       | 113 +++++++++++++++++++++
+ .../xlf/CommonLocalizableStrings.zh-Hant.xlf       | 113 +++++++++++++++++++++
+ .../LinuxEnvironmentPathTests.cs                   |  13 +--
+ .../OsxEnvironmentPathTests.cs                     |  13 +--
+ .../ToolConfigurationDeserializerTests.cs          |   7 +-
+ .../GivenThatIWantToShowHelpForDotnetCommand.cs    |   1 +
+ 60 files changed, 2847 insertions(+), 82 deletions(-)
+
+diff --git a/src/dotnet/CommonLocalizableStrings.resx b/src/dotnet/CommonLocalizableStrings.resx
+index e51b2a4..b850997 100644
+--- a/src/dotnet/CommonLocalizableStrings.resx
++++ b/src/dotnet/CommonLocalizableStrings.resx
+@@ -520,4 +520,68 @@
+   <data name="NoRestoreDescription" xml:space="preserve">
+     <value>Does not do an implicit restore when executing the command.</value>
+   </data>
++  <data name="CannotBeNullOrWhitespace" xml:space="preserve">
++    <value>Cannot be null or whitespace.</value>
++  </data>
++  <data name="ContainInvalidCharacters" xml:space="preserve">
++    <value>Contains one or more invalid characters: {0}</value>
++  </data>
++  <data name="NuGetConfigurationFileDoesNotExist" xml:space="preserve">
++    <value>NuGet configuration file {0} does not exist.</value>
++  </data>
++  <data name="ToolSettingInvalidRunner" xml:space="preserve">
++    <value>The tool's settings file has non "dotnet" as runner.</value>
++  </data>
++  <data name="ToolSettingMoreThanOneCommand" xml:space="preserve">
++    <value>The tool's settings file has more than one command defined.</value>
++  </data>
++  <data name="ToolSettingsContainError" xml:space="preserve">
++    <value>The tool's settings file contains error.
++{0}</value>
++  </data>
++  <data name="ToolSettingsInvalidXml" xml:space="preserve">
++    <value>The tool's settings file is invalid xml.
++{0}</value>
++  </data>
++  <data name="EnvironmentPathLinuxManualInstruction" xml:space="preserve">
++    <value>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</value>
++  </data>
++  <data name="EnvironmentPathLinuxNeedLogout" xml:space="preserve">
++    <value>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</value>
++  </data>
++  <data name="EnvironmentPathOSXManualInstruction" xml:space="preserve">
++    <value>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</value>
++  </data>
++  <data name="EnvironmentPathOSXNeedReopen" xml:space="preserve">
++    <value>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</value>
++  </data>
++  <data name="EnvironmentPathWindowsManualInstruction" xml:space="preserve">
++    <value>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</value>
++  </data>
++  <data name="EnvironmentPathWindowsNeedReopen" xml:space="preserve">
++    <value>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</value>
++  </data>
++  <data name="FailInstallToolPermission" xml:space="preserve">
++    <value>Failed to change permission:
++Error: {0}
++Output: {1}</value>
++  </data>
++  <data name="FailInstallToolSameName" xml:space="preserve">
++    <value>Failed to install tool {0}. A command with the same name already exists.</value>
++  </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/ShellShim/LinuxEnvironmentPath.cs b/src/dotnet/ShellShim/LinuxEnvironmentPath.cs
+index 05978ed..dcea206 100644
+--- a/src/dotnet/ShellShim/LinuxEnvironmentPath.cs
++++ b/src/dotnet/ShellShim/LinuxEnvironmentPath.cs
+@@ -5,6 +5,7 @@
+ using System.Linq;
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Configurer;
++using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ShellShim
+@@ -67,18 +68,15 @@ public void PrintAddPathInstructionIfPathDoesNotExist()
+                 if (_fileSystem.Exists(_profiledDotnetCliToolsPath))
+                 {
+                     _reporter.WriteLine(
+-                        "Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.");
++                        CommonLocalizableStrings.EnvironmentPathLinuxNeedLogout);
+                 }
+                 else
+                 {
+                     // similar to https://code.visualstudio.com/docs/setup/mac
+                     _reporter.WriteLine(
+-                        $"Cannot find the tools executable path. Please ensure {_packageExecutablePath.Path} is added to your PATH.{Environment.NewLine}" +
+-                        $"If you are using bash. You can do this by running the following command:{Environment.NewLine}{Environment.NewLine}" +
+-                        $"cat << EOF >> ~/.bash_profile{Environment.NewLine}" +
+-                        $"# Add .NET Core SDK tools{Environment.NewLine}" +
+-                        $"export PATH=\"$PATH:{_packageExecutablePath.Path}\"{Environment.NewLine}" +
+-                        $"EOF");
++                        string.Format(
++                            CommonLocalizableStrings.EnvironmentPathLinuxManualInstruction,
++                            _packageExecutablePath.Path, _packageExecutablePath.Path));
+                 }
+             }
+         }
+diff --git a/src/dotnet/ShellShim/OsxEnvironmentPath.cs b/src/dotnet/ShellShim/OsxEnvironmentPath.cs
+index 54ad814..965a144 100644
+--- a/src/dotnet/ShellShim/OsxEnvironmentPath.cs
++++ b/src/dotnet/ShellShim/OsxEnvironmentPath.cs
+@@ -5,6 +5,7 @@
+ using System.Linq;
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Configurer;
++using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ShellShim
+@@ -67,18 +68,15 @@ public void PrintAddPathInstructionIfPathDoesNotExist()
+                 if (_fileSystem.Exists(PathDDotnetCliToolsPath))
+                 {
+                     _reporter.WriteLine(
+-                        "Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.");
++                        CommonLocalizableStrings.EnvironmentPathOSXNeedReopen);
+                 }
+                 else
+                 {
+                     // similar to https://code.visualstudio.com/docs/setup/mac
+                     _reporter.WriteLine(
+-                        $"Cannot find the tools executable path. Please ensure {_packageExecutablePath.Path} is added to your PATH.{Environment.NewLine}" +
+-                        $"If you are using bash, You can do this by running the following command:{Environment.NewLine}{Environment.NewLine}" +
+-                        $"cat << EOF >> ~/.bash_profile{Environment.NewLine}" +
+-                        $"# Add .NET Core SDK tools{Environment.NewLine}" +
+-                        $"export PATH=\"$PATH:{_packageExecutablePath.Path}\"{Environment.NewLine}" +
+-                        $"EOF");
++                        string.Format(
++                            CommonLocalizableStrings.EnvironmentPathOSXManualInstruction,
++                            _packageExecutablePath.Path, _packageExecutablePath.Path));
+                 }
+             }
+         }
+diff --git a/src/dotnet/ShellShim/ShellShimMaker.cs b/src/dotnet/ShellShim/ShellShimMaker.cs
+index d4c1523..084a2d4 100644
+--- a/src/dotnet/ShellShim/ShellShimMaker.cs
++++ b/src/dotnet/ShellShim/ShellShimMaker.cs
+@@ -6,6 +6,7 @@
+ using System.Runtime.InteropServices;
+ using System.Text;
+ using Microsoft.DotNet.Cli.Utils;
++using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ShellShim
+@@ -47,7 +48,8 @@ public void EnsureCommandNameUniqueness(string shellCommandName)
+             if (File.Exists(Path.Combine(_pathToPlaceShim, shellCommandName)))
+             {
+                 throw new GracefulException(
+-                    $"Failed to install tool {shellCommandName}. A command with the same name already exists.");
++                    string.Format(CommonLocalizableStrings.FailInstallToolSameName,
++                        shellCommandName));
+             }
+         }
+ 
+@@ -80,9 +82,8 @@ private static void SetUserExecutionPermissionToShimFile(FilePath scriptPath)
+             if (result.ExitCode != 0)
+             {
+                 throw new GracefulException(
+-                    "Failed to change permission:" +
+-                    $"{Environment.NewLine}Error: " + result.StdErr +
+-                    $"{Environment.NewLine}Output: " + result.StdOut);
++                    string.Format(CommonLocalizableStrings.FailInstallToolPermission, result.StdErr,
++                        result.StdOut));
+             }
+         }
+     }
+diff --git a/src/dotnet/ShellShim/WindowsEnvironmentPath.cs b/src/dotnet/ShellShim/WindowsEnvironmentPath.cs
+index fe754df..3ad46b5 100644
+--- a/src/dotnet/ShellShim/WindowsEnvironmentPath.cs
++++ b/src/dotnet/ShellShim/WindowsEnvironmentPath.cs
+@@ -4,6 +4,7 @@
+ using System;
+ using System.Linq;
+ using Microsoft.DotNet.Cli.Utils;
++using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ShellShim
+@@ -63,14 +64,14 @@ public void PrintAddPathInstructionIfPathDoesNotExist()
+                     .Contains(_packageExecutablePath))
+                 {
+                     _reporter.WriteLine(
+-                        "Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.");
++                        CommonLocalizableStrings.EnvironmentPathWindowsNeedReopen);
+                 }
+                 else
+                 {
+                     _reporter.WriteLine(
+-                        $"Cannot find the tools executable path. Please ensure {_packageExecutablePath} is added to your PATH.{Environment.NewLine}" +
+-                        $"You can do this by running the following command:{Environment.NewLine}{Environment.NewLine}" +
+-                        $"setx PATH \"%PATH%;{_packageExecutablePath}\"{Environment.NewLine}");
++                        string.Format(
++                            CommonLocalizableStrings.EnvironmentPathWindowsManualInstruction,
++                            _packageExecutablePath, _packageExecutablePath));
+                 }
+             }
+         }
+diff --git a/src/dotnet/ToolPackage/ToolConfiguration.cs b/src/dotnet/ToolPackage/ToolConfiguration.cs
+index 8ae9b34..83862c3 100644
+--- a/src/dotnet/ToolPackage/ToolConfiguration.cs
++++ b/src/dotnet/ToolPackage/ToolConfiguration.cs
+@@ -3,6 +3,7 @@
+ 
+ using System;
+ using System.IO;
++using Microsoft.DotNet.Tools;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+ {
+@@ -14,14 +15,14 @@ internal class ToolConfiguration
+         {
+             if (string.IsNullOrWhiteSpace(commandName))
+             {
+-                throw new ArgumentNullException(nameof(commandName), "Cannot be null or whitespace");
++                throw new ArgumentNullException(nameof(commandName), CommonLocalizableStrings.CannotBeNullOrWhitespace);
+             }
+ 
+             EnsureNoInvalidFilenameCharacters(commandName, nameof(toolAssemblyEntryPoint));
+ 
+             if (string.IsNullOrWhiteSpace(toolAssemblyEntryPoint))
+             {
+-                throw new ArgumentNullException(nameof(toolAssemblyEntryPoint), "Cannot be null or whitespace");
++                throw new ArgumentNullException(nameof(toolAssemblyEntryPoint), CommonLocalizableStrings.CannotBeNullOrWhitespace);
+             }
+ 
+             CommandName = commandName;
+@@ -35,7 +36,8 @@ private void EnsureNoInvalidFilenameCharacters(string commandName, string nameOf
+             {
+                 throw new ArgumentException(
+                     paramName: nameof(nameOfParam),
+-                    message: "Contains one or more invalid characters: " + new string(invalidCharactors));
++                    message: string.Format(CommonLocalizableStrings.ContainInvalidCharacters,
++                        new string(invalidCharactors)));
+             }
+         }
+ 
+diff --git a/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs b/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
+index 0022061..4938111 100644
+--- a/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
++++ b/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
+@@ -6,6 +6,7 @@
+ using System.Xml;
+ using System.Xml.Serialization;
+ using Microsoft.DotNet.ToolPackage.ToolConfigurationDeserialization;
++using Microsoft.DotNet.Tools;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+ {
+@@ -28,21 +29,20 @@ public static ToolConfiguration Deserialize(string pathToXml)
+                 catch (InvalidOperationException e) when (e.InnerException is XmlException)
+                 {
+                     throw new ToolConfigurationException(
+-                        $"The tool's settings file is invalid xml. {Environment.NewLine}" +
+-                        e.InnerException.Message);
++                        string.Format(CommonLocalizableStrings.ToolSettingsInvalidXml, e.InnerException.Message));
+                 }
+             }
+ 
+             if (dotNetCliTool.Commands.Length != 1)
+             {
+                 throw new ToolConfigurationException(
+-                    "The tool's settings file has more than one command defined.");
++                    CommonLocalizableStrings.ToolSettingMoreThanOneCommand);
+             }
+ 
+             if (dotNetCliTool.Commands[0].Runner != "dotnet")
+             {
+                 throw new ToolConfigurationException(
+-                    "The tool's settings file has non \"dotnet\" as runner.");
++                    CommonLocalizableStrings.ToolSettingInvalidRunner);
+             }
+ 
+             var commandName = dotNetCliTool.Commands[0].Name;
+@@ -54,7 +54,9 @@ public static ToolConfiguration Deserialize(string pathToXml)
+             }
+             catch (ArgumentException e)
+             {
+-                throw new ToolConfigurationException($"The tool's settings file contains error {Environment.NewLine}" + e.Message);
++                throw new ToolConfigurationException(
++                    string.Format(CommonLocalizableStrings.ToolSettingsContainError,
++                    e.Message));
+             }
+         }
+     }
+diff --git a/src/dotnet/ToolPackage/ToolPackageObtainer.cs b/src/dotnet/ToolPackage/ToolPackageObtainer.cs
+index c99a8ac..1f0eec7 100644
+--- a/src/dotnet/ToolPackage/ToolPackageObtainer.cs
++++ b/src/dotnet/ToolPackage/ToolPackageObtainer.cs
+@@ -3,6 +3,7 @@
+ using System.IO;
+ using System.Linq;
+ using System.Xml.Linq;
++using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+@@ -47,7 +48,9 @@ IProjectRestorer projectRestorer
+             {
+                 if (!File.Exists(nugetconfig.Value.Value))
+                 {
+-                    throw new PackageObtainException($"NuGet configuration file {Path.GetFullPath(nugetconfig.Value.Value)} does not exist.");
++                    throw new PackageObtainException(
++                        string.Format(CommonLocalizableStrings.NuGetConfigurationFileDoesNotExist,
++                        Path.GetFullPath(nugetconfig.Value.Value)));
+                 }
+             }
+ 
+diff --git a/src/dotnet/commands/dotnet-help/HelpUsageText.cs b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+index 52a5823..51688af 100644
+--- a/src/dotnet/commands/dotnet-help/HelpUsageText.cs
++++ b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+@@ -28,6 +28,7 @@ internal static class HelpUsageText
+   msbuild          {LocalizableStrings.MsBuildDefinition}
+   vstest           {LocalizableStrings.VsTestDefinition}
+   store            {LocalizableStrings.StoreDefinition}
++  install          {LocalizableStrings.InstallDefinition}
+   help             {LocalizableStrings.HelpDefinition}
+ 
+ {LocalizableStrings.CommonOptions}:
+diff --git a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+index 6491cc5..04d80ee 100644
+--- a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+@@ -267,4 +267,7 @@
+   <data name="AdditionalDeps" xml:space="preserve">
+     <value>Path to additional deps.json file.</value>
+   </data>
++  <data name="InstallDefinition" xml:space="preserve">
++    <value>Add item to development environment.</value>
++  </data>
+ </root>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index 45e17ee..3d894a8 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Ukládá zadaná nastavení do úložiště runtime.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index 6c49199..71f56a1 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Speichert die angegebenen Assemblys im Laufzeitspeicher.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index a6bf08b..b61ddd7 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Almacena los ensamblados especificados en el almacén del tiempo de ejecución.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index a3735be..0f96f6c 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Stocke les assemblys spécifiés dans le magasin de runtimes.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index b6e934e..2ec0444 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Memorizza gli assembly specificati nell'archivio di runtime.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index c67f2a6..7b4a46c 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">指定されたアセンブリを実行時ストアに格納します。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index b83e348..f9b72cf 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">지정된 어셈블리를 런타임 저장소에 저장합니다.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index 0d17200..f41e6cd 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Przechowuje określone zestawy w magazynie środowiska uruchomieniowego.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index 9c366f7..2d87f0b 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Armazena os assemblies especificados no repositório de tempo de execução.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index 7c0228e..2dd2f51 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Он сохраняет указанные сборки в хранилище среды выполнения.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index 78b9284..3673d9a 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">Belirtilen bütünleştirilmiş kodları çalışma zamanı deposunda depolar.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index d6e5ac1..f8311cf 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">在运行时存储中存储指定的程序集。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index b9e6c78..33d8e84 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -252,6 +252,11 @@
+         <target state="translated">將指定組件儲存到執行階段存放區中。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/InstallCommand.cs b/src/dotnet/commands/dotnet-install/InstallCommand.cs
+index c984a94..1e2bfc0 100644
+--- a/src/dotnet/commands/dotnet-install/InstallCommand.cs
++++ b/src/dotnet/commands/dotnet-install/InstallCommand.cs
+@@ -8,13 +8,14 @@
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Tools.Add;
+ using Microsoft.DotNet.Tools.Install.Tool;
++using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tools.Install
+ {
+     public class InstallCommand : DotNetTopLevelCommandBase
+     {
+         protected override string CommandName => "install";
+-        protected override string FullCommandNameLocalized => "NetInstallCommand";
++        protected override string FullCommandNameLocalized => LocalizableStrings.InstallFullCommandNameLocalized;
+         protected override string ArgumentName => Constants.ProjectArgumentName;
+         protected override string ArgumentDescriptionLocalized => CommonLocalizableStrings.ArgumentsProjectDescription;
+ 
+diff --git a/src/dotnet/commands/dotnet-install/InstallCommandParser.cs b/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
+index 2592fd4..5f13f82 100644
+--- a/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
+@@ -2,6 +2,7 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
++using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+@@ -10,7 +11,7 @@ internal static class InstallCommandParser
+         public static Command Install()
+         {
+             return Create.Command(
+-                "install", "",
++                "install", LocalizableStrings.InstallCommandDefinition,
+                 Accept.NoArguments(),
+                 CommonOptions.HelpOption(),
+                 InstallToolCommandParser.InstallTool());
+diff --git a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx b/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
+index a78005f..c34927f 100644
+--- a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
+@@ -123,4 +123,53 @@
+   <data name="SourceOptionName" xml:space="preserve">
+     <value>SOURCE</value>
+   </data>
++  <data name="FailedToAddPackage" xml:space="preserve">
++    <value>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</value>
++  </data>
++  <data name="FailedToRestorePackage" xml:space="preserve">
++    <value>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</value>
++  </data>
++  <data name="InstallationSucceeded" xml:space="preserve">
++    <value>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</value>
++  </data>
++  <data name="InstallCommandDefinition" xml:space="preserve">
++    <value>Add item to development environment.</value>
++  </data>
++  <data name="InstallFailedNuget" xml:space="preserve">
++    <value>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</value>
++  </data>
++  <data name="InstallFailedPackage" xml:space="preserve">
++    <value>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</value>
++  </data>
++  <data name="InstallFullCommandNameLocalized" xml:space="preserve">
++    <value>NetInstallCommand</value>
++  </data>
++  <data name="InstallToolCommandDefinition" xml:space="preserve">
++    <value>Install tool for use on the command line.</value>
++  </data>
++  <data name="InstallToolConfigfileDefinition" xml:space="preserve">
++    <value>NuGet configuration file</value>
++  </data>
++  <data name="InstallToolFrameworkDefinition" xml:space="preserve">
++    <value>Target framework to publish for. The target framework has to be specified in the project file.</value>
++  </data>
++  <data name="InstallToolPackageIdDefinition" xml:space="preserve">
++    <value>Package Id in NuGet</value>
++  </data>
++  <data name="InstallToolVersionDefinition" xml:space="preserve">
++    <value>Version of the package in NuGet</value>
++  </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+index ba1f04f..d7bac2d 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+@@ -65,7 +65,7 @@ public override int Execute()
+                 .PrintAddPathInstructionIfPathDoesNotExist();
+ 
+             Reporter.Output.WriteLine(
+-                $"{Environment.NewLine}The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {commandName}");
++                string.Format(LocalizableStrings.InstallationSucceeded, commandName));
+ 
+             return 0;
+         }
+@@ -100,20 +100,17 @@ private static ToolConfigurationAndExecutableDirectory ObtainPackage(DirectoryPa
+             {
+                 throw new GracefulException(
+                     message:
+-                    $"Install failed. Failed to download package:{Environment.NewLine}" +
+-                    $"NuGet returned:{Environment.NewLine}" +
+-                    $"{Environment.NewLine}" +
+-                    $"{ex.Message}",
++                    string.Format(LocalizableStrings.InstallFailedNuget,
++                        ex.Message),
+                     innerException: ex);
+             }
+             catch (ToolConfigurationException ex)
+             {
+                 throw new GracefulException(
+                     message:
+-                    $"Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.{Environment.NewLine}" +
+-                    $"The error was:{Environment.NewLine}" +
+-                    $"{Environment.NewLine}" +
+-                    $"{ex.Message}",
++                    string.Format(
++                        LocalizableStrings.InstallFailedPackage,
++                        ex.Message),
+                     innerException: ex);
+             }
+         }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+index 3eeaf43..2c5d045 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+@@ -1,9 +1,7 @@
+ // Copyright (c) .NET Foundation and contributors. All rights reserved.
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+-using System.Linq;
+ using Microsoft.DotNet.Cli.CommandLine;
+-using Microsoft.DotNet.Tools.Install.Tool;
+ using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+@@ -13,17 +11,17 @@ internal static class InstallToolCommandParser
+         public static Command InstallTool()
+         {
+             return Create.Command("tool",
+-                "Install tool",
++                LocalizableStrings.InstallToolCommandDefinition,
+                 Accept.ExactlyOneArgument(o => "packageId")
+                     .With(name: "packageId",
+-                        description: "Package Id in NuGet"),
++                        description: LocalizableStrings.InstallToolPackageIdDefinition),
+                 Create.Option(
+                     "--version",
+-                    "Version of the package in NuGet",
++                    LocalizableStrings.InstallToolVersionDefinition,
+                     Accept.ExactlyOneArgument()),
+                 Create.Option(
+                     "--configfile",
+-                    "NuGet configuration file",
++                    LocalizableStrings.InstallToolConfigfileDefinition,
+                     Accept.ExactlyOneArgument()),
+                 Create.Option(
+                     "--source",
+@@ -32,7 +30,7 @@ public static Command InstallTool()
+                         .With(name: LocalizableStrings.SourceOptionName)),
+                 Create.Option(
+                     "-f|--framework",
+-                    "Target framework to publish for. The target framework has to be specified in the project file.",
++                    LocalizableStrings.InstallToolFrameworkDefinition,
+                     Accept.ExactlyOneArgument()),
+                 CommonOptions.HelpOption());
+         }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
+index 0716f6d..e661f34 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
+@@ -5,7 +5,9 @@
+ using System.Collections.Generic;
+ using Microsoft.DotNet.Cli;
+ using Microsoft.DotNet.ToolPackage;
++using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
++using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tools.Install.Tool
+ {
+@@ -36,13 +38,10 @@ public void Add(FilePath projectPath, string packageId)
+             var result = command.Execute();
+             if (result.ExitCode != 0)
+             {
+-                throw new PackageObtainException("Failed to add package. " +
+-                                                 $"{Environment.NewLine}WorkingDirectory: " +
+-                                                 result.StartInfo.WorkingDirectory + 
+-                                                 $"{Environment.NewLine}Arguments: " +
+-                                                 result.StartInfo.Arguments + 
+-                                                 $"{Environment.NewLine}Output: " +
+-                                                 result.StdErr + result.StdOut);
++                throw new PackageObtainException(
++                    string.Format(
++                        LocalizableStrings.FailedToAddPackage,
++                        result.StartInfo.WorkingDirectory, result.StartInfo.Arguments, result.StdErr, result.StdOut));
+             }
+         }
+     }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+index e6f29ca..75d5481 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+@@ -5,9 +5,11 @@
+ using System.Collections.Generic;
+ using Microsoft.DotNet.Cli;
+ using Microsoft.DotNet.Cli.Utils;
++using Microsoft.DotNet.Tools;
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.PlatformAbstractions;
+ using Microsoft.Extensions.EnvironmentAbstractions;
++using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tools.Install.Tool
+ {
+@@ -49,13 +51,10 @@ internal class ProjectRestorer : IProjectRestorer
+             var result = command.Execute();
+             if (result.ExitCode != 0)
+             {
+-                throw new PackageObtainException("Failed to restore package. " +
+-                                                 $"{Environment.NewLine}WorkingDirectory: " +
+-                                                 result.StartInfo.WorkingDirectory +
+-                                                 $"{Environment.NewLine}Arguments: " +
+-                                                 result.StartInfo.Arguments +
+-                                                 $"{Environment.NewLine}Output: " +
+-                                                 result.StdErr + result.StdOut);
++                throw new PackageObtainException(
++                    string.Format(
++                        LocalizableStrings.FailedToRestorePackage,
++                        result.StartInfo.WorkingDirectory, result.StartInfo.Arguments, result.StdErr, result.StdOut));
+             }
+         }
+     }
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
+index da95d43..fab34cb 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
+index a7bdb37..d2c9b0f 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
+index 616f37c..c054d56 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
+index cf335f2..ee2e46a 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
+index 4518310..a7d5b12 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
+index d09f44d..f219708 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
+index 5e60c77..af93a3d 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
+index b9c0ee0..f4cdeed 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
+index 78fcb0b..61feb8e 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
+index a8ae4cc..b22f06f 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
+index 299a2ad..f52ea56 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
+index 40b1d83..57744e0 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
+index 234bdf4..d60610a 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -12,6 +12,92 @@
+         <target state="new">SOURCE</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="InstallationSucceeded">
++        <source>
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++        <target state="new">
++The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallCommandDefinition">
++        <source>Add item to development environment.</source>
++        <target state="new">Add item to development environment.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedNuget">
++        <source>Install failed. Failed to download package:
++NuGet returned:
++
++{0}</source>
++        <target state="new">Install failed. Failed to download package:
++NuGet returned:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFailedPackage">
++        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</source>
++        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
++The error was:
++
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallFullCommandNameLocalized">
++        <source>NetInstallCommand</source>
++        <target state="new">NetInstallCommand</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolCommandDefinition">
++        <source>Install tool for use on the command line.</source>
++        <target state="new">Install tool for use on the command line.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolConfigfileDefinition">
++        <source>NuGet configuration file</source>
++        <target state="new">NuGet configuration file</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolFrameworkDefinition">
++        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
++        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolPackageIdDefinition">
++        <source>Package Id in NuGet</source>
++        <target state="new">Package Id in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="InstallToolVersionDefinition">
++        <source>Version of the package in NuGet</source>
++        <target state="new">Version of the package in NuGet</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+index 1b1e5b6..4ed2074 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Projekt {0} byl z řešení odebrán.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+index 8e5cddb..325094c 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Das Projekt "{0}" wurde aus der Projektmappe entfernt.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+index 71f53cc..8b53c8a 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Se ha quitado el proyecto "{0}" de la solución.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+index 737197b..06433f7 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Projet '{0}' retiré de la solution.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+index d7109d2..9f896eb 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Il progetto `{0}` è stato rimosso dalla soluzione.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+index ecfafb0..eb606f9 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">プロジェクト `{0}` がソリューションから削除されました。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+index 9938d31..5309f8d 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">'{0}' 프로젝트가 솔루션에서 제거되었습니다.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+index f61ec2c..930772b 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Projekt „{0}” został skasowany z rozwiązania.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+index 9df751c..321b418 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">O projeto `{0}` foi removido da solução.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+index 0449f38..95deba0 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">Проект "{0}" удален из решения.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+index b20bbcc..8752397 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">`{0}` projesi çözümden kaldırıldı.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+index 61bd143..8bf38a7 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">已从解决方案中移除项目“{0}”。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+index 4a236ea..8e92007 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+@@ -674,6 +674,119 @@
+         <target state="translated">專案 `{0}` 已從解決方案移除。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="CannotBeNullOrWhitespace">
++        <source>Cannot be null or whitespace.</source>
++        <target state="new">Cannot be null or whitespace.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ContainInvalidCharacters">
++        <source>Contains one or more invalid characters: {0}</source>
++        <target state="new">Contains one or more invalid characters: {0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsInvalidXml">
++        <source>The tool's settings file is invalid xml.
++{0}</source>
++        <target state="new">The tool's settings file is invalid xml.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingInvalidRunner">
++        <source>The tool's settings file has non "dotnet" as runner.</source>
++        <target state="new">The tool's settings file has non "dotnet" as runner.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingMoreThanOneCommand">
++        <source>The tool's settings file has more than one command defined.</source>
++        <target state="new">The tool's settings file has more than one command defined.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="ToolSettingsContainError">
++        <source>The tool's settings file contains error.
++{0}</source>
++        <target state="new">The tool's settings file contains error.
++{0}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NuGetConfigurationFileDoesNotExist">
++        <source>NuGet configuration file {0} does not exist.</source>
++        <target state="new">NuGet configuration file {0} does not exist.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxNeedLogout">
++        <source>Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathLinuxManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash. You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathOSXManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++If you are using bash, You can do this by running the following command:
++
++cat &lt;&lt; EOF &gt;&gt; ~/.bash_profile
++# Add .NET Core SDK tools
++export PATH="$PATH:{1}"
++EOF</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolSameName">
++        <source>Failed to install tool {0}. A command with the same name already exists.</source>
++        <target state="new">Failed to install tool {0}. A command with the same name already exists.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailInstallToolPermission">
++        <source>Failed to change permission:
++Error: {0}
++Output: {1}</source>
++        <target state="new">Failed to change permission:
++Error: {0}
++Output: {1}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsNeedReopen">
++        <source>Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</source>
++        <target state="new">Since you just installed the .NET Core SDK, you will need to reopen the Command Prompt window before running the tool you installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="EnvironmentPathWindowsManualInstruction">
++        <source>Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</source>
++        <target state="new">Cannot find the tools executable path. Please ensure {0} is added to your PATH.
++You can do this by running the following command:
++
++setx PATH "%PATH%;{1}"</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs b/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs
+index 080dc4c..e039e39 100644
+--- a/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs
++++ b/test/Microsoft.DotNet.ShellShim.Tests/LinuxEnvironmentPathTests.cs
+@@ -7,6 +7,7 @@
+ using System.Runtime.InteropServices;
+ using FluentAssertions;
+ using Microsoft.DotNet.Configurer;
++using Microsoft.DotNet.Tools;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Xunit;
+@@ -33,12 +34,9 @@ public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+ 
+             // similar to https://code.visualstudio.com/docs/setup/mac
+             fakeReporter.Message.Should().Be(
+-                $"Cannot find the tools executable path. Please ensure /myhome/executable/path is added to your PATH.{Environment.NewLine}" +
+-                $"If you are using bash. You can do this by running the following command:{Environment.NewLine}{Environment.NewLine}" +
+-                $"cat << EOF >> ~/.bash_profile{Environment.NewLine}" +
+-                $"# Add .NET Core SDK tools{Environment.NewLine}" +
+-                $"export PATH=\"$PATH:/myhome/executable/path\"{Environment.NewLine}" +
+-                $"EOF");
++                string.Format(
++                    CommonLocalizableStrings.EnvironmentPathLinuxManualInstruction,
++                    "/myhome/executable/path", "/myhome/executable/path"));
+         }
+ 
+         [Fact]
+@@ -78,8 +76,7 @@ public void GivenAddPackageExecutablePathToUserPathJustRunItPrintsInstructionToL
+             linuxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+             fakeReporter.Message.Should()
+-                .Be(
+-                    "Since you just installed the .NET Core SDK, you will need to logout or restart your session before running the tool you installed.");
++                .Be(CommonLocalizableStrings.EnvironmentPathLinuxNeedLogout);
+         }
+     }
+ }
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs b/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs
+index ea2a6f1..2306926 100644
+--- a/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs
++++ b/test/Microsoft.DotNet.ShellShim.Tests/OsxEnvironmentPathTests.cs
+@@ -7,6 +7,7 @@
+ using System.Runtime.InteropServices;
+ using FluentAssertions;
+ using Microsoft.DotNet.Configurer;
++using Microsoft.DotNet.Tools;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Xunit;
+@@ -33,12 +34,9 @@ public void GivenEnvironmentAndReporterItCanPrintOutInstructionToAddPath()
+ 
+             // similar to https://code.visualstudio.com/docs/setup/mac
+             fakeReporter.Message.Should().Be(
+-                $"Cannot find the tools executable path. Please ensure /myhome/executable/path is added to your PATH.{Environment.NewLine}" +
+-                $"If you are using bash, You can do this by running the following command:{Environment.NewLine}{Environment.NewLine}" +
+-                $"cat << EOF >> ~/.bash_profile{Environment.NewLine}" +
+-                $"# Add .NET Core SDK tools{Environment.NewLine}" +
+-                $"export PATH=\"$PATH:/myhome/executable/path\"{Environment.NewLine}" +
+-                $"EOF");
++                string.Format(
++                    CommonLocalizableStrings.EnvironmentPathOSXManualInstruction,
++                    "/myhome/executable/path", "/myhome/executable/path"));
+         }
+ 
+         [Theory]
+@@ -79,8 +77,7 @@ public void GivenAddPackageExecutablePathToUserPathJustRunItPrintsInstructionToL
+ 
+             osxEnvironmentPath.PrintAddPathInstructionIfPathDoesNotExist();
+ 
+-            fakeReporter.Message.Should().Be(
+-                "Since you just installed the .NET Core SDK, you will need to reopen terminal before running the tool you installed.");
++            fakeReporter.Message.Should().Be(CommonLocalizableStrings.EnvironmentPathOSXNeedReopen);
+         }
+     }
+ }
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
+index f30923a..0c739f6 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
+@@ -6,6 +6,7 @@
+ using System.IO;
+ using System.Linq;
+ using FluentAssertions;
++using Microsoft.DotNet.Tools;
+ using NuGet.Protocol.Core.Types;
+ using Xunit;
+ 
+@@ -28,7 +29,7 @@ public void GivenMalformedPathItThrows()
+             Action a = () => ToolConfigurationDeserializer.Deserialize("DotnetToolSettingsMalformed.xml");
+             a.ShouldThrow<ToolConfigurationException>()
+                 .And.Message.Should()
+-                .Contain("The tool's settings file is invalid xml");
++                .Contain(string.Format(CommonLocalizableStrings.ToolSettingsInvalidXml, string.Empty));
+         }
+ 
+         [Fact]
+@@ -37,7 +38,7 @@ public void GivenMissingContentItThrows()
+             Action a = () => ToolConfigurationDeserializer.Deserialize("DotnetToolSettingsMissing.xml");
+             a.ShouldThrow<ToolConfigurationException>()
+                 .And.Message.Should()
+-                .Contain("The tool's settings file contains error");
++                .Contain(string.Format(CommonLocalizableStrings.ToolSettingsContainError, string.Empty));
+         }
+ 
+         [Fact]
+@@ -46,7 +47,7 @@ public void GivenInvalidCharAsFileNameItThrows()
+             Action a = () => new ToolConfiguration("na\0me", "my.dll");
+             a.ShouldThrow<ArgumentException>()
+                 .And.Message.Should()
+-                .Contain("Contains one or more invalid characters");
++                .Contain(string.Format(CommonLocalizableStrings.ContainInvalidCharacters, string.Empty));
+         }
+     }
+ }
+diff --git a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+index 67f2eda..17a7042 100644
+--- a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
++++ b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+@@ -39,6 +39,7 @@ public class GivenThatIWantToShowHelpForDotnetCommand : TestBase
+   msbuild          Runs Microsoft Build Engine (MSBuild).
+   vstest           Runs Microsoft Test Execution Command Line Tool.
+   store            Stores the specified assemblies in the runtime store.
++  install          Add item to development environment.
+   help             Show help.
+ 
+ Common options:
+-- 
+2.7.4
+

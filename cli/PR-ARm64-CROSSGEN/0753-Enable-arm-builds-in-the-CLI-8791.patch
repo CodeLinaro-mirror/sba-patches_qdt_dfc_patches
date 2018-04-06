@@ -1,0 +1,445 @@
+From a54f0ffb81ba42108f02adc260650625d55060ac Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Wed, 14 Mar 2018 19:04:25 -0700
+Subject: [PATCH] Enable 'arm' builds in the CLI (#8791)
+
+* First draft enablement of Win-arm and Linux-arm builds for the CLI.
+
+* Fixing a typo
+
+* Disable tests for arm; enable badges and FinalizeBuild for arm.
+
+* Remove the 'Win-arm' leg.
+
+* Update the README
+
+* Update the README [2]
+
+* Update netci.groovy
+
+* Fixing a hard-coded Architecture: 'linux-x64'; removing the LZMA for 'arm'.
+---
+ README.md                                                | 13 ++++++++++---
+ build/BackwardsCompatibilityRuntimes.props               |  8 ++++----
+ build/BuildDefaults.props                                |  1 +
+ build/BuildInfo.targets                                  |  8 +++-----
+ build/BundledRuntimes.props                              | 16 ++++++++--------
+ build/Package.targets                                    | 15 ++++++++++++---
+ build/Publish.targets                                    |  2 +-
+ build/Test.targets                                       |  2 +-
+ build/publish/Badge.targets                              |  2 +-
+ build/publish/RuntimeCoherence.targets                   |  1 +
+ .../dotnet-cli-build/CheckIfAllBuildsHavePublished.cs    |  3 ++-
+ netci.groovy                                             |  7 ++++++-
+ run-build.ps1                                            | 13 ++++++++++---
+ run-build.sh                                             | 13 ++++++++++---
+ src/redist/redist.csproj                                 |  2 +-
+ 15 files changed, 71 insertions(+), 35 deletions(-)
+
+diff --git a/README.md b/README.md
+index b13340f..c8601e1 100644
+--- a/README.md
++++ b/README.md
+@@ -23,9 +23,9 @@ This project has adopted the code of conduct defined by the [Contributor Covenan
+ Build Status
+ ------------
+ 
+-|Windows x64|Windows x86|macOS|Linux x64 Archive|Linux Native Installers|RHEL 6 Archive|Alpine 3.6 Archive|
+-|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
+-|[![][win-x64-build-badge]][win-x64-build]|[![][win-x86-build-badge]][win-x86-build]|[![][osx-build-badge]][osx-build]|[![][linux-build-badge]][linux-build]|[![][linuxnative-build-badge]][linuxnative-build]|[![][rhel6-build-badge]][rhel6-build]|[![][alpine3.6-build-badge]][alpine3.6-build]|
++|Windows x64|Windows x86|macOS|Linux x64 Archive|Linux arm Archive|Linux Native Installers|RHEL 6 Archive|Alpine 3.6 Archive|
++|:------:|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
++|[![][win-x64-build-badge]][win-x64-build]|[![][win-x86-build-badge]][win-x86-build]|[![][osx-build-badge]][osx-build]|[![][linux-build-badge]][linux-build]|[![][linux-arm-build-badge]][linux-arm-build]|[![][linuxnative-build-badge]][linuxnative-build]|[![][rhel6-build-badge]][rhel6-build]|[![][alpine3.6-build-badge]][alpine3.6-build]|
+ 
+ [win-x64-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/6902/badge
+ [win-x64-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=6902
+@@ -39,6 +39,9 @@ Build Status
+ [linux-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/6899/badge
+ [linux-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=6899
+ 
++[linux-arm-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/8721/badge
++[linux-arm-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=8721
++
+ [linuxnative-build-badge]: https://devdiv.visualstudio.com/_apis/public/build/definitions/0bdbc590-a062-4c3f-b0f6-9383f67865ee/7254/badge
+ [linuxnative-build]: https://devdiv.visualstudio.com/DevDiv/_build?_a=completed&definitionId=7254
+ 
+@@ -65,6 +68,7 @@ To download the .NET Core runtime **without** the SDK, visit https://github.com/
+ | **Windows x86** | [Installer][win-x86-installer] - [Checksum][win-x86-installer-checksum]<br>[zip][win-x86-zip] - [Checksum][win-x86-zip-checksum] |
+ | **macOS** | [Installer][osx-installer] - [Checksum][osx-installer-checksum]<br>[tar.gz][osx-targz] - [Checksum][osx-targz-checksum] |
+ | **Linux x64** | [DEB Installer][linux-DEB-installer] - [Checksum][linux-DEB-installer-checksum]<br>[RPM Installer][linux-RPM-installer] - [Checksum][linux-RPM-installer-checksum]<br>_see installer note below_<sup>1</sup><br>[tar.gz][linux-targz] - [Checksum][linux-targz-checksum] |
++| **Linux arm** | [tar.gz][linux-arm-targz] - [Checksum][linux-arm-targz-checksum] |
+ | **RHEL 6** | [tar.gz][rhel-6-targz] - [Checksum][rhel-6-targz-checksum] |
+ | **Alpine 3.6** | [tar.gz][alpine-3.6-targz] - [Checksum][alpine-3.6-targz-checksum] |
+ 
+@@ -100,6 +104,9 @@ Reference notes:
+ [linux-targz]: https://dotnetcli.blob.core.windows.net/dotnet/Sdk/master/dotnet-sdk-latest-linux-x64.tar.gz
+ [linux-targz-checksum]: https://dotnetclichecksums.blob.core.windows.net/dotnet/Sdk/master/dotnet-sdk-latest-linux-x64.tar.gz.sha
+ 
++[linux-arm-targz]: https://dotnetcli.blob.core.windows.net/dotnet/Sdk/master/dotnet-sdk-latest-linux-arm.tar.gz
++[linux-arm-targz-checksum]: https://dotnetclichecksums.blob.core.windows.net/dotnet/Sdk/master/dotnet-sdk-latest-linux-arm.tar.gz.sha
++
+ [linux-DEB-installer]: https://dotnetcli.blob.core.windows.net/dotnet/Sdk/master/dotnet-sdk-latest-x64.deb
+ [linux-DEB-installer-checksum]: https://dotnetclichecksums.blob.core.windows.net/dotnet/Sdk/master/dotnet-sdk-latest-x64.deb.sha
+ 
+diff --git a/build/BackwardsCompatibilityRuntimes.props b/build/BackwardsCompatibilityRuntimes.props
+index 789b0a2..6f612ac 100644
+--- a/build/BackwardsCompatibilityRuntimes.props
++++ b/build/BackwardsCompatibilityRuntimes.props
+@@ -25,7 +25,7 @@
+ 
+   <ItemGroup Condition=" '$(IncludeSharedFrameworksForBackwardsCompatibilityTests)' == 'true' ">
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive"
+-                             Condition="!Exists('$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)')">
++                             Condition="!Exists('$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)') And !$(Architecture.StartsWith('arm'))">
+       <Url>$(BackwardsCompatibility110SharedFrameworkArchiveBlobRootUrl)/$(BackwardsCompatibility110CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)</DownloadFileName>
+       <ExtractDestination>$(BackwardsCompatibleSharedFrameworksPublishDirectory)</ExtractDestination>
+@@ -34,21 +34,21 @@
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile"
+-                             Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)') And '$(OSName)' != 'linux'">
++                             Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)') And '$(OSName)' != 'linux' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedFrameworkVersion)/$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedSharedHostInstallerFile"
+-                             Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)') And '$(OSName)' != 'linux'">
++                             Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)') And '$(OSName)' != 'linux' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedHostVersion)/$(BackwardsCompatibility110DownloadedSharedHostInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)</DownloadFileName>
+       <ExtractDestintation></ExtractDestintation>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedHostFxrInstallerFile"
+-                             Condition="!Exists('$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)') And '$(OSName)' != 'linux'">
++                             Condition="!Exists('$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)') And '$(OSName)' != 'linux' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110HostFxrVersion)/$(BackwardsCompatibility110DownloadedHostFxrInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)</DownloadFileName>
+       <ExtractDestintation></ExtractDestintation>
+diff --git a/build/BuildDefaults.props b/build/BuildDefaults.props
+index 6f3109c..87b1a3a 100644
+--- a/build/BuildDefaults.props
++++ b/build/BuildDefaults.props
+@@ -2,6 +2,7 @@
+   <PropertyGroup>
+     <CLITargets Condition=" '$(CLITargets)' == '' ">Prepare;Compile;Test;Package;Publish</CLITargets>
+     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
++    <IncludeNuGetPackageArchive Condition=" $(Architecture.StartsWith('arm')) ">false</IncludeNuGetPackageArchive>
+     <IncludeNuGetPackageArchive Condition=" '$(IncludeNuGetPackageArchive)' == '' ">true</IncludeNuGetPackageArchive>
+     <SkipBuildingInstallers Condition=" '$(SkipBuildingInstallers)' == '' AND ($(Rid.StartsWith('rhel.6')) OR $(Rid.StartsWith('alpine.3.6')))">true</SkipBuildingInstallers>
+     <SkipBuildingInstallers Condition=" '$(SkipBuildingInstallers)' == '' ">false</SkipBuildingInstallers>
+diff --git a/build/BuildInfo.targets b/build/BuildInfo.targets
+index 6abd51f..039dc3b 100644
+--- a/build/BuildInfo.targets
++++ b/build/BuildInfo.targets
+@@ -10,16 +10,14 @@
+ 
+     <PropertyGroup>
+       <IsLinux Condition = " '$(HostOSName)' != 'win' AND '$(HostOSName)' != 'osx' ">True</IsLinux>
+-      <Rid Condition=" '$(Rid)' == '' AND '$(IsLinux)' != 'True' ">$(HostRid)</Rid>
+-      <Architecture Condition=" '$(Architecture)' == '' AND '$(IsLinux)' != 'True' ">x64</Architecture>
+       <OSName Condition=" '$(OSName)' == '' AND '$(IsLinux)' != 'True' ">$(HostOSName)</OSName>
+       <OSPlatform Condition=" '$(OSPlatform)' == '' AND '$(IsLinux)' != 'True' ">$(HostOSPlatform)</OSPlatform>
+-
+-      <Rid Condition=" '$(Rid)' == '' AND '$(IsLinux)' == 'True' ">linux-x64</Rid>
+-      <Architecture Condition=" '$(Architecture)' == '' AND '$(IsLinux)' == 'True' ">x64</Architecture>
+       <OSName Condition=" '$(OSName)' == '' AND '$(IsLinux)' == 'True' ">linux</OSName>
+       <OSPlatform Condition=" '$(OSPlatform)' == '' AND '$(IsLinux)' == 'True' ">linux</OSPlatform>
+ 
++      <Architecture Condition=" '$(Architecture)' == '' ">x64</Architecture>
++      <Rid Condition=" '$(Rid)' == '' ">$(OSName)-$(Architecture)</Rid>
++
+       <BuildInfoPropsContent>
+ &lt;Project ToolsVersion=&quot;15.0&quot; xmlns=&quot;http://schemas.microsoft.com/developer/msbuild/2003&quot;&gt;
+     &lt;PropertyGroup&gt;
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index 9738b73..b875d97 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -25,7 +25,7 @@
+ 
+     <!-- Use the portable "linux-x64" Rid when downloading Linux shared framework compressed file. -->
+     <SharedFrameworkRid>$(CoreSetupRid)</SharedFrameworkRid>
+-    <SharedFrameworkRid Condition=" '$(UsePortableLinuxSharedFramework)' == 'true' ">linux-x64</SharedFrameworkRid>
++    <SharedFrameworkRid Condition=" '$(UsePortableLinuxSharedFramework)' == 'true' ">linux-$(Architecture)</SharedFrameworkRid>
+     <CombinedFrameworkHostCompressedFileName>dotnet-runtime-$(MicrosoftNETCoreAppPackageVersion)-$(SharedFrameworkRid)$(ArchiveExtension)</CombinedFrameworkHostCompressedFileName>
+ 
+     <AspNetCoreSharedFxInstallerRid>$(SharedFrameworkRid)</AspNetCoreSharedFxInstallerRid>
+@@ -56,7 +56,7 @@
+ 
+   <ItemGroup>
+     <_DownloadAndExtractItem Include="AspNetCoreSharedFxArchiveFile"
+-                             Condition="!Exists('$(AspNetCoreSharedFxArchiveFile)')">
++                             Condition="!Exists('$(AspNetCoreSharedFxArchiveFile)') And !$(Architecture.StartsWith('arm'))">
+       <Url>$(AspNetCoreSharedFxRootUrl)$(AspNetCoreVersion)/$(AspNetCoreSharedFxArchiveFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreSharedFxArchiveFile)</DownloadFileName>
+       <ExtractDestination>$(AspNetCoreSharedFxPublishDirectory)</ExtractDestination>
+@@ -70,42 +70,42 @@
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedRuntimeDepsInstallerFile"
+-                         Condition="('$(IsDebianBaseDistro)' == 'true' OR '$(IsRPMBasedDistro)' == 'true') And '$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedRuntimeDepsInstallerFile)') And '$(InstallerExtension)' != ''">
++                         Condition="('$(IsDebianBaseDistro)' == 'true' OR '$(IsRPMBasedDistro)' == 'true') And '$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedRuntimeDepsInstallerFile)') And '$(InstallerExtension)' != '' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(DownloadedRuntimeDepsInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedRuntimeDepsInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedFrameworkInstallerFile"
+-                             Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedFrameworkInstallerFile)') And '$(InstallerExtension)' != ''">
++                             Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedFrameworkInstallerFile)') And '$(InstallerExtension)' != '' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedHostInstallerFile"
+-                             Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedHostInstallerFile)') And '$(InstallerExtension)' != ''">
++                             Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedHostInstallerFile)') And '$(InstallerExtension)' != '' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(CoreSetupRootUrl)$(SharedHostVersion)/$(DownloadedSharedHostInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedHostInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedHostFxrInstallerFile"
+-                             Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedHostFxrInstallerFile)') And '$(InstallerExtension)' != ''">
++                             Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedHostFxrInstallerFile)') And '$(InstallerExtension)' != '' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(CoreSetupRootUrl)$(HostFxrVersion)/$(DownloadedHostFxrInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedHostFxrInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedAspNetCoreSharedFxInstallerFile"
+-                            Condition="'$(SkipBuildingInstallers)' != 'true' AND '$(DownloadedAspNetCoreSharedFxInstallerFile)' != '' AND !Exists($(DownloadedAspNetCoreSharedFxInstallerFile)) And '$(InstallerExtension)' != ''">
++                            Condition="'$(SkipBuildingInstallers)' != 'true' AND '$(DownloadedAspNetCoreSharedFxInstallerFile)' != '' AND !Exists($(DownloadedAspNetCoreSharedFxInstallerFile)) And '$(InstallerExtension)' != '' And !$(Architecture.StartsWith('arm'))">
+       <Url>$(AspNetCoreSharedFxRootUrl)$(AspNetCoreVersion)/$(DownloadedAspNetCoreSharedFxInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedAspNetCoreSharedFxInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="AspNetCoreSharedFxBaseRuntimeVersionFile"
+-                           Condition="!Exists('$(AspNetCoreSharedFxBaseRuntimeVersionFile)')">
++                           Condition="!Exists('$(AspNetCoreSharedFxBaseRuntimeVersionFile)') And !$(Architecture.StartsWith('arm'))">
+       <Url>$(AspNetCoreSharedFxRootUrl)$(AspNetCoreVersion)/$(AspNetCoreSharedFxBaseRuntimeVersionFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreSharedFxBaseRuntimeVersionFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+diff --git a/build/Package.targets b/build/Package.targets
+index eef514f..be69f3a 100644
+--- a/build/Package.targets
++++ b/build/Package.targets
+@@ -10,8 +10,13 @@
+   <Import Project="$(MSBuildThisFileDirectory)/package/CopySandBoxPackageOut.targets" />
+ 
+   <Target Name="GenerateInstallers"
+-          Condition=" '$(SkipBuildingInstallers)' != 'true' "
+-          DependsOnTargets="Prepare;Layout;GeneratePkgs;GenerateDebs;GenerateMsis;GenerateRpms" />
++          Condition=" '$(SkipBuildingInstallers)' != 'true' And !$(Architecture.StartsWith('arm')) "
++          DependsOnTargets="Prepare;
++                            Layout;
++                            GeneratePkgs;
++                            GenerateDebs;
++                            GenerateMsis;
++                            GenerateRpms" />
+ 
+   <Target Name="Package"
+           DependsOnTargets="BuildDotnetCliBuildFramework;
+@@ -22,6 +27,10 @@
+                             GenerateInstallers" />
+ 
+   <Target Name="GenerateInstallersAndCopyOutOfSandBox"
+-          DependsOnTargets="SandBoxPrepare;Layout;GenerateDebs;GenerateRpms;CopySandBoxPackageOut" />
++          DependsOnTargets="SandBoxPrepare;
++                            Layout;
++                            GenerateDebs;
++                            GenerateRpms;
++                            CopySandBoxPackageOut" />
+ 
+ </Project>
+diff --git a/build/Publish.targets b/build/Publish.targets
+index d643884..ebdddf1 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -66,7 +66,7 @@
+     <ItemGroup>
+       <CliVersionBadgeToUpload Include="$(VersionBadge)" />
+       <CliVersionBadgeToUpload Include="$(CoherentBadge)"
+-              Condition=" '$(Coherent)' == 'true' " />
++              Condition=" '$(Coherent)' == 'true' And !$(Architecture.StartsWith('arm')) " />
+     </ItemGroup>
+ 
+     <ItemGroup>
+diff --git a/build/Test.targets b/build/Test.targets
+index 388a2e1..52b74f9 100644
+--- a/build/Test.targets
++++ b/build/Test.targets
+@@ -13,7 +13,7 @@
+   </PropertyGroup>
+ 
+   <Target Name="Test"
+-          Condition=" '$(CLIBUILD_SKIP_TESTS)' != 'true' "
++          Condition=" '$(CLIBUILD_SKIP_TESTS)' != 'true' And !$(Architecture.StartsWith('arm')) "
+           DependsOnTargets="TestsForBuildItself;BuildTests;">
+ 
+     <!-- Make ure the test packages directory exists so that it's not an error to have it as a package source -->
+diff --git a/build/publish/Badge.targets b/build/publish/Badge.targets
+index 1e110eb..3432446 100644
+--- a/build/publish/Badge.targets
++++ b/build/publish/Badge.targets
+@@ -17,7 +17,7 @@
+ 
+   <Target Name="GenerateCoherentBadge"
+           DependsOnTargets="Init; EvaluateRuntimeCoherence"
+-          Condition=" '$(Coherent)' == 'true' ">
++          Condition=" '$(Coherent)' == 'true' And !$(Architecture.StartsWith('arm')) ">
+     <Message Text="$(CoherentBadge)"  />
+ 
+     <ReplaceFileContents
+diff --git a/build/publish/RuntimeCoherence.targets b/build/publish/RuntimeCoherence.targets
+index 474c206..4fb8f4d 100644
+--- a/build/publish/RuntimeCoherence.targets
++++ b/build/publish/RuntimeCoherence.targets
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <Target Name="EvaluateRuntimeCoherence"
++          Condition="!$(Architecture.StartsWith('arm'))"
+           DependsOnTargets="ReadAspNetCoreSharedRuntimeVersionFile;
+                             CompareRuntimeVersions" />
+ 
+diff --git a/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs b/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
+index 8b0df65..f6045cb 100644
+--- a/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
++++ b/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
+@@ -55,7 +55,8 @@ public override bool Execute()
+                 { "linux_x64", false },
+                 { "rhel.6_x64", false },
+                 { "alpine.3.6_x64", false },
+-                { "all_linux_distros_native_installer", false}
++                { "all_linux_distros_native_installer", false},
++                { "linux_arm", false}
+             };
+ 
+             if (!badges.ContainsKey(VersionBadgeMoniker))
+diff --git a/netci.groovy b/netci.groovy
+index d8cec39..74da785 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -9,7 +9,7 @@ def project = GithubProject
+ def branch = GithubBranchName
+ def isPR = true
+ 
+-def platformList = ['Linux:x64:Release', 'Debian8.2:x64:Debug', 'Ubuntu:x64:Release', 'Ubuntu16.04:x64:Debug', 'OSX10.12:x64:Release', 'Windows_NT:x64:Release', 'Windows_NT:x86:Debug', 'Windows_NT_ES:x64:Debug', 'RHEL7.2:x64:Release', 'CentOS7.1:x64:Debug', 'RHEL6:x64:Debug', 'Alpine3.6:x64:Debug']
++def platformList = ['Linux:x64:Release', 'Debian8.2:x64:Debug', 'Ubuntu:x64:Release', 'Ubuntu16.04:x64:Debug', 'OSX10.12:x64:Release', 'Windows_NT:x64:Release', 'Windows_NT:x86:Debug', 'Windows_NT_ES:x64:Debug', 'RHEL7.2:x64:Release', 'CentOS7.1:x64:Debug', 'RHEL6:x64:Debug', 'Alpine3.6:x64:Debug', 'Linux:arm:Debug']
+ 
+ def static getBuildJobName(def configuration, def os, def architecture) {
+     return configuration.toLowerCase() + '_' + os.toLowerCase() + '_' + architecture.toLowerCase()
+@@ -44,8 +44,13 @@ set DOTNET_CLI_UI_LANGUAGE=es
+     }
+     else if (os == 'Linux') {
+         osUsedForMachineAffinity = 'Ubuntu16.04';
++        if (architecture == 'arm') {
++            buildCommand = "./build.sh --linux-portable --skip-prereqs --architecture ${architecture} --configuration ${configuration} --targets Default /p:CLIBUILD_SKIP_TESTS=true"
++        }
++        else {
+             buildCommand = "./build.sh --linux-portable --skip-prereqs --configuration ${configuration} --targets Default"
+         }
++    }
+     else if (os == 'RHEL6') {
+         osUsedForMachineAffinity = 'Ubuntu16.04';
+         buildCommand = "./build.sh --skip-prereqs --configuration ${configuration} --runtime-id rhel.6-x64 --docker rhel.6 --targets Default"
+diff --git a/run-build.ps1 b/run-build.ps1
+index c92b91b..5698721 100644
+--- a/run-build.ps1
++++ b/run-build.ps1
+@@ -20,7 +20,7 @@ if($Help)
+     Write-Output ""
+     Write-Output "Options:"
+     Write-Output "  -Configuration <CONFIGURATION>     Build the specified Configuration (Debug or Release, default: Debug)"
+-    Write-Output "  -Architecture <ARCHITECTURE>       Build the specified architecture (x64 or x86 (supported only on Windows), default: x64)"
++    Write-Output "  -Architecture <ARCHITECTURE>       Build the specified architecture (x64, x86, or arm , default: x64)"
+     Write-Output "  -NoPackage                         Skip packaging targets"
+     Write-Output "  -NoBuild                           Skip building the product"
+     Write-Output "  -Help                              Display this help message"
+@@ -82,8 +82,15 @@ $env:VSTEST_TRACE_BUILD=1
+ # install a stage0
+ $dotnetInstallPath = Join-Path $RepoRoot "scripts\obtain\dotnet-install.ps1"
+ 
+-Write-Output "$dotnetInstallPath -version ""2.2.0-preview1-007799"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
+-Invoke-Expression "$dotnetInstallPath -version ""2.2.0-preview1-007799"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
++$InstallArchitecture = $Architecture
++if($Architecture.StartsWith("arm", [StringComparison]::OrdinalIgnoreCase))
++{
++    $InstallArchitecture = "x64"
++}
++
++Write-Output "$dotnetInstallPath -version ""2.2.0-preview1-007799"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$InstallArchitecture"""
++Invoke-Expression "$dotnetInstallPath -version ""2.2.0-preview1-007799"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$InstallArchitecture"""
++
+ if ($LastExitCode -ne 0)
+ {
+     Write-Output "The .NET CLI installation failed with exit code $LastExitCode"
+diff --git a/run-build.sh b/run-build.sh
+index 7d383f8..9ebba82 100755
+--- a/run-build.sh
++++ b/run-build.sh
+@@ -96,7 +96,7 @@ while [[ $# > 0 ]]; do
+             ;;
+         --linux-portable)
+             LINUX_PORTABLE_INSTALL_ARGS="--runtime-id linux-x64"
+-            CUSTOM_BUILD_ARGS="/p:Rid=\"linux-x64\" /p:OSName=\"linux\" /p:IslinuxPortable=\"true\""
++            CUSTOM_BUILD_ARGS="/p:OSName=\"linux\" /p:IslinuxPortable=\"true\""
+             ;;
+         --stage0)
+             STAGE0_SOURCE_DIR=$2
+@@ -107,7 +107,7 @@ while [[ $# > 0 ]]; do
+             echo ""
+             echo "Options:"
+             echo "  --configuration <CONFIGURATION>     Build the specified Configuration (Debug or Release, default: Debug)"
+-            echo "  --architecture <ARCHITECTURE>       Build the specified architecture (x64 or x86 (supported only on Windows), default: x64)"
++            echo "  --architecture <ARCHITECTURE>       Build the specified architecture (x64 or arm , default: x64)"
+             echo "  --skip-prereqs                      Skip checks for pre-reqs in dotnet_install"
+             echo "  --nopackage                         Skip packaging targets"
+             echo "  --nobuild                           Skip building, showing the command that would be used to build"
+@@ -140,6 +140,7 @@ done
+ [ -z "$DOTNET_INSTALL_DIR" ] && export DOTNET_INSTALL_DIR=$REPOROOT/.dotnet_stage0/$ARCHITECTURE
+ [ -d "$DOTNET_INSTALL_DIR" ] || mkdir -p $DOTNET_INSTALL_DIR
+ 
++# Disable first run since we want to control all package sources
+ export DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+ 
+ # Enable verbose VS Test Console logging
+@@ -151,8 +152,14 @@ export VSTEST_TRACE_BUILD=1
+ export DOTNET_MULTILEVEL_LOOKUP=0
+ 
+ # Install a stage 0
++INSTALL_ARCHITECTURE=$ARCHITECTURE
++archlower="$(echo $ARCHITECTURE | awk '{print tolower($0)}')"
++if [[ $archlower == 'arm'* ]]; then
++    INSTALL_ARCHITECTURE="x64"
++fi
++
+ if [ "$STAGE0_SOURCE_DIR" == "" ]; then
+-    (set -x ; "$REPOROOT/scripts/obtain/dotnet-install.sh" --version "2.2.0-preview1-007799" --install-dir "$DOTNET_INSTALL_DIR" --architecture "$ARCHITECTURE" $LINUX_PORTABLE_INSTALL_ARGS)
++    (set -x ; "$REPOROOT/scripts/obtain/dotnet-install.sh" --version "2.2.0-preview1-007799" --install-dir "$DOTNET_INSTALL_DIR" --architecture "$INSTALL_ARCHITECTURE" $LINUX_PORTABLE_INSTALL_ARGS)
+ else
+     echo "Copying bootstrap cli from $STAGE0_SOURCE_DIR"
+     cp -r $STAGE0_SOURCE_DIR/* "$DOTNET_INSTALL_DIR"
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index b86cde0..e0da5bd 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -218,7 +218,7 @@
+   </Target>
+ 
+   <Target Name="CrossgenPublishDir"
+-          Condition=" '$(DISABLE_CROSSGEN)' == '' "
++          Condition=" '$(DISABLE_CROSSGEN)' == '' And !$(Architecture.StartsWith('arm')) "
+           AfterTargets="PublishSdks">
+     <ItemGroup>
+       <RoslynFiles Include="$(PublishDir)Roslyn\bincore\**\*" />
+-- 
+2.7.4
+

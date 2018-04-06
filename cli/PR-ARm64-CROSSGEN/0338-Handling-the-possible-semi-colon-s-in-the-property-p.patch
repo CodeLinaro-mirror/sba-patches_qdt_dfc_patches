@@ -1,0 +1,50 @@
+From ae5e396f94180c843619ae797281dde7b976c324 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Tue, 28 Nov 2017 17:39:35 -0800
+Subject: [PATCH] Handling the possible semi-colon(s) in the property
+ parameters.
+
+---
+ build.cmd     | 2 +-
+ run-build.ps1 | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/build.cmd b/build.cmd
+index ce68143..da03a8b 100644
+--- a/build.cmd
++++ b/build.cmd
+@@ -3,5 +3,5 @@
+ REM Copyright (c) .NET Foundation and contributors. All rights reserved.
+ REM Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+-powershell -ExecutionPolicy Bypass -NoProfile -NoLogo -Command "& \"%~dp0run-build.ps1\" %*; exit $LastExitCode;"
++powershell -ExecutionPolicy Bypass -NoProfile -NoLogo -Command "& \"%~dp0run-build.ps1\" '%*'; exit $LastExitCode;"
+ if %errorlevel% neq 0 exit /b %errorlevel%
+diff --git a/run-build.ps1 b/run-build.ps1
+index 510f953..366267f 100644
+--- a/run-build.ps1
++++ b/run-build.ps1
+@@ -80,16 +80,16 @@ $env:VSTEST_TRACE_BUILD=1
+ # install a stage0
+ $dotnetInstallPath = Join-Path $RepoRoot "scripts\obtain\dotnet-install.ps1"
+ 
+-Write-Output "$dotnetInstallPath -Channel ""release/2.0.0"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
+-Invoke-Expression "$dotnetInstallPath -Channel ""release/2.0.0"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
++Write-Output "$dotnetInstallPath -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"" -Channel ""release/2.0.0"""
++Invoke-Expression "$dotnetInstallPath -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"" -Channel ""release/2.0.0"""
+ if ($LastExitCode -ne 0)
+ {
+     Write-Output "The .NET CLI installation failed with exit code $LastExitCode"
+     exit $LastExitCode
+ }
+ 
+-Write-Output "$dotnetInstallPath -Channel ""master"" -InstallDir $env:DOTNET_INSTALL_DIR_PJ -Architecture ""$Architecture"" -Version 1.0.0-preview2-1-003177"
+-Invoke-Expression "$dotnetInstallPath -Channel ""master"" -InstallDir $env:DOTNET_INSTALL_DIR_PJ -Architecture ""$Architecture"" -Version 1.0.0-preview2-1-003177"
++Write-Output "$dotnetInstallPath -InstallDir $env:DOTNET_INSTALL_DIR_PJ -Architecture ""$Architecture"" -Version 1.0.0-preview2-1-003177"
++Invoke-Expression "$dotnetInstallPath -InstallDir $env:DOTNET_INSTALL_DIR_PJ -Architecture ""$Architecture"" -Version 1.0.0-preview2-1-003177"
+ if ($LastExitCode -ne 0)
+ {
+     Write-Output "The .NET CLI installation failed with exit code $LastExitCode"
+-- 
+2.7.4
+

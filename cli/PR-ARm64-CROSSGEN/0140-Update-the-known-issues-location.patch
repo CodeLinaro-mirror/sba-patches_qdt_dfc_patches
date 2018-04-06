@@ -1,0 +1,25 @@
+From c43b2b82676ff171d4dfb8eddfa2f5208780792b Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Tue, 3 Oct 2017 10:13:22 -0700
+Subject: [PATCH] Update the known issues location
+
+---
+ Documentation/README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Documentation/README.md b/Documentation/README.md
+index 94edbb4..9d211c0 100644
+--- a/Documentation/README.md
++++ b/Documentation/README.md
+@@ -16,7 +16,7 @@ Documents Index
+ 
+ ## Troubleshooting and issues reporting
+ 
+-- [CLI Known Issues](https://github.com/dotnet/core/blob/master/cli/known-issues.md)
++- [CLI Known Issues](https://github.com/dotnet/core/blob/master/release-notes/2.0/2.0.0-known-issues.md)
+ - [Filing migration issues](migration-issues.md)
+ 
+ ## Specifications
+-- 
+2.7.4
+

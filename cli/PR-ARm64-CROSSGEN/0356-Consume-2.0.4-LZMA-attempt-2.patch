@@ -1,0 +1,25 @@
+From 9d391355f8d5604c5d4b82dc2a0156fa74730cf4 Mon Sep 17 00:00:00 2001
+From: John Luo <jt.luo@mail.utoronto.ca>
+Date: Fri, 1 Dec 2017 10:54:49 -0800
+Subject: [PATCH] Consume 2.0.4 LZMA attempt 2
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 6ced1de..dc88a8f 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -41,7 +41,7 @@
+     <AspNetCoreBranchName>2.0.3</AspNetCoreBranchName>
+     <AspNetCoreRelease>rtm</AspNetCoreRelease>
+     <AspNetCoreVersion>2.0.3</AspNetCoreVersion>
+-    <AspNetCoreRuntimePackageTimestamp>126</AspNetCoreRuntimePackageTimestamp>
++    <AspNetCoreRuntimePackageTimestamp>127</AspNetCoreRuntimePackageTimestamp>
+ 
+     <AspNetCoreRuntimePackageBrandName>aspnetcore-store</AspNetCoreRuntimePackageBrandName>
+     <AspNetCoreVersionAndRelease>$(AspNetCoreVersion)-$(AspNetCoreRelease)</AspNetCoreVersionAndRelease>
+-- 
+2.7.4
+

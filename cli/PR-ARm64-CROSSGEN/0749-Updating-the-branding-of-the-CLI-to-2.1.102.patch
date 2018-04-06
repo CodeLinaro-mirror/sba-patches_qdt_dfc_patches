@@ -1,0 +1,248 @@
+From 80978d689b90e9c5967f53288837bfc08cd4478d Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Tue, 13 Mar 2018 18:05:41 -0700
+Subject: [PATCH] Updating the branding of the CLI to 2.1.102.
+
+---
+ build/Branding.props                                         | 2 +-
+ build/Version.props                                          | 2 +-
+ packaging/osx/clisdk/resources/cs.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/de.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/en.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/es.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/fr.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/it.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/ja.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/ko.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/pl.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/pt-br.lproj/conclusion.html   | 2 +-
+ packaging/osx/clisdk/resources/ru.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/tr.lproj/conclusion.html      | 2 +-
+ packaging/osx/clisdk/resources/zh-hans.lproj/conclusion.html | 2 +-
+ packaging/osx/clisdk/resources/zh-hant.lproj/conclusion.html | 2 +-
+ packaging/windows/clisdk/bundle.wxl                          | 2 +-
+ 17 files changed, 17 insertions(+), 17 deletions(-)
+
+diff --git a/build/Branding.props b/build/Branding.props
+index 0efef39..9aca261 100644
+--- a/build/Branding.props
++++ b/build/Branding.props
+@@ -1,6 +1,6 @@
+ <Project ToolsVersion="14.0">
+   <PropertyGroup>
+-    <SdkBrandName>Microsoft .NET Core SDK - 2.1.101</SdkBrandName>
++    <SdkBrandName>Microsoft .NET Core SDK - 2.1.102</SdkBrandName>
+     <MSBuildExtensionsBrandName>.NET Standard Support for Visual Studio 2015</MSBuildExtensionsBrandName>
+     <SharedFrameworkBrandName>Microsoft .NET Core Runtime - 2.0.6</SharedFrameworkBrandName>
+     <SharedHostBrandName>Microsoft .NET Core Host - 2.0.1</SharedHostBrandName>
+diff --git a/build/Version.props b/build/Version.props
+index 0c53298..d6c9dad 100644
+--- a/build/Version.props
++++ b/build/Version.props
+@@ -2,7 +2,7 @@
+   <PropertyGroup>
+     <VersionMajor>2</VersionMajor>
+     <VersionMinor>1</VersionMinor>
+-    <VersionPatch>101</VersionPatch>
++    <VersionPatch>102</VersionPatch>
+     <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">preview</ReleaseSuffix>
+ 
+     <CliVersionPrefix>$(VersionMajor).$(VersionMinor).$(VersionPatch)-$(ReleaseSuffix)</CliVersionPrefix>
+diff --git a/packaging/osx/clisdk/resources/cs.lproj/conclusion.html b/packaging/osx/clisdk/resources/cs.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/cs.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/cs.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/de.lproj/conclusion.html b/packaging/osx/clisdk/resources/de.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/de.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/de.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/en.lproj/conclusion.html b/packaging/osx/clisdk/resources/en.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/en.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/en.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/es.lproj/conclusion.html b/packaging/osx/clisdk/resources/es.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/es.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/es.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/fr.lproj/conclusion.html b/packaging/osx/clisdk/resources/fr.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/fr.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/fr.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/it.lproj/conclusion.html b/packaging/osx/clisdk/resources/it.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/it.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/it.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/ja.lproj/conclusion.html b/packaging/osx/clisdk/resources/ja.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/ja.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/ja.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/ko.lproj/conclusion.html b/packaging/osx/clisdk/resources/ko.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/ko.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/ko.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/pl.lproj/conclusion.html b/packaging/osx/clisdk/resources/pl.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/pl.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/pl.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/pt-br.lproj/conclusion.html b/packaging/osx/clisdk/resources/pt-br.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/pt-br.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/pt-br.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/ru.lproj/conclusion.html b/packaging/osx/clisdk/resources/ru.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/ru.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/ru.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/tr.lproj/conclusion.html b/packaging/osx/clisdk/resources/tr.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/tr.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/tr.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/zh-hans.lproj/conclusion.html b/packaging/osx/clisdk/resources/zh-hans.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/zh-hans.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/zh-hans.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/osx/clisdk/resources/zh-hant.lproj/conclusion.html b/packaging/osx/clisdk/resources/zh-hant.lproj/conclusion.html
+index 152269d..9d1002b 100644
+--- a/packaging/osx/clisdk/resources/zh-hant.lproj/conclusion.html
++++ b/packaging/osx/clisdk/resources/zh-hant.lproj/conclusion.html
+@@ -7,7 +7,7 @@
+         <div align="left" style="font-family: Helvetica;padding-left:10px">
+             <p>The following was installed at /usr/local/share/dotnet</h2>
+                 <ul>
+-                    <li>.NET Core SDK 2.1.101</li>
++                    <li>.NET Core SDK 2.1.102</li>
+                     <li>.NET Core Runtime 2.0.6</li>
+                     <li>Runtime Package Store</li>
+                 </ul>
+diff --git a/packaging/windows/clisdk/bundle.wxl b/packaging/windows/clisdk/bundle.wxl
+index ec6a3d7..70007ca 100644
+--- a/packaging/windows/clisdk/bundle.wxl
++++ b/packaging/windows/clisdk/bundle.wxl
+@@ -50,7 +50,7 @@
+   <String Id="FirstTimeWelcomeMessage">The installation was successful
+ 
+ The following were installed at [DOTNETHOME]
+-    • .NET Core SDK 2.1.101
++    • .NET Core SDK 2.1.102
+     • .NET Core Runtime 2.0.6
+     • Runtime Package Store
+ 
+-- 
+2.7.4
+

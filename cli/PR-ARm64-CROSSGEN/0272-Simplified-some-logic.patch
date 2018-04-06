@@ -1,0 +1,35 @@
+From ef22bb23fcd133af1e1d6a7a9f0cf8d0a3654e75 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Thu, 9 Nov 2017 12:17:25 -0800
+Subject: [PATCH] Simplified some logic.
+
+---
+ build/publish/PublishNupkgToTransportFeed.targets | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/build/publish/PublishNupkgToTransportFeed.targets b/build/publish/PublishNupkgToTransportFeed.targets
+index 82fd283..c610edc 100644
+--- a/build/publish/PublishNupkgToTransportFeed.targets
++++ b/build/publish/PublishNupkgToTransportFeed.targets
+@@ -11,17 +11,13 @@
+     <NupkgsForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.MSBuildSdkResolver.*.nupkg" />
+   </ItemGroup>
+ 
+-  <PropertyGroup>
+-    <ExpectedFeedUrl>$(TransportFeedExpectedURL)</ExpectedFeedUrl>
+-  </PropertyGroup>
+-
+   <Target Name="PublishNupkgToTransportFeed" Condition=" '$(PUBLISH_NUPKG_TO_TRANSPORT_FEED)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' " >
+     <Error Condition="'$(TransportFeedCloudDropAccessToken)' == ''" Text="Missing property TransportFeedCloudDropAccessToken." />
+     <Error Condition="'$(TransportFeedExpectedURL)' == ''" Text="Missing property TransportFeedExpectedURL." />
+     
+     <Message Text="Publish NuPkgs to Transport feed started" />
+     <PushToBlobFeed AccountKey="$(TransportFeedCloudDropAccessToken)"
+-                ExpectedFeedUrl="$(ExpectedFeedUrl)"
++                ExpectedFeedUrl="$(TransportFeedExpectedURL)"
+                 ItemsToPush="@(NupkgsForPublishing)"
+                 Overwrite="false" />
+   </Target>
+-- 
+2.7.4
+

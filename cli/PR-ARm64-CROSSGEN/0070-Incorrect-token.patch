@@ -1,0 +1,25 @@
+From 6a76bb8396ff4d52021356f0db1f6f09da8c120a Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 6 Sep 2017 08:53:01 -0700
+Subject: [PATCH] Incorrect token.
+
+---
+ build/package/Installer.RPM.targets | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index 84aa768..4bf2a10 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -239,7 +239,7 @@
+                    ToolPath="$(RpmInstalledDirectory)" />
+ 
+     <DotNetTest ProjectPath="$(EndToEndTestProject)"
+-                EnvironmentVariables="@(TestSdkDebTaskEnvironmentVariables)"
++                EnvironmentVariables="@(TestSdkRpmTaskEnvironmentVariables)"
+                 ToolPath="$(RpmInstalledDirectory)" />
+ 
+     <!-- Clean up Packages -->
+-- 
+2.7.4
+

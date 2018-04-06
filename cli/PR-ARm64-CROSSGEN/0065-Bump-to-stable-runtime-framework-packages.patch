@@ -1,0 +1,25 @@
+From 85344522741c4be25e4e53acd888141f23e2394f Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Tue, 5 Sep 2017 13:28:02 -0700
+Subject: [PATCH] Bump to stable runtime/framework packages
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index c1911e9..e1fc52e 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <CLI_SharedFrameworkVersion>2.0.1-servicing-25630-01</CLI_SharedFrameworkVersion>
++    <CLI_SharedFrameworkVersion>2.0.1</CLI_SharedFrameworkVersion>
+     <CLI_MSBuild_Version>15.3.409</CLI_MSBuild_Version>
+     <CLI_Roslyn_Version>2.3.2-beta1-61921-05</CLI_Roslyn_Version>
+     <CLI_Roslyn_Satellites_Version>2.3.0-pre-20170727-1</CLI_Roslyn_Satellites_Version>
+-- 
+2.7.4
+

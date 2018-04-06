@@ -1,0 +1,29 @@
+From 4a6d5a94d04db01c2f10b872d0c38a78779bd086 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 30 Aug 2017 15:19:41 -0700
+Subject: [PATCH] The enumeration of the nupkg packages depends on that the
+ creation of packages has already occurred.
+
+---
+ build/Publish.targets | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/build/Publish.targets b/build/Publish.targets
+index 4003e18..89d41af 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -27,7 +27,10 @@
+                              PublishDebFilesToDebianRepo;
+                              PublishCliVersionBadge" />
+           
+-  <Target Name="GatherItemsForPattern">
++          
++  <Target Name="GatherItemsForPattern"
++           DependsOnTargets="GenerateSdkNupkg;
++                             GenerateSdkMSBuildExtensionsNupkg" >
+     <ItemGroup>
+       <ForPublishing Include="@(GeneratedInstallers)"
+                      Condition=" '$(IslinuxPortable)' != 'true' "/>
+-- 
+2.7.4
+

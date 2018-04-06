@@ -1,0 +1,82 @@
+From 273f4bc4a566b0e339d41274e9b159799e5dfd45 Mon Sep 17 00:00:00 2001
+From: faahmad <faahmad@FAAHMAD-DEV32>
+Date: Wed, 11 Oct 2017 12:21:59 +0530
+Subject: [PATCH] Fixed tests
+
+---
+ ...venDotnetTestBuildsAndRunsTestFromCsprojForMultipleTFM.cs |  4 ++--
+ .../GivenDotnetTestBuildsAndRunsTestfromCsproj.cs            | 12 ++++++------
+ test/dotnet-vstest.Tests/VSTestTests.cs                      |  4 ++--
+ 3 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestFromCsprojForMultipleTFM.cs b/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestFromCsprojForMultipleTFM.cs
+index adfc7b0..0a6e2e0 100644
+--- a/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestFromCsprojForMultipleTFM.cs
++++ b/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestFromCsprojForMultipleTFM.cs
+@@ -39,9 +39,9 @@ public void MStestMultiTFM()
+             {
+                 result.StdOut
+                     .Should().Contain("Total tests: 3. Passed: 2. Failed: 1. Skipped: 0.", "because .NET 4.6 tests will pass")
+-                         .And.Contain("Passed   TestNamespace.VSTestTests.VSTestPassTestDesktop", "because .NET 4.6 tests will pass")
++                         .And.Contain("Passed   VSTestPassTestDesktop", "because .NET 4.6 tests will pass")
+                          .And.Contain("Total tests: 3. Passed: 1. Failed: 2. Skipped: 0.", "because netcoreapp2.0 tests will fail")
+-                         .And.Contain("Failed   TestNamespace.VSTestTests.VSTestFailTestNetCoreApp", "because netcoreapp2.0 tests will fail");
++                         .And.Contain("Failed   VSTestFailTestNetCoreApp", "because netcoreapp2.0 tests will fail");
+             }
+             result.ExitCode.Should().Be(1);
+         }
+diff --git a/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs b/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs
+index 8076884..050b547 100644
+--- a/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs
++++ b/test/dotnet-test.Tests/GivenDotnetTestBuildsAndRunsTestfromCsproj.cs
+@@ -28,8 +28,8 @@ public void MSTestSingleTFM()
+             if (!DotnetUnderTest.IsLocalized())
+             {
+                 result.StdOut.Should().Contain("Total tests: 2. Passed: 1. Failed: 1. Skipped: 0.");
+-                result.StdOut.Should().Contain("Passed   TestNamespace.VSTestTests.VSTestPassTest");
+-                result.StdOut.Should().Contain("Failed   TestNamespace.VSTestTests.VSTestFailTest");
++                result.StdOut.Should().Contain("Passed   VSTestPassTest");
++                result.StdOut.Should().Contain("Failed   VSTestFailTest");
+             }
+ 
+             result.ExitCode.Should().Be(1);
+@@ -52,8 +52,8 @@ public void ItImplicitlyRestoresAProjectWhenTesting()
+             if (!DotnetUnderTest.IsLocalized())
+             {
+                 result.StdOut.Should().Contain("Total tests: 2. Passed: 1. Failed: 1. Skipped: 0.");
+-                result.StdOut.Should().Contain("Passed   TestNamespace.VSTestTests.VSTestPassTest");
+-                result.StdOut.Should().Contain("Failed   TestNamespace.VSTestTests.VSTestFailTest");
++                result.StdOut.Should().Contain("Passed   VSTestPassTest");
++                result.StdOut.Should().Contain("Failed   VSTestFailTest");
+             }
+ 
+             result.ExitCode.Should().Be(1);
+@@ -227,8 +227,8 @@ public void ItBuildsAndTestsAppWhenRestoringToSpecificDirectory()
+             if (!DotnetUnderTest.IsLocalized())
+             {
+                 result.StdOut.Should().Contain("Total tests: 2. Passed: 1. Failed: 1. Skipped: 0.");
+-                result.StdOut.Should().Contain("Passed   TestNamespace.VSTestTests.VSTestPassTest");
+-                result.StdOut.Should().Contain("Failed   TestNamespace.VSTestTests.VSTestFailTest");
++                result.StdOut.Should().Contain("Passed   VSTestPassTest");
++                result.StdOut.Should().Contain("Failed   VSTestFailTest");
+             }
+ 
+             result.ExitCode.Should().Be(1);
+diff --git a/test/dotnet-vstest.Tests/VSTestTests.cs b/test/dotnet-vstest.Tests/VSTestTests.cs
+index 47eae7e..d1de1e8 100644
+--- a/test/dotnet-vstest.Tests/VSTestTests.cs
++++ b/test/dotnet-vstest.Tests/VSTestTests.cs
+@@ -42,8 +42,8 @@ public void TestsFromAGivenContainerShouldRunWithExpectedOutput()
+             {
+                 result.StdOut
+                     .Should().Contain("Total tests: 2. Passed: 1. Failed: 1. Skipped: 0.")
+-                    .And.Contain("Passed   TestNamespace.VSTestTests.VSTestPassTest")
+-                    .And.Contain("Failed   TestNamespace.VSTestTests.VSTestFailTest");
++                    .And.Contain("Passed   VSTestPassTest")
++                    .And.Contain("Failed   VSTestFailTest");
+             }
+ 
+             result.ExitCode.Should().Be(1);
+-- 
+2.7.4
+

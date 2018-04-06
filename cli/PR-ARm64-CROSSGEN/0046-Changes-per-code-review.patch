@@ -1,0 +1,34 @@
+From e0172b5689c98311d5b4dd8ceaf69a4904b749f1 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Thu, 31 Aug 2017 13:40:32 -0700
+Subject: [PATCH] Changes per code review...
+
+---
+ scripts/obtain/dotnet-install.sh | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/obtain/dotnet-install.sh b/scripts/obtain/dotnet-install.sh
+index 87c3492..77b7781 100755
+--- a/scripts/obtain/dotnet-install.sh
++++ b/scripts/obtain/dotnet-install.sh
+@@ -584,7 +584,7 @@ downloadcurl() {
+ 
+     local failed=false
+     if [ -z "$out_path" ]; then
+-        curl --retry 10 -sSL -f --create-dirs -o $remote_path || failed=true
++        curl --retry 10 -sSL -f --create-dirs $remote_path || failed=true
+     else
+         curl --retry 10 -sSL -f --create-dirs -o $out_path $remote_path || failed=true
+     fi
+@@ -602,7 +602,7 @@ downloadwget() {
+ 
+     local failed=false
+     if [ -z "$out_path" ]; then
+-        wget -q --tries 10 -O $remote_path || failed=true
++        wget -q --tries 10 -O - $remote_path || failed=true
+     else
+         wget -v --tries 10 -O $out_path $remote_path || failed=true
+     fi
+-- 
+2.7.4
+

@@ -1,0 +1,25 @@
+From 13ba5efc12b60a1dabeffd38868032573b36b7cf Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Tue, 17 Oct 2017 16:53:50 -0700
+Subject: [PATCH] Updating the version on master to 2.2.0
+
+---
+ build/Version.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/Version.props b/build/Version.props
+index 92ab997..6e311dd 100644
+--- a/build/Version.props
++++ b/build/Version.props
+@@ -1,7 +1,7 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <VersionMajor>2</VersionMajor>
+-    <VersionMinor>1</VersionMinor>
++    <VersionMinor>2</VersionMinor>
+     <VersionPatch>0</VersionPatch>
+     <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">preview1</ReleaseSuffix>
+ 
+-- 
+2.7.4
+

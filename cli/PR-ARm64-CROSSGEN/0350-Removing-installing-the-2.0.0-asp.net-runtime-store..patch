@@ -1,0 +1,121 @@
+From 50ffb6bf72a3c976d8838056e2aa7f734000e1ad Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Thu, 30 Nov 2017 12:55:23 -0800
+Subject: [PATCH] Removing installing the 2.0.0 asp.net runtime store. We don't
+ it anymore either. In master, just the preview one should be enough.
+
+---
+ build/package/Installer.DEB.proj    | 4 ----
+ build/package/Installer.DEB.targets | 6 ------
+ build/package/Installer.RPM.targets | 8 --------
+ 3 files changed, 18 deletions(-)
+
+diff --git a/build/package/Installer.DEB.proj b/build/package/Installer.DEB.proj
+index c7bdd76..4b684d1 100644
+--- a/build/package/Installer.DEB.proj
++++ b/build/package/Installer.DEB.proj
+@@ -25,7 +25,6 @@
+       <Exec Command="sudo dpkg -i $(DownloadedSharedHostInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedHostFxrInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedFrameworkInstallerFile)" />
+-      <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime200)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime)" />
+ 
+       <!-- Create layout: Binaries -->
+@@ -89,7 +88,6 @@
+       <!-- Remove Shared Framework and Debian Packages -->
+       <Exec Command="sudo dpkg -r $(SdkDebianPackageName)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName)" />
+-      <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName200)" />
+       <Exec Command="sudo dpkg -r $(SharedFxDebianPackageName)" />
+       <Exec Command="sudo dpkg -r $(HostFxrDebianPackageName)" />
+ 
+@@ -109,7 +107,6 @@
+       <Exec Command="sudo dpkg -i $(DownloadedSharedHostInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedHostFxrInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedFrameworkInstallerFile)" />
+-      <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime200)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime)" />
+ 
+       <Exec Command="sudo dpkg -i $(SdkInstallerFile)" />
+@@ -125,7 +122,6 @@
+       <!-- Clean up Packages -->
+       <Exec Command="sudo dpkg -r $(SdkDebianPackageName)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName)" />
+-      <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName200)" />
+       <Exec Command="sudo dpkg -r $(SharedFxDebianPackageName)" />
+       <Exec Command="sudo dpkg -r $(HostFxrDebianPackageName)" />
+ 
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index 44d2d13..4486d8d 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -35,7 +35,6 @@
+       <HostFxrDebianPackageName>$(HostFxrDebianPackageName.ToLower())</HostFxrDebianPackageName>
+       <HostDebianPackageName>dotnet-host</HostDebianPackageName>
+       <AspNetCoreRuntimePackageName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)</AspNetCoreRuntimePackageName>
+-      <AspNetCoreRuntimePackageName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0</AspNetCoreRuntimePackageName200>
+       <AspNetCoreRuntimePackageName Condition=" '$(AspNetCoreRuntimePackageFlavor)' == 'notimestamp' ">$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersion)</AspNetCoreRuntimePackageName>
+       <HostRidInAspNetCoreRuntimeDebInstallerFileName>$(HostRid)</HostRidInAspNetCoreRuntimeDebInstallerFileName>
+       <AspNetCoreRuntimeDebInstallerFileName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)-$(HostRidInAspNetCoreRuntimeDebInstallerFileName).deb</AspNetCoreRuntimeDebInstallerFileName>
+@@ -126,14 +125,9 @@
+   <Target Name="DownloadAspNetCoreRuntimeDebInstaller"
+         DependsOnTargets="SetupDebProps">
+     <PropertyGroup>
+-      <AspNetCoreRuntimeDebInstallerFileName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0-$(HostRidInAspNetCoreRuntimeDebInstallerFileName).deb</AspNetCoreRuntimeDebInstallerFileName200>
+-      <DownloadedSharedAspNetCoreRuntime200>$(PackagesDirectory)/AspNetCoreRuntimeDebInstallerFileName200</DownloadedSharedAspNetCoreRuntime200>
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName200)$(CoreSetupBlobAccessTokenParam)"
+-               DestinationPath="$(DownloadedSharedAspNetCoreRuntime200)"/>
+-    <DownloadFile
+                Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index 299ed96..68acd2a 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -178,7 +178,6 @@
+       <HostRidInAspNetCoreRuntimeRpmInstallerFileName>$(HostRid)</HostRidInAspNetCoreRuntimeRpmInstallerFileName>
+       <AspNetCoreRuntimePackageName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)</AspNetCoreRuntimePackageName>
+       <AspNetCoreRuntimePackageName Condition="'$(AspNetCoreRuntimePackageFlavor)' == 'notimestamp'">$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersion)</AspNetCoreRuntimePackageName>
+-      <AspNetCoreRuntimePackageName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0</AspNetCoreRuntimePackageName200>
+       <AspNetCoreRuntimePackageVersion>$(AspNetCoreVersion)-$(AspNetCoreRelease)-$(AspNetCoreRuntimePackageTimestamp)</AspNetCoreRuntimePackageVersion>
+       <AspNetCoreRuntimePackageVersion Condition="'$(AspNetCoreRuntimePackageFlavor)' == 'notimestamp'">$(AspNetCoreVersion)</AspNetCoreRuntimePackageVersion>
+       <AspNetCoreRuntimeRpmInstallerFileName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)-$(HostRidInAspNetCoreRuntimeRpmInstallerFileName).rpm</AspNetCoreRuntimeRpmInstallerFileName>
+@@ -195,14 +194,9 @@
+   <Target Name="DownloadAspNetCoreRuntimeRpmInstaller"
+         DependsOnTargets="SetupRpmProps">
+     <PropertyGroup>
+-      <AspNetCoreRuntimeRpmInstallerFileName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0-$(HostRidInAspNetCoreRuntimeRpmInstallerFileName).rpm</AspNetCoreRuntimeRpmInstallerFileName200>
+-      <DownloadedSharedAspNetCoreRuntime200>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName200)</DownloadedSharedAspNetCoreRuntime200>
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName200)$(CoreSetupBlobAccessTokenParam)"
+-               DestinationPath="$(DownloadedSharedAspNetCoreRuntime200)"/>
+-    <DownloadFile
+                Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+@@ -240,7 +234,6 @@
+     <Exec Command="sudo yum -y install $(DownloadedSharedHostInstallerFile)" />
+     <Exec Command="sudo yum -y install $(DownloadedHostFxrInstallerFile)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedFrameworkInstallerFile)" />
+-    <Exec Command="sudo yum -y install $(DownloadedSharedAspNetCoreRuntime200)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedAspNetCoreRuntime)" />
+ 
+     <Exec Command="sudo yum -y install $(SdkInstallerFile)" />
+@@ -257,7 +250,6 @@
+     <Exec Command="sudo yum remove -y $(SdkRpmPackageName)" />
+ 
+     <Exec Command="sudo yum remove -y $(AspNetCoreRuntimePackageName)" />
+-    <Exec Command="sudo yum remove -y $(AspNetCoreRuntimePackageName200)" />
+     <Exec Command="sudo yum remove -y $(SharedFxRpmPackageName)" />
+     <Exec Command="sudo yum remove -y $(HostFxrRpmPackageName)" />
+     <Exec Command="sudo yum remove -y $(HostRpmPackageName)" />
+-- 
+2.7.4
+

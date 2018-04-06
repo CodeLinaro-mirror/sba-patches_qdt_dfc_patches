@@ -1,0 +1,25 @@
+From 34ec8c248046febcce0660f1fae0fd9d362f7b3b Mon Sep 17 00:00:00 2001
+From: John Luo <jt.luo@mail.utoronto.ca>
+Date: Wed, 13 Dec 2017 15:33:00 -0800
+Subject: [PATCH] Update to consume aspnetcore 2.0.5-146
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 022b64f..6bfb7e6 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -42,7 +42,7 @@
+     <AspNetCoreBranchName>2.0.5</AspNetCoreBranchName>
+     <AspNetCoreRelease>rtm</AspNetCoreRelease>
+     <AspNetCoreVersion>2.0.5</AspNetCoreVersion>
+-    <AspNetCoreRuntimePackageTimestamp>142</AspNetCoreRuntimePackageTimestamp>
++    <AspNetCoreRuntimePackageTimestamp>146</AspNetCoreRuntimePackageTimestamp>
+ 
+     <AspNetCoreRuntimePackageBrandName>aspnetcore-store</AspNetCoreRuntimePackageBrandName>
+     <AspNetCoreVersionAndRelease>$(AspNetCoreVersion)-$(AspNetCoreRelease)</AspNetCoreVersionAndRelease>
+-- 
+2.7.4
+

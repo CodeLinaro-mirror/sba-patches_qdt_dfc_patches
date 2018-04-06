@@ -1,0 +1,25 @@
+From 11d9413b49f85d02df9fc1b38fbf6305ea4cc291 Mon Sep 17 00:00:00 2001
+From: Vijay Ramakrishnan <vramak@microsoft.com>
+Date: Mon, 4 Dec 2017 16:02:40 -0800
+Subject: [PATCH] Updating the websdk version to 2.0.0-rel-20171110-671
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index dc88a8f..316f1d2 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -18,7 +18,7 @@
+ 
+     <CLI_NuGet_Version>4.5.0-rtm-4651</CLI_NuGet_Version>
+     <CLI_NETStandardLibraryNETFrameworkVersion>2.0.1-servicing-25908-02</CLI_NETStandardLibraryNETFrameworkVersion>
+-    <CLI_WEBSDK_Version>2.0.0-rel-20171010-665</CLI_WEBSDK_Version>
++    <CLI_WEBSDK_Version>2.0.0-rel-20171110-671</CLI_WEBSDK_Version>
+     <CLI_TestPlatform_Version>15.5.0</CLI_TestPlatform_Version>
+     <SharedFrameworkVersion>$(CLI_SharedFrameworkVersion)</SharedFrameworkVersion>
+     <SharedHostVersion>$(CLI_SharedFrameworkVersion)</SharedHostVersion>
+-- 
+2.7.4
+

@@ -1,0 +1,129 @@
+From be228a492faf6064d87e4adeb4dffe68cc551ce3 Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Wed, 7 Feb 2018 14:58:09 -0800
+Subject: [PATCH] Removing all references to a static 'aspnetpatch'
+ Nuget.Config (#8556)
+
+---
+ .../NuGet.tempaspnetpatch.config                   | 10 -----
+ .../dotnet-migrate.Tests.csproj                    |  6 ---
+ test/dotnet-new.Tests/AspNetNuGetConfiguration.cs  | 17 ---------
+ .../GivenThatIWantANewAppWithSpecifiedType.cs      | 44 ++++++++++------------
+ test/dotnet-new.Tests/NuGet.tempaspnetpatch.config | 11 ------
+ test/dotnet-new.Tests/dotnet-new.Tests.csproj      |  5 ---
+ 6 files changed, 19 insertions(+), 74 deletions(-)
+ delete mode 100644 test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config
+ delete mode 100644 test/dotnet-new.Tests/AspNetNuGetConfiguration.cs
+ delete mode 100644 test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+
+diff --git a/test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config b/test/dotnet-migrate.Tests/NuGet.tempaspnetpatch.config
+deleted file mode 100644
+index 6629bec..0000000
+diff --git a/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj b/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj
+index 0761465..e2bce1d 100644
+--- a/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj
++++ b/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj
+@@ -8,12 +8,6 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <Content Include="MSBuild.exe;MSBuild.exe.config;NuGet.tempaspnetpatch.config">
+-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+-    </Content>
+-  </ItemGroup>
+-
+-  <ItemGroup>
+     <ProjectReference Include="..\..\src\Microsoft.DotNet.Cli.Sln.Internal\Microsoft.DotNet.Cli.Sln.Internal.csproj" />
+     <ProjectReference Include="..\Microsoft.DotNet.Tools.Tests.Utilities\Microsoft.DotNet.Tools.Tests.Utilities.csproj" />
+     <ProjectReference Include="..\..\src\Microsoft.DotNet.Cli.Utils\Microsoft.DotNet.Cli.Utils.csproj" />
+diff --git a/test/dotnet-new.Tests/AspNetNuGetConfiguration.cs b/test/dotnet-new.Tests/AspNetNuGetConfiguration.cs
+deleted file mode 100644
+index b49c810..0000000
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+index 6be4d1b..5a080e7 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+@@ -16,30 +16,29 @@ namespace Microsoft.DotNet.New.Tests
+     public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+     {
+         [Theory]
+-        [InlineData("C#", "console", false, false)]
+-        [InlineData("C#", "classlib", false, false)]
+-        [InlineData("C#", "mstest", false, false)]
+-        [InlineData("C#", "xunit", false, false)]
+-        [InlineData("C#", "web", true, false)]
+-        [InlineData("C#", "mvc", true, false)]
+-        [InlineData("C#", "webapi", true, false)]
+-        [InlineData("C#", "angular", false, true)]
+-        [InlineData("C#", "react", false, true)]
+-        [InlineData("C#", "reactredux", false, true)]
+-        [InlineData("F#", "console", false, false)]
++        [InlineData("C#", "console", false)]
++        [InlineData("C#", "classlib", false)]
++        [InlineData("C#", "mstest", false)]
++        [InlineData("C#", "xunit", false)]
++        [InlineData("C#", "web", false)]
++        [InlineData("C#", "mvc", false)]
++        [InlineData("C#", "webapi", false)]
++        [InlineData("C#", "angular", true)]
++        [InlineData("C#", "react", true)]
++        [InlineData("C#", "reactredux", true)]
++        [InlineData("F#", "console", false)]
+         // re-enable when this bug is resolved: https://github.com/dotnet/cli/issues/7574
+-        //[InlineData("F#", "classlib", false, false)]
+-        [InlineData("F#", "mstest", false, false)]
+-        [InlineData("F#", "xunit", false, false)]
+-        [InlineData("F#", "mvc", true, false)]
+-        [InlineData("VB", "console", false, false)]
+-        [InlineData("VB", "classlib", false, false)]
+-        [InlineData("VB", "mstest", false, false)]
+-        [InlineData("VB", "xunit", false, false)]
++        //[InlineData("F#", "classlib", false)]
++        [InlineData("F#", "mstest", false)]
++        [InlineData("F#", "xunit", false)]
++        [InlineData("F#", "mvc", false)]
++        [InlineData("VB", "console", false)]
++        [InlineData("VB", "classlib", false)]
++        [InlineData("VB", "mstest", false)]
++        [InlineData("VB", "xunit", false)]
+         public void TemplateRestoresAndBuildsWithoutWarnings(
+             string language,
+             string projectType,
+-            bool useNuGetConfigForAspNet,
+             bool skipSpaWebpackSteps)
+         {
+             string rootPath = TestAssets.CreateTestDirectory(identifier: $"{language}_{projectType}").FullName;
+@@ -49,11 +48,6 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+                 .Execute($"new {projectType} -lang {language} -o {rootPath} --debug:ephemeral-hive {noRestoreDirective}")
+                 .Should().Pass();
+ 
+-            if (useNuGetConfigForAspNet)
+-            {
+-                AspNetNuGetConfiguration.WriteNuGetConfigWithAspNetPrivateFeeds(Path.Combine(rootPath, "NuGet.Config"));
+-            }
+-
+             if (skipSpaWebpackSteps)
+             {
+                 // Not all CI machines have Node installed, so the build would fail if we tried
+diff --git a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+deleted file mode 100644
+index a9542bc..0000000
+diff --git a/test/dotnet-new.Tests/dotnet-new.Tests.csproj b/test/dotnet-new.Tests/dotnet-new.Tests.csproj
+index f022c49..1d1a34d 100644
+--- a/test/dotnet-new.Tests/dotnet-new.Tests.csproj
++++ b/test/dotnet-new.Tests/dotnet-new.Tests.csproj
+@@ -8,11 +8,6 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <None Remove="NuGet.tempaspnetpatch.config" />
+-    <EmbeddedResource Include="NuGet.tempaspnetpatch.config" />
+-  </ItemGroup>
+-
+-  <ItemGroup>
+     <ProjectReference Include="..\Microsoft.DotNet.Tools.Tests.Utilities\Microsoft.DotNet.Tools.Tests.Utilities.csproj" />
+     <ProjectReference Include="..\..\src\dotnet\dotnet.csproj" />
+   </ItemGroup>
+-- 
+2.7.4
+

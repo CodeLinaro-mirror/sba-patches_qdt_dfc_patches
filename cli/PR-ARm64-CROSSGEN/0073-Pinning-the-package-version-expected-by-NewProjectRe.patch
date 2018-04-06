@@ -1,0 +1,69 @@
+From 093512a64e5ce07c7b5da145a9f90e722ac15cdf Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 6 Sep 2017 15:40:31 -0700
+Subject: [PATCH] Pinning the package version expected by
+ NewProjectRestoresCorrectPackageVersion to 2.0.0.
+
+---
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs | 34 +++-----------------------
+ 1 file changed, 4 insertions(+), 30 deletions(-)
+
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index a468bd7..cac0986 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -75,14 +75,14 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+         }
+ 
+         [Theory]
+-        [InlineData("console", "RuntimeFrameworkVersion", "microsoft.netcore.app")]
+-        [InlineData("classlib", "NetStandardImplicitPackageVersion", "netstandard.library")]
+-        public void NewProjectRestoresCorrectPackageVersion(string type, string propertyName, string packageName)
++        [InlineData("console", "microsoft.netcore.app")]
++        [InlineData("classlib", "netstandard.library")]
++        public void NewProjectRestoresCorrectPackageVersion(string type, string packageName)
+         {
+             var rootPath = TestAssets.CreateTestDirectory(identifier: $"_{type}").FullName;
+             var packagesDirectory = Path.Combine(rootPath, "packages");
+             var projectName = "Project";
+-            var expectedVersion = GetFrameworkPackageVersion();
++            var expectedVersion = "2.0.0";
+             var repoRootNuGetConfig = Path.Combine(RepoDirectoriesProvider.RepoRoot, "NuGet.Config");
+ 
+             new NewCommand()
+@@ -98,32 +98,6 @@ public void NewProjectRestoresCorrectPackageVersion(string type, string property
+             new DirectoryInfo(Path.Combine(packagesDirectory, packageName))
+                 .Should().Exist()
+                 .And.HaveDirectory(expectedVersion);
+-
+-            string GetFrameworkPackageVersion()
+-            {
+-                var dotnetDir = new FileInfo(DotnetUnderTest.FullName).Directory;
+-                var sharedFxDir = dotnetDir
+-                    .GetDirectory("shared", "Microsoft.NETCore.App")
+-                    .EnumerateDirectories()
+-                    .Single(d => d.Name.StartsWith("2.0.0"));
+-
+-                if (packageName == "microsoft.netcore.app")
+-                {
+-                    return sharedFxDir.Name;
+-                }
+-
+-                var depsFile = Path.Combine(sharedFxDir.FullName, "Microsoft.NETCore.App.deps.json");
+-                using (var stream = File.OpenRead(depsFile))
+-                using (var reader = new DependencyContextJsonReader())
+-                {
+-                    var context = reader.Read(stream);
+-                    var dependency = context
+-                        .RuntimeLibraries
+-                        .Single(library => string.Equals(library.Name, packageName, StringComparison.OrdinalIgnoreCase));
+-
+-                    return dependency.Version;
+-                }
+-            }
+         }
+     }
+ }
+-- 
+2.7.4
+

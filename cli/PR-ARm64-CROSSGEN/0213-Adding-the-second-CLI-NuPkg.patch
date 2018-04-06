@@ -1,0 +1,24 @@
+From 9bd54acabe64acb8bd6a1ad9d787f0f768286123 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Fri, 20 Oct 2017 11:55:14 -0700
+Subject: [PATCH] Adding the second CLI NuPkg
+
+---
+ build/publish/PublishNupkgToTransportFeed.targets | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/build/publish/PublishNupkgToTransportFeed.targets b/build/publish/PublishNupkgToTransportFeed.targets
+index a59c5e5..b45bb43 100644
+--- a/build/publish/PublishNupkgToTransportFeed.targets
++++ b/build/publish/PublishNupkgToTransportFeed.targets
+@@ -2,6 +2,7 @@
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup>
+     <ItemsToPush Include="$(PackagesDirectory)/Microsoft.DotNet.Cli.Utils.*.nupkg" />
++    <ItemsToPush Include="$(PackagesDirectory)/Microsoft.DotNet.MSBuildSdkResolver.*.nupkg" />
+   </ItemGroup>
+ 
+   <PropertyGroup>
+-- 
+2.7.4
+

@@ -1,0 +1,487 @@
+From 80f5d9f8c7a90e2c7c3d7b2d7482473ad3d3ea51 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Mon, 4 Dec 2017 13:20:37 -0800
+Subject: [PATCH] Even more package dependency re-names...
+
+---
+ .../XUnitProject/XUnitProject.csproj               |  2 +-
+ .../dotnet-dependency-tool-invoker.csproj          |  2 +-
+ .../TestProjects/VSTestCore/VSTestCore.csproj      |  2 +-
+ .../VSTestMulti/VSTestDesktopAndNetCore.csproj     |  2 +-
+ TestAssets/TestProjects/XunitCore/XunitCore.csproj |  2 +-
+ .../XunitMulti/VSTestXunitDesktopAndNetCore.csproj |  2 +-
+ build.proj                                         |  2 +-
+ build/BundledSdks.props                            |  2 +-
+ build/DependencyVersions.props                     | 30 +++++++++++++++++-----
+ ...ons.targets => DownloadPackageVersions.targets} |  2 +-
+ build/InitRepo.props                               |  5 ++--
+ build/MicroBuild.props                             |  2 +-
+ .../dotnet-cli-build/dotnet-cli-build.csproj       |  2 +-
+ dir.props                                          |  1 -
+ .../Microsoft.DotNet.Archive.csproj                |  2 +-
+ .../Microsoft.DotNet.Cli.Sln.Internal.csproj       |  2 +-
+ .../Microsoft.DotNet.Cli.Utils.csproj              | 10 ++++----
+ .../Microsoft.DotNet.Configurer.csproj             |  6 ++---
+ src/dotnet/dotnet.csproj                           |  2 +-
+ src/redist/redist.csproj                           |  8 +++---
+ src/tool_fsharp/tool_fsc.csproj                    |  2 +-
+ src/tool_nuget/tool_nuget.csproj                   |  2 +-
+ src/tool_roslyn/tool_roslyn.csproj                 |  4 +--
+ .../Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj |  2 +-
+ .../Microsoft.DotNet.Cli.Utils.Tests.csproj        |  8 +++---
+ .../binding-redirects.Tests.csproj                 |  2 +-
+ .../dotnet-add-package.Tests.csproj                |  2 +-
+ .../dotnet-back-compat.Tests.csproj                |  2 +-
+ .../Signing.Dependencies.csproj                    |  2 +-
+ 29 files changed, 65 insertions(+), 49 deletions(-)
+ rename build/{DownloadedPackageVersions.targets => DownloadPackageVersions.targets} (81%)
+
+diff --git a/TestAssets/DesktopTestProjects/MultiTFMXunitProject/XUnitProject/XUnitProject.csproj b/TestAssets/DesktopTestProjects/MultiTFMXunitProject/XUnitProject/XUnitProject.csproj
+index 2ae7ce0..7c813de 100644
+--- a/TestAssets/DesktopTestProjects/MultiTFMXunitProject/XUnitProject/XUnitProject.csproj
++++ b/TestAssets/DesktopTestProjects/MultiTFMXunitProject/XUnitProject/XUnitProject.csproj
+@@ -10,7 +10,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+   </ItemGroup>
+diff --git a/TestAssets/TestPackages/dotnet-dependency-tool-invoker/dotnet-dependency-tool-invoker.csproj b/TestAssets/TestPackages/dotnet-dependency-tool-invoker/dotnet-dependency-tool-invoker.csproj
+index 66edff1..474b540 100644
+--- a/TestAssets/TestPackages/dotnet-dependency-tool-invoker/dotnet-dependency-tool-invoker.csproj
++++ b/TestAssets/TestPackages/dotnet-dependency-tool-invoker/dotnet-dependency-tool-invoker.csproj
+@@ -17,7 +17,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="NuGet.Frameworks" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="NuGet.Frameworks" Version="$(NuGetFrameworksPackageVersion)" />
+     <PackageReference Include="Microsoft.DotNet.Cli.Utils" Version="$(SdkNugetVersion)" />
+     <PackageReference Include="Microsoft.DotNet.Cli.CommandLine" Version="$(MicrosoftDotNetCliCommandLinePackageVersion)" />
+     <PackageReference Include="System.Linq" Version="4.3.0" />
+diff --git a/TestAssets/TestProjects/VSTestCore/VSTestCore.csproj b/TestAssets/TestProjects/VSTestCore/VSTestCore.csproj
+index 0d07738..c69bc44 100644
+--- a/TestAssets/TestProjects/VSTestCore/VSTestCore.csproj
++++ b/TestAssets/TestProjects/VSTestCore/VSTestCore.csproj
+@@ -9,6 +9,6 @@
+   <ItemGroup>
+     <PackageReference Include="MSTest.TestFramework" Version="1.0.6-preview" />
+     <PackageReference Include="MSTest.TestAdapter" Version="1.1.5-preview" />
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+   </ItemGroup>
+ </Project>
+\ No newline at end of file
+diff --git a/TestAssets/TestProjects/VSTestMulti/VSTestDesktopAndNetCore.csproj b/TestAssets/TestProjects/VSTestMulti/VSTestDesktopAndNetCore.csproj
+index 1a8fb8e..8051717 100644
+--- a/TestAssets/TestProjects/VSTestMulti/VSTestDesktopAndNetCore.csproj
++++ b/TestAssets/TestProjects/VSTestMulti/VSTestDesktopAndNetCore.csproj
+@@ -12,6 +12,6 @@
+   <ItemGroup>
+     <PackageReference Include="MSTest.TestFramework" Version="1.0.6-preview" />
+     <PackageReference Include="MSTest.TestAdapter" Version="1.1.5-preview" />
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+   </ItemGroup>
+ </Project>
+\ No newline at end of file
+diff --git a/TestAssets/TestProjects/XunitCore/XunitCore.csproj b/TestAssets/TestProjects/XunitCore/XunitCore.csproj
+index d6016be..277e9d3 100644
+--- a/TestAssets/TestProjects/XunitCore/XunitCore.csproj
++++ b/TestAssets/TestProjects/XunitCore/XunitCore.csproj
+@@ -7,7 +7,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+   </ItemGroup>
+diff --git a/TestAssets/TestProjects/XunitMulti/VSTestXunitDesktopAndNetCore.csproj b/TestAssets/TestProjects/XunitMulti/VSTestXunitDesktopAndNetCore.csproj
+index e236f29..c74d879 100644
+--- a/TestAssets/TestProjects/XunitMulti/VSTestXunitDesktopAndNetCore.csproj
++++ b/TestAssets/TestProjects/XunitMulti/VSTestXunitDesktopAndNetCore.csproj
+@@ -16,7 +16,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+   </ItemGroup>
+diff --git a/build.proj b/build.proj
+index 52ea441..060afe7 100644
+--- a/build.proj
++++ b/build.proj
+@@ -50,7 +50,7 @@
+   <Import Project="build/GitCommitInfo.targets" />
+   <Import Project="build/HostInfo.targets" />
+   <Import Project="build/BuildInfo.targets" />
+-  <Import Project="build/DownloadedPackageVersions.targets" />
++  <Import Project="build/DownloadPackageVersions.targets" />
+   <Import Project="build/Prepare.targets" />
+   <Import Project="build/Compile.targets" />
+   <Import Project="build/Package.targets" />
+diff --git a/build/BundledSdks.props b/build/BundledSdks.props
+index 8c8bfe7..a919345 100644
+--- a/build/BundledSdks.props
++++ b/build/BundledSdks.props
+@@ -1,6 +1,6 @@
+ <Project>
+   <ItemGroup>
+-    <BundledSdk Include="NuGet.Build.Tasks.Pack" Version="$(CLI_NuGet_Version)" />
++    <BundledSdk Include="NuGet.Build.Tasks.Pack" Version="$(NuGetBuildTasksPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk" Version="$(MicrosoftNETSdkPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk.Web" Version="$(MicrosoftNETSdkWebPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk.Publish" Version="$(MicrosoftNETSdkPublishPackageVersion)" />
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 60cd86e..eb42994 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -30,19 +30,32 @@
+     <MicrosoftDotNetCliCommandLinePackageVersion>0.1.1-alpha-167</MicrosoftDotNetCliCommandLinePackageVersion>
+     <MicrosoftDotNetProjectJsonMigrationPackageVersion>1.2.1-alpha-002133</MicrosoftDotNetProjectJsonMigrationPackageVersion>
+     <MicrosoftDotNetToolsMigrateCommandPackageVersion>$(MicrosoftDotNetProjectJsonMigrationPackageVersion)</MicrosoftDotNetToolsMigrateCommandPackageVersion>
++    <MicrosoftDiaSymReaderNativePackageVersion>1.6.0-beta2-25304</MicrosoftDiaSymReaderNativePackageVersion>
++    <NuGetBuildTasksPackageVersion>4.4.0-preview3-4475</NuGetBuildTasksPackageVersion>
++    <NuGetBuildTasksPackPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetBuildTasksPackPackageVersion>
++    <NuGetCommonPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetCommonPackageVersion>
++    <NuGetCommandLineXPlatPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetCommandLineXPlatPackageVersion>
++    <NuGetConfigurationPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetConfigurationPackageVersion>
++    <NuGetFrameworksPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetFrameworksPackageVersion>
++    <NuGetPackagingPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetPackagingPackageVersion>
++    <NuGetProjectModelPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetProjectModelPackageVersion>
++    <NuGetVersioningPackageVersion>$(NuGetBuildTasksPackageVersion)</NuGetVersioningPackageVersion>
++    <MicrosoftNETTestSdkPackageVersion>15.3.0-preview-20170628-02</MicrosoftNETTestSdkPackageVersion>
++    <MicrosoftTestPlatformCLIPackageVersion>$(MicrosoftNETTestSdkPackageVersion)</MicrosoftTestPlatformCLIPackageVersion>
++    <MicrosoftTestPlatformBuildPackageVersion>$(MicrosoftNETTestSdkPackageVersion)</MicrosoftTestPlatformBuildPackageVersion>
++    <XliffTasksPackageVersion>0.2.0-beta-000042</XliffTasksPackageVersion>
++    <MicroBuildCorePackageVersion>0.2.0</MicroBuildCorePackageVersion>
++    <CliDepsSatellitesRoslynPackageVersion>2.3.0-pre-20170727-1</CliDepsSatellitesRoslynPackageVersion>
++    <CliDepsSatellitesFSharpPackageVersion>4.4.1-pre-20170727-1</CliDepsSatellitesFSharpPackageVersion>
++
++
++    
+     
+-    <CLI_Roslyn_Satellites_Version>2.3.0-pre-20170727-1</CLI_Roslyn_Satellites_Version>
+-    <CLI_DiaSymNative_Version>1.6.0-beta2-25304</CLI_DiaSymNative_Version>
+-    <CLI_FSharp_Satellites_Version>4.4.1-pre-20170727-1</CLI_FSharp_Satellites_Version>
+-    <CLI_NuGet_Version>4.4.0-preview3-4475</CLI_NuGet_Version>
+     <CLI_NETStandardLibraryNETFrameworkVersion>2.0.0-preview3-25514-04</CLI_NETStandardLibraryNETFrameworkVersion>
+-    <CLI_TestPlatform_Version>15.3.0-preview-20170628-02</CLI_TestPlatform_Version>
+ 
+     <SharedFrameworkVersion>$(MicrosoftNETCoreAppPackageVersion)</SharedFrameworkVersion>
+     <SharedHostVersion>$(MicrosoftNETCoreAppPackageVersion)</SharedHostVersion>
+     <HostFxrVersion>$(MicrosoftNETCoreAppPackageVersion)</HostFxrVersion>
+-    <MicroBuildVersion>0.2.0</MicroBuildVersion>
+-    <XliffTasksVersion>0.2.0-beta-000042</XliffTasksVersion>
+ 
+     <AspNetCoreTemplatePackageVersion>2.0.3</AspNetCoreTemplatePackageVersion>
+     <!-- This should either be timestamped or notimestamp as appropriate -->
+@@ -64,4 +77,7 @@
+     <DotnetDebToolVersion>2.0.0-preview2-25331-01</DotnetDebToolVersion>
+     <BuildTasksFeedToolVersion>2.1.0-prerelease-02221-02</BuildTasksFeedToolVersion>
+   </PropertyGroup>
++
++  <Import Condition=" Exists('$(OrchestratedPackageVersionsProps)') " Project="$(OrchestratedPackageVersionsProps)" />
++  
+ </Project>
+diff --git a/build/DownloadedPackageVersions.targets b/build/DownloadPackageVersions.targets
+similarity index 81%
+rename from build/DownloadedPackageVersions.targets
+rename to build/DownloadPackageVersions.targets
+index b9ebc57..dc82103 100644
+--- a/build/DownloadedPackageVersions.targets
++++ b/build/DownloadPackageVersions.targets
+@@ -3,7 +3,7 @@
+     DependsOnTargets="BuildDotnetCliBuildFramework">
+ 
+     <DownloadFile Uri="$(PB_PackageVersionPropsUrl)$(CoreSetupBlobAccessTokenParam)"
+-                  DestinationPath="$(DownloadedPackageVersionsProps)"
++                  DestinationPath="$(OrchestratedPackageVersionsProps)"
+                   Condition=" '$(PB_PackageVersionPropsUrl)' != '' " />
+   </Target>
+ </Project>
+diff --git a/build/InitRepo.props b/build/InitRepo.props
+index 4960177..c83437f 100644
+--- a/build/InitRepo.props
++++ b/build/InitRepo.props
+@@ -4,7 +4,8 @@
+     <GitCommitInfoProps>$(GeneratedPropsDir)/GitCommitInfo.props</GitCommitInfoProps>
+     <HostInfoProps>$(GeneratedPropsDir)/HostInfo.props</HostInfoProps>
+     <BuildInfoProps>$(GeneratedPropsDir)/BuildInfo.props</BuildInfoProps>
+-    <DownloadedPackageVersionsProps>$(GeneratedPropsDir)/DownloadedPackageVersions.props</DownloadedPackageVersionsProps>
++    <OrchestratedPackageVersionsProps>$(GeneratedPropsDir)/OrchestratedPackageVersionsProps.props</OrchestratedPackageVersionsProps>
+     <GeneratedNuGetConfig>$(RepoRoot)/NuGet.Config</GeneratedNuGetConfig>
+-  </PropertyGroup>
++  
++</PropertyGroup>
+ </Project>
+diff --git a/build/MicroBuild.props b/build/MicroBuild.props
+index 1cf77f4..efd41d7 100644
+--- a/build/MicroBuild.props
++++ b/build/MicroBuild.props
+@@ -6,6 +6,6 @@
+     <NuGetPackagesDir>$(NUGET_PACKAGES)</NuGetPackagesDir>
+     <NuGetPackagesDir Condition=" '$(NuGetPackagesDir)' == '' ">$(RepoRoot)/.nuget/packages</NuGetPackagesDir>
+ 
+-    <MicroBuildPropsAndTargetsPath>$(NuGetPackagesDir)/microbuild.core/$(MicroBuildVersion)/build/</MicroBuildPropsAndTargetsPath>
++    <MicroBuildPropsAndTargetsPath>$(NuGetPackagesDir)/microbuild.core/$(MicroBuildCorePackageVersion)/build/</MicroBuildPropsAndTargetsPath>
+   </PropertyGroup>
+ </Project>
+diff --git a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+index bd003a8..015c4b7 100644
+--- a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
++++ b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+@@ -22,7 +22,7 @@
+     <PackageReference Include="System.Runtime.Serialization.Primitives" Version="4.1.1" />
+     <PackageReference Include="System.Xml.XmlSerializer" Version="4.0.11" />
+     <PackageReference Include="WindowsAzure.Storage" Version="7.2.1" />
+-    <PackageReference Include="NuGet.CommandLine.XPlat" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="NuGet.CommandLine.XPlat" Version="4.4.0-preview3-4475" />
+     <PackageReference Include="Microsoft.Build.Utilities.Core" Version="15.4.8" />
+     <!-- This dependency was added due to an issue in restore where a lower version of this package coming from nuget.commandline.xplat
+     led to an error. This is tracked as NuGet issue : https://github.com/NuGet/Home/issues/4213 -->
+diff --git a/dir.props b/dir.props
+index b423ca5..a59eba2 100644
+--- a/dir.props
++++ b/dir.props
+@@ -25,7 +25,6 @@
+   <Import Project="build/BundledSdks.props" />
+   <Import Project="build/BundledTemplates.props" />
+   <Import Project="build/DependencyVersions.props" />
+-  <Import Condition=" Exists('$(DownloadedPackageVersionsProps)') " Project="$(DownloadedPackageVersionsProps)" />
+   <Import Project="build/Version.props" />
+   <Import Project="build/Branding.props" />
+ 
+diff --git a/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj b/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
+index 04b8f25..368cbdc 100644
+--- a/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
++++ b/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
+@@ -17,6 +17,6 @@
+   <ItemGroup>
+     <PackageReference Include="NETStandard.Library" Version="1.6.0" />
+     <PackageReference Include="System.Linq.Parallel" Version="4.0.1" />
+-    <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
++    <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+   </ItemGroup>
+ </Project>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj b/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
+index 2b23027..518040d 100644
+--- a/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
++++ b/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
+@@ -24,6 +24,6 @@
+     <PackageReference Include="System.Collections.Specialized" Version="4.0.1" />
+     <PackageReference Include="System.Text.RegularExpressions" Version="4.1.0" />
+     <PackageReference Include="NETStandard.Library" Version="1.6.0" />
+-    <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
++    <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+   </ItemGroup>
+ </Project>
+diff --git a/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj b/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
+index 3bac71d..bcf9bd7 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
++++ b/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
+@@ -18,14 +18,14 @@
+   <ItemGroup>
+     <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="$(MicrosoftExtensionsDependencyModelPackageVersion)" />
+     <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(MicrosoftDotNetPlatformAbstractionsPackageVersion)" />
+-    <PackageReference Include="NuGet.Versioning" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.Packaging" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.Frameworks" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.ProjectModel" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="NuGet.Versioning" Version="$(NuGetVersioningPackageVersion)" />
++    <PackageReference Include="NuGet.Packaging" Version="$(NuGetPackagingPackageVersion)" />
++    <PackageReference Include="NuGet.Frameworks" Version="$(NuGetFrameworksPackageVersion)" />
++    <PackageReference Include="NuGet.ProjectModel" Version="$(NuGetProjectModelPackageVersion)" />
+     <PackageReference Include="Microsoft.Build" Version="$(MicrosoftBuildPackageVersion)" />
+     <PackageReference Include="Microsoft.Build.Utilities.Core" Version="$(MicrosoftBuildUtilitiesCorePackageVersion)" />
+     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.0.0" />
+-    <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
++    <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+ </ItemGroup>
+ 
+   <ItemGroup Condition=" '$(TargetFramework)' == 'netstandard1.5' ">
+diff --git a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+index 25a33c6..0b4daa2 100644
+--- a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
++++ b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+@@ -17,9 +17,9 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="NuGet.Common" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.Configuration" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
++    <PackageReference Include="NuGet.Common" Version="$(NuGetCommonPackageVersion)" />
++    <PackageReference Include="NuGet.Configuration" Version="$(NuGetConfigurationPackageVersion)" />
++    <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/src/dotnet/dotnet.csproj b/src/dotnet/dotnet.csproj
+index 58fe29e..928a17c 100644
+--- a/src/dotnet/dotnet.csproj
++++ b/src/dotnet/dotnet.csproj
+@@ -68,7 +68,7 @@
+     <PackageReference Include="Microsoft.TemplateEngine.Cli.Localization" Version="$(MicrosoftTemplateEngineCliLocalizationPackageVersion)" />
+     <PackageReference Include="Microsoft.TemplateEngine.Orchestrator.RunnableProjects" Version="$(MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion)" />
+     <PackageReference Include="Microsoft.TemplateEngine.Utils" Version="$(MicrosoftTemplateEngineUtilsPackageVersion)" />
+-    <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
++    <PackageReference Include="XliffTasks" Version="$(XliffTasksPackageVersion)" PrivateAssets="All" />
+   </ItemGroup>
+   <ItemGroup>
+     <Folder Include="commands\dotnet-migrate\xlf" />
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index 6a5d959..ef9390a 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -18,10 +18,10 @@
+   <ItemGroup>
+     <PackageReference Include="Microsoft.NETCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
+     <PackageReference Include="Microsoft.Build.Runtime" Version="$(MicrosoftBuildRuntimePackageVersion)" />
+-    <PackageReference Include="NuGet.Build.Tasks" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="Microsoft.TestPlatform.CLI" Version="$(CLI_TestPlatform_Version)" />
+-    <PackageReference Include="Microsoft.TestPlatform.Build" Version="$(CLI_TestPlatform_Version)" />
+-    <PackageReference Include="NuGet.ProjectModel" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="NuGet.Build.Tasks" Version="$(NuGetBuildTasksPackageVersion)" />
++    <PackageReference Include="Microsoft.TestPlatform.CLI" Version="$(MicrosoftTestPlatformCLIPackageVersion)" />
++    <PackageReference Include="Microsoft.TestPlatform.Build" Version="$(MicrosoftTestPlatformBuildPackageVersion)" />
++    <PackageReference Include="NuGet.ProjectModel" Version="$(NuGetProjectModelPackageVersion)" />
+     <!-- The project json migration commands depend on an older version of Roslyn.
+          Lift the version here to match what tool_roslyn depends on (otherwise an older version will
+          be added to the TPA when we crossgen and we won't be able to crossgen tool_roslyn -->
+diff --git a/src/tool_fsharp/tool_fsc.csproj b/src/tool_fsharp/tool_fsc.csproj
+index b907ba1..d4088da 100644
+--- a/src/tool_fsharp/tool_fsc.csproj
++++ b/src/tool_fsharp/tool_fsc.csproj
+@@ -13,7 +13,7 @@
+   <ItemGroup>
+     <PackageReference Include="Microsoft.NetCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
+     <PackageReference Include="Microsoft.FSharp.Compiler" Version="$(MicrosoftFSharpCompilerPackageVersion)" />
+-    <PackageReference Include="CliDeps.Satellites.FSharp" Version="$(CLI_FSharp_Satellites_Version)" />
++    <PackageReference Include="CliDeps.Satellites.FSharp" Version="$(CliDepsSatellitesFSharpPackageVersion)" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/src/tool_nuget/tool_nuget.csproj b/src/tool_nuget/tool_nuget.csproj
+index 9b402b4..9b373cb 100644
+--- a/src/tool_nuget/tool_nuget.csproj
++++ b/src/tool_nuget/tool_nuget.csproj
+@@ -10,6 +10,6 @@
+ 
+   <ItemGroup>
+     <PackageReference Include="Microsoft.NETCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
+-    <PackageReference Include="NuGet.CommandLine.XPlat" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="NuGet.CommandLine.XPlat" Version="$(NuGetCommandLineXPlatPackageVersion)" />
+   </ItemGroup>
+ </Project>
+\ No newline at end of file
+diff --git a/src/tool_roslyn/tool_roslyn.csproj b/src/tool_roslyn/tool_roslyn.csproj
+index 9060561..81c4c1a 100644
+--- a/src/tool_roslyn/tool_roslyn.csproj
++++ b/src/tool_roslyn/tool_roslyn.csproj
+@@ -16,8 +16,8 @@
+     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(MicrosoftCodeAnalysisCSharpPackageVersion)" />
+     <PackageReference Include="Microsoft.CodeAnalysis.Build.Tasks" Version="$(MicrosoftCodeAnalysisBuildTasksPackageVersion)" />
+     <PackageReference Include="Microsoft.Net.Compilers.netcore" Version="$(MicrosoftNetCompilersNetcorePackageVersion)" />
+-    <PackageReference Include="Microsoft.DiaSymReader.Native" Version="$(CLI_DiaSymNative_Version)" Condition="'$(OSName)' == 'win'" />
+-    <PackageReference Include="CliDeps.Satellites.Roslyn" Version="$(CLI_Roslyn_Satellites_Version)" />
++    <PackageReference Include="Microsoft.DiaSymReader.Native" Version="$(MicrosoftDiaSymReaderNativePackageVersion)" Condition="'$(OSName)' == 'win'" />
++    <PackageReference Include="CliDeps.Satellites.Roslyn" Version="$(CliDepsSatellitesRoslynPackageVersion)" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj b/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj
+index 368056b..138cc5e 100644
+--- a/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj
++++ b/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj
+@@ -21,7 +21,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+     <PackageReference Include="FluentAssertions" Version="4.18.0" />
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj b/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
+index de6d8dc..1a5f9fe 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
+@@ -32,10 +32,10 @@
+   <ItemGroup>
+     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="15.0.0-preview-20161024-02" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+-    <PackageReference Include="NuGet.Versioning" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.Packaging" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.Frameworks" Version="$(CLI_NuGet_Version)" />
+-    <PackageReference Include="NuGet.ProjectModel" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="NuGet.Versioning" Version="$(NuGetVersioningPackageVersion)" />
++    <PackageReference Include="NuGet.Packaging" Version="$(NuGetPackagingPackageVersion)" />
++    <PackageReference Include="NuGet.Frameworks" Version="$(NuGetFrameworksPackageVersion)" />
++    <PackageReference Include="NuGet.ProjectModel" Version="$(NuGetProjectModelPackageVersion)" />
+     <PackageReference Include="Moq" Version="4.7.25" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(MicrosoftDotNetPlatformAbstractionsPackageVersion)" />
+diff --git a/test/binding-redirects.Tests/binding-redirects.Tests.csproj b/test/binding-redirects.Tests/binding-redirects.Tests.csproj
+index aa58dd6..072bc63 100644
+--- a/test/binding-redirects.Tests/binding-redirects.Tests.csproj
++++ b/test/binding-redirects.Tests/binding-redirects.Tests.csproj
+@@ -14,7 +14,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(MicrosoftDotNetPlatformAbstractionsPackageVersion)" />
+diff --git a/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj b/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj
+index f49750d..9dc27f3 100644
+--- a/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj
++++ b/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj
+@@ -22,7 +22,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="Microsoft.Build" Version="$(MicrosoftBuildPackageVersion)" />
+diff --git a/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj b/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj
+index 502840a..6b38055 100644
+--- a/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj
++++ b/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj
+@@ -13,7 +13,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0-beta4-build1194" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+   </ItemGroup>
+diff --git a/tools/Signing.Dependencies/Signing.Dependencies.csproj b/tools/Signing.Dependencies/Signing.Dependencies.csproj
+index c98ee32..55fef49 100644
+--- a/tools/Signing.Dependencies/Signing.Dependencies.csproj
++++ b/tools/Signing.Dependencies/Signing.Dependencies.csproj
+@@ -6,7 +6,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="MicroBuild.Core" Version="$(MicroBuildVersion)" />
++    <PackageReference Include="MicroBuild.Core" Version="$(MicroBuildCorePackageVersion)" />
+   </ItemGroup>
+ 
+ </Project>
+-- 
+2.7.4
+

@@ -1,0 +1,25 @@
+From 97f4a01869e406221d2f14e7ecfe518dad3513f1 Mon Sep 17 00:00:00 2001
+From: Andy Gerlicher <angerlic@microsoft.com>
+Date: Wed, 11 Oct 2017 17:27:36 -0700
+Subject: [PATCH] MSBuild 15.5.154
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 6cc04f3..9f955e9 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -2,7 +2,7 @@
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <CLI_SharedFrameworkVersion>2.0.0</CLI_SharedFrameworkVersion>
+-    <CLI_MSBuild_Version>15.5.0-preview-000113-1032064</CLI_MSBuild_Version>
++    <CLI_MSBuild_Version>15.5.0-preview-000154-1054573</CLI_MSBuild_Version>
+     <CLI_Roslyn_Version>2.6.0-beta1-62126-01</CLI_Roslyn_Version>
+     <CLI_Roslyn_Satellites_Version>2.6.0-pre-20171003-1</CLI_Roslyn_Satellites_Version>
+     <CLI_DiaSymNative_Version>1.6.0-beta2-25304</CLI_DiaSymNative_Version>
+-- 
+2.7.4
+

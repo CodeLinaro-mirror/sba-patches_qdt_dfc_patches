@@ -1,0 +1,38 @@
+From cd963e7bdb31fc8f1ca2459bcbca54b80eaace66 Mon Sep 17 00:00:00 2001
+From: William Li <wul@microsoft.com>
+Date: Thu, 31 Aug 2017 16:59:17 -0700
+Subject: [PATCH] Remove out of support ubuntu1610
+
+---
+ build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs | 1 -
+ netci.groovy                                                     | 2 +-
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs b/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
+index 67b3ec6..1dfb0b3 100644
+--- a/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
++++ b/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
+@@ -56,7 +56,6 @@ public override bool Execute()
+                 { "rhel_7_x64", false },
+                 { "ubuntu_14_04_x64", false },
+                 { "ubuntu_16_04_x64", false },
+-                { "ubuntu_16_10_x64", false },
+                 { "linux_x64", false }
+             };
+ 
+diff --git a/netci.groovy b/netci.groovy
+index 51fe2f6..ca09235 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -9,7 +9,7 @@ def project = GithubProject
+ def branch = GithubBranchName
+ def isPR = true
+ 
+-def platformList = ['Linux:x64:Release', 'Debian8.2:x64:Debug', 'Ubuntu:x64:Release', 'Ubuntu16.04:x64:Debug', 'Ubuntu16.10:x64:Debug', 'OSX10.12:x64:Release', 'Windows_NT:x64:Release', 'Windows_NT:x86:Debug', 'RHEL7.2:x64:Release', 'CentOS7.1:x64:Debug']
++def platformList = ['Linux:x64:Release', 'Debian8.2:x64:Debug', 'Ubuntu:x64:Release', 'Ubuntu16.04:x64:Debug', 'OSX10.12:x64:Release', 'Windows_NT:x64:Release', 'Windows_NT:x86:Debug', 'RHEL7.2:x64:Release', 'CentOS7.1:x64:Debug']
+ 
+ def static getBuildJobName(def configuration, def os, def architecture) {
+     return configuration.toLowerCase() + '_' + os.toLowerCase() + '_' + architecture.toLowerCase()
+-- 
+2.7.4
+

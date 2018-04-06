@@ -1,0 +1,25 @@
+From 347169e68a2a83ff4b61c0a70f076cfa8eb4ee96 Mon Sep 17 00:00:00 2001
+From: Nate McMaster <nate.mcmaster@microsoft.com>
+Date: Tue, 24 Oct 2017 15:27:08 -0700
+Subject: [PATCH] Update aspnetcore to 2.0.3 build 123
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index aa3ef16..45e8366 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -39,7 +39,7 @@
+     <AspNetCoreBranchName>2.0.3</AspNetCoreBranchName>
+     <AspNetCoreRelease>rtm</AspNetCoreRelease>
+     <AspNetCoreVersion>2.0.3</AspNetCoreVersion>
+-    <AspNetCoreRuntimePackageTimestamp>120</AspNetCoreRuntimePackageTimestamp>
++    <AspNetCoreRuntimePackageTimestamp>123</AspNetCoreRuntimePackageTimestamp>
+ 
+     <AspNetCoreRuntimePackageBrandName>aspnetcore-store</AspNetCoreRuntimePackageBrandName>
+     <AspNetCoreVersionAndRelease>$(AspNetCoreVersion)-$(AspNetCoreRelease)</AspNetCoreVersionAndRelease>
+-- 
+2.7.4
+

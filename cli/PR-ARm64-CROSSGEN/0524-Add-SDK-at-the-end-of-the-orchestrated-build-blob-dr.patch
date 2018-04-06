@@ -1,0 +1,41 @@
+From e7bd33b200bf36bb7200f66b08855c4dbbc10bdf Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Tue, 16 Jan 2018 16:09:00 +0000
+Subject: [PATCH] Add "SDK" at the end of the orchestrated build blob drop
+ point.
+
+---
+ build/AzureInfo.props           | 3 ++-
+ build/publish/AzureInfo.targets | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index 90169ff..bfc70db 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -1,7 +1,8 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
++    <Product>Sdk</Product>
+     <IsOrchestratedPublish Condition="'$(PB_PublishBlobFeedUrl)' != ''">True</IsOrchestratedPublish>
+-    <BlobStoragePartialRelativePath>Sdk</BlobStoragePartialRelativePath>
++    <BlobStoragePartialRelativePath>$(Product)</BlobStoragePartialRelativePath>
+ 
+     <!-- Values related to the download of assets from blob storage -->
+     <DefaultCoreSetupBlobRootUrl>https://dotnetcli.azureedge.net/dotnet/</DefaultCoreSetupBlobRootUrl>
+diff --git a/build/publish/AzureInfo.targets b/build/publish/AzureInfo.targets
+index 351357c..9310ba1 100644
+--- a/build/publish/AzureInfo.targets
++++ b/build/publish/AzureInfo.targets
+@@ -14,7 +14,7 @@
+       <ArtifactCloudDropAccountName>%(BlobElements.AccountName)</ArtifactCloudDropAccountName>
+       <ChecksumCloudDropAccountName>%(BlobElements.AccountName)</ChecksumCloudDropAccountName>
+       <PublishBlobFeedUrlBlobPath>%(BlobElements.BaseBlobPath)</PublishBlobFeedUrlBlobPath>
+-      <BlobStoragePartialRelativePath>$(PublishBlobFeedUrlBlobPath.Replace('/index.json', ''))/assets</BlobStoragePartialRelativePath>
++      <BlobStoragePartialRelativePath>$(PublishBlobFeedUrlBlobPath.Replace('/index.json', ''))/assets/$(Product)</BlobStoragePartialRelativePath>
+     </PropertyGroup>
+   </Target>
+ 
+-- 
+2.7.4
+

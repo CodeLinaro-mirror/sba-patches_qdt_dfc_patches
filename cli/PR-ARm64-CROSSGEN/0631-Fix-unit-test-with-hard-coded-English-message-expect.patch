@@ -1,0 +1,33 @@
+From a82d52183f0da56d226a536de7aef518cc919666 Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Thu, 8 Feb 2018 15:24:40 -0800
+Subject: [PATCH] Fix unit test with hard-coded English message expectation
+
+---
+ test/Microsoft.DotNet.ShellShim.Tests/ShellShimMakerTests.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/ShellShimMakerTests.cs b/test/Microsoft.DotNet.ShellShim.Tests/ShellShimMakerTests.cs
+index 804288f..5b7d768 100644
+--- a/test/Microsoft.DotNet.ShellShim.Tests/ShellShimMakerTests.cs
++++ b/test/Microsoft.DotNet.ShellShim.Tests/ShellShimMakerTests.cs
+@@ -10,6 +10,7 @@
+ using FluentAssertions;
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.TestFramework;
++using Microsoft.DotNet.Tools;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.DotNet.Tools.Test.Utilities.Mock;
+ using Microsoft.DotNet.Tools.Tests.ComponentMocks;
+@@ -116,7 +117,7 @@ public void GivenAnExecutablePathWithExistingSameNameShimItThrows(bool testMockB
+             a.ShouldThrow<GracefulException>()
+                 .And.Message
+                 .Should().Contain(
+-                    $"Failed to install tool {shellCommandName}. A command with the same name already exists.");
++                    string.Format(CommonLocalizableStrings.FailInstallToolSameName, shellCommandName));
+         }
+ 
+         [Theory]
+-- 
+2.7.4
+

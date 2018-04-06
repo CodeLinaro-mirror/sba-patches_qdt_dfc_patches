@@ -1,0 +1,3292 @@
+From 2c03ff9bcf0f4ce6ce894da593e7c14fcc85f553 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Tue, 16 Jan 2018 12:59:34 -0800
+Subject: [PATCH] Refactor install command localizable strings.
+
+This commit moves the `tool` subcommand strings into its own resource
+file, rather than putting them into the `install` command's resource
+file.
+
+This better follows the patterns of other commands, such as `add`, and
+enables subcommands to isolate their string resources from one another.
+
+As part of this commit, the `install tool` string resources were cleaned
+up.
+---
+ .../dotnet-install/InstallCommandParser.cs         |  3 +-
+ .../dotnet-install/LocalizableStrings.resx         | 55 +------------
+ .../InstallToolCommandParser.cs                    | 14 ++--
+ .../LocalizableStrings.resx                        | 47 +++++------
+ .../PackageToProjectFileAdder.cs                   |  1 -
+ .../dotnet-install-tool/ProjectRestorer.cs         |  1 -
+ .../xlf/LocalizableStrings.cs.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.de.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.es.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.fr.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.it.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.ja.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.ko.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.pl.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.pt-BR.xlf               | 85 +++++++++----------
+ .../xlf/LocalizableStrings.ru.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.tr.xlf                  | 85 +++++++++----------
+ .../xlf/LocalizableStrings.zh-Hans.xlf             | 85 +++++++++----------
+ .../xlf/LocalizableStrings.zh-Hant.xlf             | 85 +++++++++----------
+ .../dotnet-install/xlf/LocalizableStrings.cs.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.de.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.es.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.fr.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.it.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.ja.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.ko.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.pl.xlf   | 96 ++--------------------
+ .../xlf/LocalizableStrings.pt-BR.xlf               | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.ru.xlf   | 96 ++--------------------
+ .../dotnet-install/xlf/LocalizableStrings.tr.xlf   | 96 ++--------------------
+ .../xlf/LocalizableStrings.zh-Hans.xlf             | 96 ++--------------------
+ .../xlf/LocalizableStrings.zh-Hant.xlf             | 96 ++--------------------
+ src/dotnet/dotnet.csproj                           |  1 +
+ 33 files changed, 620 insertions(+), 1855 deletions(-)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/LocalizableStrings.resx (85%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.cs.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.de.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.es.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.fr.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.it.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.ja.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.ko.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.pl.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.pt-BR.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.ru.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.tr.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.zh-Hans.xlf (59%)
+ copy src/dotnet/commands/dotnet-install/{ => dotnet-install-tool}/xlf/LocalizableStrings.zh-Hant.xlf (59%)
+
+diff --git a/src/dotnet/commands/dotnet-install/InstallCommandParser.cs b/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
+index 5f13f82..1d235f3 100644
+--- a/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
+@@ -11,7 +11,8 @@ internal static class InstallCommandParser
+         public static Command Install()
+         {
+             return Create.Command(
+-                "install", LocalizableStrings.InstallCommandDefinition,
++                "install",
++                LocalizableStrings.CommandDescription,
+                 Accept.NoArguments(),
+                 CommonOptions.HelpOption(),
+                 InstallToolCommandParser.InstallTool());
+diff --git a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx b/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
+index c34927f..f2b812c 100644
+--- a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
+@@ -117,59 +117,10 @@
+   <resheader name="writer">
+     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+   </resheader>
+-  <data name="SourceOptionDescription" xml:space="preserve">
+-    <value>Specifies a NuGet package source to use during installation.</value>
+-  </data>
+-  <data name="SourceOptionName" xml:space="preserve">
+-    <value>SOURCE</value>
+-  </data>
+-  <data name="FailedToAddPackage" xml:space="preserve">
+-    <value>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</value>
+-  </data>
+-  <data name="FailedToRestorePackage" xml:space="preserve">
+-    <value>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</value>
+-  </data>
+-  <data name="InstallationSucceeded" xml:space="preserve">
+-    <value>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</value>
+-  </data>
+-  <data name="InstallCommandDefinition" xml:space="preserve">
+-    <value>Add item to development environment.</value>
+-  </data>
+-  <data name="InstallFailedNuget" xml:space="preserve">
+-    <value>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</value>
+-  </data>
+-  <data name="InstallFailedPackage" xml:space="preserve">
+-    <value>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</value>
+-  </data>
+   <data name="InstallFullCommandNameLocalized" xml:space="preserve">
+-    <value>NetInstallCommand</value>
+-  </data>
+-  <data name="InstallToolCommandDefinition" xml:space="preserve">
+-    <value>Install tool for use on the command line.</value>
+-  </data>
+-  <data name="InstallToolConfigfileDefinition" xml:space="preserve">
+-    <value>NuGet configuration file</value>
+-  </data>
+-  <data name="InstallToolFrameworkDefinition" xml:space="preserve">
+-    <value>Target framework to publish for. The target framework has to be specified in the project file.</value>
+-  </data>
+-  <data name="InstallToolPackageIdDefinition" xml:space="preserve">
+-    <value>Package Id in NuGet</value>
++    <value>.NET Install Command</value>
+   </data>
+-  <data name="InstallToolVersionDefinition" xml:space="preserve">
+-    <value>Version of the package in NuGet</value>
++  <data name="CommandDescription" xml:space="preserve">
++    <value>Installs an item into the development environment.</value>
+   </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+index 2c5d045..6f6dc73 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+@@ -2,7 +2,7 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Install.Tool.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+@@ -11,17 +11,17 @@ internal static class InstallToolCommandParser
+         public static Command InstallTool()
+         {
+             return Create.Command("tool",
+-                LocalizableStrings.InstallToolCommandDefinition,
++                LocalizableStrings.CommandDescription,
+                 Accept.ExactlyOneArgument(o => "packageId")
+-                    .With(name: "packageId",
+-                        description: LocalizableStrings.InstallToolPackageIdDefinition),
++                    .With(name: LocalizableStrings.PackageIdArgumentName,
++                          description: LocalizableStrings.PackageIdArgumentDescription),
+                 Create.Option(
+                     "--version",
+-                    LocalizableStrings.InstallToolVersionDefinition,
++                    LocalizableStrings.VersionOptionDescription,
+                     Accept.ExactlyOneArgument()),
+                 Create.Option(
+                     "--configfile",
+-                    LocalizableStrings.InstallToolConfigfileDefinition,
++                    LocalizableStrings.ConfigFileOptionDescription,
+                     Accept.ExactlyOneArgument()),
+                 Create.Option(
+                     "--source",
+@@ -30,7 +30,7 @@ public static Command InstallTool()
+                         .With(name: LocalizableStrings.SourceOptionName)),
+                 Create.Option(
+                     "-f|--framework",
+-                    LocalizableStrings.InstallToolFrameworkDefinition,
++                    LocalizableStrings.FrameworkOptionDescription,
+                     Accept.ExactlyOneArgument()),
+                 CommonOptions.HelpOption());
+         }
+diff --git a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+similarity index 85%
+copy from src/dotnet/commands/dotnet-install/LocalizableStrings.resx
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+index c34927f..be65de0 100644
+--- a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+@@ -1,4 +1,4 @@
+-﻿<?xml version="1.0" encoding="utf-8"?>
++<?xml version="1.0" encoding="utf-8"?>
+ <root>
+   <!-- 
+     Microsoft ResX Schema 
+@@ -117,12 +117,30 @@
+   <resheader name="writer">
+     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+   </resheader>
++  <data name="PackageIdArgumentName" xml:space="preserve">
++    <value>PACKAGE_ID</value>
++  </data>
++  <data name="PackageIdArgumentDescription" xml:space="preserve">
++    <value>NuGet Package Id of the tool to install.</value>
++  </data>
++  <data name="VersionOptionDescription" xml:space="preserve">
++    <value>Version of the tool package in NuGet.</value>
++  </data>
+     <data name="SourceOptionDescription" xml:space="preserve">
+     <value>Specifies a NuGet package source to use during installation.</value>
+   </data>
+   <data name="SourceOptionName" xml:space="preserve">
+     <value>SOURCE</value>
+   </data>
++    <data name="CommandDescription" xml:space="preserve">
++    <value>Installs a tool for use on the command line.</value>
++  </data>
++  <data name="ConfigFileOptionDescription" xml:space="preserve">
++    <value>The NuGet configuration file to use.</value>
++  </data>
++  <data name="FrameworkOptionDescription" xml:space="preserve">
++    <value>The target framework to install the tool for.</value>
++  </data>
+   <data name="FailedToAddPackage" xml:space="preserve">
+     <value>Failed to add package.
+ WorkingDirectory: {0}
+@@ -135,13 +153,6 @@ WorkingDirectory: {0}
+ Arguments: {1}
+ Output: {2}{3}</value>
+   </data>
+-  <data name="InstallationSucceeded" xml:space="preserve">
+-    <value>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</value>
+-  </data>
+-  <data name="InstallCommandDefinition" xml:space="preserve">
+-    <value>Add item to development environment.</value>
+-  </data>
+   <data name="InstallFailedNuget" xml:space="preserve">
+     <value>Install failed. Failed to download package:
+ NuGet returned:
+@@ -154,22 +165,8 @@ The error was:
+ 
+ {0}</value>
+   </data>
+-  <data name="InstallFullCommandNameLocalized" xml:space="preserve">
+-    <value>NetInstallCommand</value>
+-  </data>
+-  <data name="InstallToolCommandDefinition" xml:space="preserve">
+-    <value>Install tool for use on the command line.</value>
+-  </data>
+-  <data name="InstallToolConfigfileDefinition" xml:space="preserve">
+-    <value>NuGet configuration file</value>
+-  </data>
+-  <data name="InstallToolFrameworkDefinition" xml:space="preserve">
+-    <value>Target framework to publish for. The target framework has to be specified in the project file.</value>
+-  </data>
+-  <data name="InstallToolPackageIdDefinition" xml:space="preserve">
+-    <value>Package Id in NuGet</value>
+-  </data>
+-  <data name="InstallToolVersionDefinition" xml:space="preserve">
+-    <value>Version of the package in NuGet</value>
++  <data name="InstallationSucceeded" xml:space="preserve">
++    <value>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</value>
+   </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
+index e661f34..d66061a 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
+@@ -7,7 +7,6 @@
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.Tools;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tools.Install.Tool
+ {
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+index 75d5481..01969bd 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+@@ -9,7 +9,6 @@
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.PlatformAbstractions;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tools.Install.Tool
+ {
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+index fab34cb..ba9e3d0 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+index d2c9b0f..d35901b 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+index c054d56..6c53a87 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+index ee2e46a..8a2c7fc 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+index a7d5b12..8c41dda 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+index f219708..ca5a86c 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+index af93a3d..f240e14 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+index f4cdeed..3793e06 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+index 61feb8e..f69d8f0 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+index b22f06f..26dc69b 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+index f52ea56..6bae1cd 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+index 57744e0..eb296cc 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+similarity index 59%
+copy from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
+copy to src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+index d60610a..6ab077f 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -14,14 +14,31 @@
+       </trans-unit>
+       <trans-unit id="InstallationSucceeded">
+         <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</source>
+         <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
++The installation succeeded. If there are no further instructions, you can type the following command in shell directly to invoke: {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
++      <trans-unit id="FailedToAddPackage">
++        <source>Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to add package.
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FailedToRestorePackage">
++        <source>Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</source>
++        <target state="new">Failed to restore package. 
++WorkingDirectory: {0}
++Arguments: {1}
++Output: {2}{3}</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="InstallFailedNuget">
+@@ -46,56 +63,34 @@ The error was:
+ {0}</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
++      <trans-unit id="PackageIdArgumentDescription">
++        <source>NuGet Package Id of the tool to install.</source>
++        <target state="new">NuGet Package Id of the tool to install.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs a tool for use on the command line.</source>
++        <target state="new">Installs a tool for use on the command line.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
++      <trans-unit id="ConfigFileOptionDescription">
++        <source>The NuGet configuration file to use.</source>
++        <target state="new">The NuGet configuration file to use.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
++      <trans-unit id="FrameworkOptionDescription">
++        <source>The target framework to install the tool for.</source>
++        <target state="new">The target framework to install the tool for.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
++      <trans-unit id="VersionOptionDescription">
++        <source>Version of the tool package in NuGet.</source>
++        <target state="new">Version of the tool package in NuGet.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="PackageIdArgumentName">
++        <source>PACKAGE_ID</source>
++        <target state="new">PACKAGE_ID</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
+index fab34cb..bb38451 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="cs" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
+index d2c9b0f..f8ec0ec 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="de" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
+index c054d56..3fc8d15 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="es" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
+index ee2e46a..ab8c7f1 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="fr" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
+index a7d5b12..9177f06 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="it" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
+index f219708..ed919e4 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="ja" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
+index af93a3d..5cb49a7 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="ko" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
+index f4cdeed..0901ecb 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="pl" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
+index 61feb8e..4470800 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="pt-BR" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
+index b22f06f..7513958 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="ru" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
+index f52ea56..1c365d7 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="tr" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
+index 57744e0..4250121 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="zh-Hans" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
+index d60610a..61c3b42 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -2,100 +2,14 @@
+ <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+   <file datatype="xml" source-language="en" target-language="zh-Hant" original="../LocalizableStrings.resx">
+     <body>
+-      <trans-unit id="SourceOptionDescription">
+-        <source>Specifies a NuGet package source to use during installation.</source>
+-        <target state="new">Specifies a NuGet package source to use during installation.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="SourceOptionName">
+-        <source>SOURCE</source>
+-        <target state="new">SOURCE</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallationSucceeded">
+-        <source>
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</source>
+-        <target state="new">
+-The installation succeeded. If there is no other instruction. You can type the following command in shell directly to invoke: {0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallCommandDefinition">
+-        <source>Add item to development environment.</source>
+-        <target state="new">Add item to development environment.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedNuget">
+-        <source>Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</source>
+-        <target state="new">Install failed. Failed to download package:
+-NuGet returned:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallFailedPackage">
+-        <source>Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</source>
+-        <target state="new">Install failed. The settings file in the tool's NuGet package is not valid. Please contact the owner of the NuGet package.
+-The error was:
+-
+-{0}</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="InstallFullCommandNameLocalized">
+-        <source>NetInstallCommand</source>
+-        <target state="new">NetInstallCommand</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolCommandDefinition">
+-        <source>Install tool for use on the command line.</source>
+-        <target state="new">Install tool for use on the command line.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolConfigfileDefinition">
+-        <source>NuGet configuration file</source>
+-        <target state="new">NuGet configuration file</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolFrameworkDefinition">
+-        <source>Target framework to publish for. The target framework has to be specified in the project file.</source>
+-        <target state="new">Target framework to publish for. The target framework has to be specified in the project file.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolPackageIdDefinition">
+-        <source>Package Id in NuGet</source>
+-        <target state="new">Package Id in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="InstallToolVersionDefinition">
+-        <source>Version of the package in NuGet</source>
+-        <target state="new">Version of the package in NuGet</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="FailedToAddPackage">
+-        <source>Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to add package.
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++        <source>.NET Install Command</source>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="FailedToRestorePackage">
+-        <source>Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</source>
+-        <target state="new">Failed to restore package. 
+-WorkingDirectory: {0}
+-Arguments: {1}
+-Output: {2}{3}</target>
++      <trans-unit id="CommandDescription">
++        <source>Installs an item into the development environment.</source>
++        <target state="new">Installs an item into the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/dotnet.csproj b/src/dotnet/dotnet.csproj
+index 0245864..02b44c4 100644
+--- a/src/dotnet/dotnet.csproj
++++ b/src/dotnet/dotnet.csproj
+@@ -24,6 +24,7 @@
+     <EmbeddedResource Update="**\dotnet-clean\*.resx" Namespace="Microsoft.DotNet.Tools.Clean" />
+     <EmbeddedResource Update="**\dotnet-help\*.resx" Namespace="Microsoft.DotNet.Tools.Help" />
+     <EmbeddedResource Update="**\dotnet-install\*.resx" Namespace="Microsoft.DotNet.Tools.Install" />
++    <EmbeddedResource Update="**\dotnet-install\dotnet-install-tool\*.resx" Namespace="Microsoft.DotNet.Tools.Install.Tool" />
+     <EmbeddedResource Update="**\dotnet-list\*.resx" Namespace="Microsoft.DotNet.Tools.List" />
+     <EmbeddedResource Update="**\dotnet-list-proj\*.resx" Namespace="Microsoft.DotNet.Tools.List.ProjectsInSolution" />
+     <EmbeddedResource Update="**\dotnet-list-reference\*.resx" Namespace="Microsoft.DotNet.Tools.List.ProjectToProjectReferences" />
+-- 
+2.7.4
+

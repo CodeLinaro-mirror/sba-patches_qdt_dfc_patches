@@ -1,0 +1,27 @@
+From 9bf75f06fb52af032a34074cb9a29d67fae05df4 Mon Sep 17 00:00:00 2001
+From: Pranav K <prkrishn@hotmail.com>
+Date: Wed, 14 Feb 2018 13:42:47 -0800
+Subject: [PATCH] Update Sdk versions
+
+---
+ build/DependencyVersions.props | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 94cc0f5..3fb8e3f 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -16,8 +16,8 @@
+     <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
+     <MicrosoftNETSdkPackageVersion>2.1.300-preview2-62607-04</MicrosoftNETSdkPackageVersion>
+     <MicrosoftNETBuildExtensionsPackageVersion>$(MicrosoftNETSdkPackageVersion)</MicrosoftNETBuildExtensionsPackageVersion>
+-    <MicrosoftNETSdkRazorPackageVersion>2.1.0-preview2-30028</MicrosoftNETSdkRazorPackageVersion>
+-    <MicrosoftNETSdkWebPackageVersion>2.1.0-release21-20180126-1326543</MicrosoftNETSdkWebPackageVersion>
++    <MicrosoftNETSdkRazorPackageVersion>2.1.0-preview2-30099</MicrosoftNETSdkRazorPackageVersion>
++    <MicrosoftNETSdkWebPackageVersion>2.1.0-rel-20180209-1369829</MicrosoftNETSdkWebPackageVersion>
+     <MicrosoftNETSdkPublishPackageVersion>$(MicrosoftNETSdkWebPackageVersion)</MicrosoftNETSdkPublishPackageVersion>
+     <MicrosoftNETSdkWebProjectSystemPackageVersion>$(MicrosoftNETSdkWebPackageVersion)</MicrosoftNETSdkWebProjectSystemPackageVersion>
+     <MicrosoftDotNetCommonItemTemplatesPackageVersion>1.0.1-beta3-20180104-1263555</MicrosoftDotNetCommonItemTemplatesPackageVersion>
+-- 
+2.7.4
+

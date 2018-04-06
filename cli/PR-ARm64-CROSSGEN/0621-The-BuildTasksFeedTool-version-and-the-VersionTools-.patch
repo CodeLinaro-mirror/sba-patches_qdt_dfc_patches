@@ -1,0 +1,29 @@
+From 4ac4751b02b8d9de6c483f5335ddc7ef2dcb64f5 Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Wed, 7 Feb 2018 04:36:31 +0000
+Subject: [PATCH] The BuildTasksFeedTool version and the VersionTools version
+ should be in sync to prevent incompatabilities between these two packages.
+
+---
+ build/DependencyVersions.props | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index abe9da3..644f257 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -66,9 +66,9 @@
+ 
+   <!-- infrastructure and test only dependencies -->
+   <PropertyGroup>
+-    <VersionToolsVersion>2.1.0-prerelease-02411-04</VersionToolsVersion>
+-    <DotnetDebToolVersion>2.0.0-preview2-25331-01</DotnetDebToolVersion>
+     <BuildTasksFeedToolVersion>2.1.0-prerelease-02430-04</BuildTasksFeedToolVersion>
++    <VersionToolsVersion>$(BuildTasksFeedToolVersion)</VersionToolsVersion>
++    <DotnetDebToolVersion>2.0.0-preview2-25331-01</DotnetDebToolVersion>
+   </PropertyGroup>
+ 
+ </Project>
+-- 
+2.7.4
+

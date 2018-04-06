@@ -1,0 +1,25 @@
+From 4ccf1b690280e40fe8e79291603f02e454ff14f4 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Wed, 9 Aug 2017 23:46:57 -0700
+Subject: [PATCH] Use separate folders for different cases of a theory
+
+---
+ test/dotnet-add-reference.Tests/GivenDotnetAddReference.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/dotnet-add-reference.Tests/GivenDotnetAddReference.cs b/test/dotnet-add-reference.Tests/GivenDotnetAddReference.cs
+index bbe3390..ba37b1e 100644
+--- a/test/dotnet-add-reference.Tests/GivenDotnetAddReference.cs
++++ b/test/dotnet-add-reference.Tests/GivenDotnetAddReference.cs
+@@ -661,7 +661,7 @@ public void ItCanAddRefWithoutCondAndTargetingSupersetOfFrameworksAndOneOfRefere
+         [InlineData("nonexistingframeworkname")]
+         public void WhenFrameworkSwitchIsNotMatchingAnyOfTargetedFrameworksItPrintsError(string framework)
+         {
+-            var setup = Setup();
++            var setup = Setup(framework);
+             var lib = new ProjDir(setup.LibDir);
+             var net45lib = new ProjDir(Path.Combine(setup.TestRoot, "Net45Lib"));
+ 
+-- 
+2.7.4
+

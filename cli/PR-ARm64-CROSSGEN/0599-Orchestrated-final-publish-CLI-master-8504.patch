@@ -1,0 +1,93 @@
+From 8649a5c6c279e196ef3ed999787e909291ea6887 Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Tue, 30 Jan 2018 15:22:32 -0800
+Subject: [PATCH] Orchestrated final publish; CLI:master (#8504)
+
+* Orchestrated final publish: https://github.com/dotnet/core-eng/issues/2407
+
+* Changes per code review...
+---
+ build/AzureInfo.props                        | 5 +++--
+ build/DependencyVersions.props               | 2 +-
+ build/Publish.targets                        | 1 +
+ build/publish/PublishContent.targets         | 2 ++
+ build/publish/PublishNupkgToBlobFeed.targets | 1 +
+ 5 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index c5dc4a5..6e1739c 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -1,9 +1,10 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
++    <Product>Sdk</Product>
+     <IsNotOrchestratedPublish>true</IsNotOrchestratedPublish>
+     <IsNotOrchestratedPublish Condition="'$(PB_PublishBlobFeedUrl)' != ''">false</IsNotOrchestratedPublish>
+-    <BlobStoragePartialRelativePath>Sdk</BlobStoragePartialRelativePath>
+-    <BlobStoragePartialRelativePath Condition="'$(IsNotOrchestratedPublish)' == 'false'">assets/$(BlobStoragePartialRelativePath)</BlobStoragePartialRelativePath>
++    <BlobStoragePartialRelativePath>$(Product)</BlobStoragePartialRelativePath>
++    <BlobStoragePartialRelativePath Condition="'$(IsNotOrchestratedPublish)' == 'false'">assets/$(Product)</BlobStoragePartialRelativePath>
+     
+     <!-- Values related to the download of assets from blob storage -->
+     <DefaultCoreSetupBlobRootUrl>https://dotnetcli.azureedge.net/dotnet/</DefaultCoreSetupBlobRootUrl>
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 5bc4fad..3aa2d15 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -68,7 +68,7 @@
+   <PropertyGroup>
+     <VersionToolsVersion>2.1.0-prerelease-02430-04</VersionToolsVersion>
+     <DotnetDebToolVersion>2.0.0-preview2-25331-01</DotnetDebToolVersion>
+-    <BuildTasksFeedToolVersion>2.1.0-prerelease-02411-04</BuildTasksFeedToolVersion>
++    <BuildTasksFeedToolVersion>2.1.0-prerelease-02430-04</BuildTasksFeedToolVersion>
+   </PropertyGroup>
+ 
+ </Project>
+diff --git a/build/Publish.targets b/build/Publish.targets
+index a98d717..d643884 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -84,6 +84,7 @@
+                     ManifestBuildId="$(FullNugetVersion)"
+                     ManifestCommit="$(CommitHash)"
+                     ManifestName="$(BuildName)"
++                    ManifestBuildData="ProductVersion=$(FullNugetVersion)"
+                     Overwrite="false" 
+                     PublishFlatContainer="true" 
+                     SkipCreateManifest="$(IsNotOrchestratedPublish)" />
+diff --git a/build/publish/PublishContent.targets b/build/publish/PublishContent.targets
+index d18d572..41b7886 100644
+--- a/build/publish/PublishContent.targets
++++ b/build/publish/PublishContent.targets
+@@ -33,6 +33,7 @@
+                     ManifestBuildId="$(FullNugetVersion)"
+                     ManifestCommit="$(CommitHash)"
+                     ManifestName="$(BuildName)"
++                    ManifestBuildData="ProductVersion=$(FullNugetVersion)"
+                     Overwrite="$(OverwriteOnPublish)" 
+                     PublishFlatContainer="true" 
+                     SkipCreateManifest="$(IsNotOrchestratedPublish)" />
+@@ -51,6 +52,7 @@
+                     ManifestBuildId="$(FullNugetVersion)"
+                     ManifestCommit="$(CommitHash)"
+                     ManifestName="$(BuildName)"
++                    ManifestBuildData="ProductVersion=$(FullNugetVersion)"
+                     Overwrite="$(OverwriteOnPublish)" 
+                     PublishFlatContainer="true" 
+                     SkipCreateManifest="$(IsNotOrchestratedPublish)" />
+diff --git a/build/publish/PublishNupkgToBlobFeed.targets b/build/publish/PublishNupkgToBlobFeed.targets
+index a214c3b..23fddc4 100644
+--- a/build/publish/PublishNupkgToBlobFeed.targets
++++ b/build/publish/PublishNupkgToBlobFeed.targets
+@@ -17,6 +17,7 @@
+                     ManifestBuildId="$(FullNugetVersion)"
+                     ManifestCommit="$(CommitHash)"
+                     ManifestName="$(BuildName)"
++                    ManifestBuildData="ProductVersion=$(FullNugetVersion)"
+                     Overwrite="true"
+                     PublishFlatContainer="false"
+                     SkipCreateManifest="$(IsNotOrchestratedPublish)" />
+-- 
+2.7.4
+

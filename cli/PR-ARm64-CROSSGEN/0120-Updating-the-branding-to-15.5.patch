@@ -1,0 +1,43 @@
+From 19ce79140885e633c24ada2e94dd4a7e6c775759 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 27 Sep 2017 15:24:22 -0700
+Subject: [PATCH] Updating the branding to 15.5.
+
+---
+ build/Branding.props | 2 +-
+ build/Version.props  | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/build/Branding.props b/build/Branding.props
+index 9a66fdc..2defb3b 100644
+--- a/build/Branding.props
++++ b/build/Branding.props
+@@ -1,6 +1,6 @@
+ <Project ToolsVersion="14.0">
+   <PropertyGroup>
+-    <SdkBrandName>Microsoft .NET Core SDK - 2.0.3</SdkBrandName>
++    <SdkBrandName>Microsoft .NET Core SDK - 15.5.0</SdkBrandName>
+     <MSBuildExtensionsBrandName>.NET Standard Support for Visual Studio 2015</MSBuildExtensionsBrandName>
+     <SharedFrameworkBrandName>Microsoft .NET Core Runtime - 2.0.1</SharedFrameworkBrandName>
+     <SharedHostBrandName>Microsoft .NET Core Host - 2.0.1</SharedHostBrandName>
+diff --git a/build/Version.props b/build/Version.props
+index 2f7ba13..8e40233 100644
+--- a/build/Version.props
++++ b/build/Version.props
+@@ -1,9 +1,9 @@
+ <Project>
+   <PropertyGroup>
+-    <VersionMajor>2</VersionMajor>
+-    <VersionMinor>0</VersionMinor>
+-    <VersionPatch>3</VersionPatch>
+-    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">servicing</ReleaseSuffix>
++    <VersionMajor>15</VersionMajor>
++    <VersionMinor>5</VersionMinor>
++    <VersionPatch>0</VersionPatch>
++    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">preview</ReleaseSuffix>
+ 
+     <CliVersionPrefix>$(VersionMajor).$(VersionMinor).$(VersionPatch)-$(ReleaseSuffix)</CliVersionPrefix>
+     <SimpleVersion Condition=" '$(DropSuffix)' == '' ">$(VersionMajor).$(VersionMinor).$(VersionPatch).$(CommitCount)</SimpleVersion> 
+-- 
+2.7.4
+

@@ -1,0 +1,25 @@
+From 8c3b6405406bedc6b1060896c74cf64a140193df Mon Sep 17 00:00:00 2001
+From: William Li <wul@microsoft.com>
+Date: Tue, 31 Oct 2017 13:37:21 -0700
+Subject: [PATCH] Fix merge 2
+
+---
+ test/dotnet.Tests/TelemetryCommandTest.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/dotnet.Tests/TelemetryCommandTest.cs b/test/dotnet.Tests/TelemetryCommandTest.cs
+index 9d765dd..3668dee 100644
+--- a/test/dotnet.Tests/TelemetryCommandTest.cs
++++ b/test/dotnet.Tests/TelemetryCommandTest.cs
+@@ -163,7 +163,7 @@ public void DotnetNugetCommandFirstArgumentShouldBeSentToTelemetry()
+         {
+             const string argumentToSend = "push";
+ 
+-            string[] args = { "nuget", argumentToSend, "aRoot" };
++            string[] args = { "nuget", argumentToSend };
+ 
+             Cli.Program.ProcessArgs(args);
+             _fakeTelemetry
+-- 
+2.7.4
+

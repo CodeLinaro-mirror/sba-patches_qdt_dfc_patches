@@ -1,0 +1,219 @@
+From 9b5a41f80bfa759fea80bb7ae00be8270e765d2c Mon Sep 17 00:00:00 2001
+From: Maira Wenzel <mairaw@microsoft.com>
+Date: Tue, 27 Mar 2018 14:02:49 -0700
+Subject: [PATCH] updated xliff files
+
+---
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf   | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf | 4 ++--
+ 13 files changed, 26 insertions(+), 26 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index c1f7773..7cdeaed 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Zobrazí verzi sady .NET Core SDK.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Zobrazí verzi sady .NET Core SDK.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index 6ef28b7..2bd3c69 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">.NET Core SDK-Version anzeigen.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">.NET Core SDK-Version anzeigen.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index c087f15..754433d 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Muestra la versión del SDK de .NET Core.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Muestra la versión del SDK de .NET Core.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index 7ed05b6..2fc2bf9 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Affichez la version du SDK .NET Core.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Affichez la version du SDK .NET Core.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index ebf7f1a..9dd3c00 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Visualizza la versione di .NET Core SDK.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Visualizza la versione di .NET Core SDK.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index c140004..7301eb5 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">.NET Core SDK バージョンを表示します。</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">.NET Core SDK バージョンを表示します。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index 8ae6311..7529641 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">.NET Core SDK 버전을 표시합니다.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">.NET Core SDK 버전을 표시합니다.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index dd8049b..a040933 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Wyświetl wersję zestawu SDK programu .NET Core.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Wyświetl wersję zestawu SDK programu .NET Core.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index 7d7dc09..5f76a90 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Exibir versão do SDK do .NET Core.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Exibir versão do SDK do .NET Core.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index 8fd85f9..923b018 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">Отображение версии пакета SDK для .NET Core.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">Отображение версии пакета SDK для .NET Core.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index 765a2ec..28aba82 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">.NET Core SDK sürümünü gösterir.</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">.NET Core SDK sürümünü gösterir.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index 57b5a76..cd96243 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">显示 .NET Core SDK 版本。</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">显示 .NET Core SDK 版本。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index 204a0dc..4662fc3 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -188,8 +188,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKVersionCommandDefinition">
+-        <source>Display .NET Core SDK version.</source>
+-        <target state="translated">顯示 .NET Core SDK 版本。</target>
++        <source>Display .NET Core SDK version in use.</source>
++        <target state="needs-review-translation">顯示 .NET Core SDK 版本。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="SDKInfoCommandDefinition">
+-- 
+2.7.4
+

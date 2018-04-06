@@ -1,0 +1,42 @@
+From fc6f2f3bfa412ea0c373a24386a43001501631b8 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Mon, 28 Aug 2017 12:39:12 -0700
+Subject: [PATCH] Fix DotNetRestore after merging upstream changes
+
+---
+ build_projects/dotnet-cli-build/DotNetRestore.cs | 9 +--------
+ 1 file changed, 1 insertion(+), 8 deletions(-)
+
+diff --git a/build_projects/dotnet-cli-build/DotNetRestore.cs b/build_projects/dotnet-cli-build/DotNetRestore.cs
+index 88bca5e..d7d984b 100644
+--- a/build_projects/dotnet-cli-build/DotNetRestore.cs
++++ b/build_projects/dotnet-cli-build/DotNetRestore.cs
+@@ -12,13 +12,11 @@ protected override string Command
+ 
+         protected override string Args
+         {
+-            get { return $"{base.Args} {GetProjectPath()} {GetConfigFile()} {GetSource()} {GetPackages()} {GetSkipInvalidConfigurations()} {GetRuntime()} {GetAdditionalParameters()}"; }
++            get { return $"{base.Args} {GetProjectPath()} {GetConfigFile()} {GetSource()} {GetPackages()} {GetSkipInvalidConfigurations()} {GetRuntime()} {AdditionalParameters}"; }
+         }
+ 
+         public string ConfigFile { get; set; }
+ 
+-        public string AdditionalParameters { get; set; }
+-
+         public string ProjectPath { get; set; }
+ 
+         public string Source { get; set; }
+@@ -88,10 +86,5 @@ private string GetRuntime()
+ 
+             return null;
+         }
+-
+-        private string GetAdditionalParameters()
+-        {
+-            return AdditionalParameters;
+-        }
+     }
+ }
+-- 
+2.7.4
+

@@ -1,0 +1,23 @@
+From e9706a98cd9ed8de052312e12f4ef16f9069bf28 Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Thu, 7 Dec 2017 14:31:07 -0800
+Subject: [PATCH] Treat xlf as text
+
+---
+ .gitattributes | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/.gitattributes b/.gitattributes
+index 50950c6..4422d15 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -51,4 +51,5 @@
+ *.vbproj text=auto
+ *.fsproj text=auto
+ *.dbproj text=auto
++*.xlf text=auto
+ *.sln text=auto eol=crlf
+\ No newline at end of file
+-- 
+2.7.4
+

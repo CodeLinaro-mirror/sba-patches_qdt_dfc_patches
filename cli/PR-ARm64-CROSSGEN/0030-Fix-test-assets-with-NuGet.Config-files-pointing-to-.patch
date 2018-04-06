@@ -1,0 +1,143 @@
+From fd66cdcc2fe1da99f241e95b72257df980f72322 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Tue, 29 Aug 2017 11:27:29 -0700
+Subject: [PATCH] Fix test assets with NuGet.Config files pointing to old
+ layout
+
+---
+ .../AppWithRedirectsAndConfig/AppWithRedirectsAndConfig.csproj      | 1 +
+ .../AppWithRedirectsNoConfig/AppWithRedirectsNoConfig.csproj        | 1 +
+ TestAssets/DesktopTestProjects/BindingRedirectSample/NuGet.Config   | 6 ------
+ .../AppWithDepOnToolWithOutputName.csproj                           | 1 +
+ TestAssets/TestProjects/AppWithDepOnToolWithOutputName/NuGet.Config | 6 ------
+ .../AppWithDirectAndToolDep/AppWithDirectAndToolDep.csproj          | 1 +
+ TestAssets/TestProjects/AppWithDirectAndToolDep/NuGet.Config        | 6 ------
+ TestAssets/TestProjects/AppWithDirectDep/AppWithDirectDep.csproj    | 1 +
+ TestAssets/TestProjects/AppWithDirectDep/NuGet.Config               | 6 ------
+ .../MSBuildAppWithMultipleFrameworksAndTools.csproj                 | 1 +
+ TestAssets/TestProjects/AppWithMultipleFxAndTools/NuGet.Config      | 6 ------
+ .../TestProjects/AppWithToolDependency/AppWithToolDependency.csproj | 1 +
+ TestAssets/TestProjects/AppWithToolDependency/NuGet.Config          | 6 ------
+ TestAssets/TestProjects/NuGet.Config                                | 6 ------
+ TestAssets/TestProjects/global.json                                 | 3 ---
+ 15 files changed, 7 insertions(+), 45 deletions(-)
+ delete mode 100644 TestAssets/DesktopTestProjects/BindingRedirectSample/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithDepOnToolWithOutputName/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithDirectAndToolDep/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithDirectDep/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithMultipleFxAndTools/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/AppWithToolDependency/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/NuGet.Config
+ delete mode 100644 TestAssets/TestProjects/global.json
+
+diff --git a/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsAndConfig/AppWithRedirectsAndConfig.csproj b/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsAndConfig/AppWithRedirectsAndConfig.csproj
+index 82a5ad2..287b089 100644
+--- a/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsAndConfig/AppWithRedirectsAndConfig.csproj
++++ b/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsAndConfig/AppWithRedirectsAndConfig.csproj
+@@ -4,6 +4,7 @@
+     <AssemblyName>AppWithRedirectsAndConfig</AssemblyName>
+     <OutputType>Exe</OutputType>
+     <RuntimeIdentifiers>win7-x64;win7-x86</RuntimeIdentifiers>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsNoConfig/AppWithRedirectsNoConfig.csproj b/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsNoConfig/AppWithRedirectsNoConfig.csproj
+index 94b99d5..8e5fc17 100644
+--- a/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsNoConfig/AppWithRedirectsNoConfig.csproj
++++ b/TestAssets/DesktopTestProjects/BindingRedirectSample/AppWithRedirectsNoConfig/AppWithRedirectsNoConfig.csproj
+@@ -4,6 +4,7 @@
+     <AssemblyName>AppWithRedirectsNoConfig</AssemblyName>
+     <OutputType>Exe</OutputType>
+     <RuntimeIdentifiers>win7-x64;win7-x86</RuntimeIdentifiers>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/DesktopTestProjects/BindingRedirectSample/NuGet.Config b/TestAssets/DesktopTestProjects/BindingRedirectSample/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/AppWithDepOnToolWithOutputName/AppWithDepOnToolWithOutputName.csproj b/TestAssets/TestProjects/AppWithDepOnToolWithOutputName/AppWithDepOnToolWithOutputName.csproj
+index b4d5af2..4ea5be2 100755
+--- a/TestAssets/TestProjects/AppWithDepOnToolWithOutputName/AppWithDepOnToolWithOutputName.csproj
++++ b/TestAssets/TestProjects/AppWithDepOnToolWithOutputName/AppWithDepOnToolWithOutputName.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
+     <OutputType>Exe</OutputType>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithDepOnToolWithOutputName/NuGet.Config b/TestAssets/TestProjects/AppWithDepOnToolWithOutputName/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/AppWithDirectAndToolDep/AppWithDirectAndToolDep.csproj b/TestAssets/TestProjects/AppWithDirectAndToolDep/AppWithDirectAndToolDep.csproj
+index 748181c..afcfb34 100755
+--- a/TestAssets/TestProjects/AppWithDirectAndToolDep/AppWithDirectAndToolDep.csproj
++++ b/TestAssets/TestProjects/AppWithDirectAndToolDep/AppWithDirectAndToolDep.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
+     <OutputType>Exe</OutputType>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithDirectAndToolDep/NuGet.Config b/TestAssets/TestProjects/AppWithDirectAndToolDep/NuGet.Config
+deleted file mode 100644
+index dd7ccd7..0000000
+diff --git a/TestAssets/TestProjects/AppWithDirectDep/AppWithDirectDep.csproj b/TestAssets/TestProjects/AppWithDirectDep/AppWithDirectDep.csproj
+index ba0d8a6..5b5c0f7 100755
+--- a/TestAssets/TestProjects/AppWithDirectDep/AppWithDirectDep.csproj
++++ b/TestAssets/TestProjects/AppWithDirectDep/AppWithDirectDep.csproj
+@@ -7,6 +7,7 @@
+     <AssemblyName>AppWithDirectDep</AssemblyName>
+     <OutputType>Exe</OutputType>
+     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithDirectDep/NuGet.Config b/TestAssets/TestProjects/AppWithDirectDep/NuGet.Config
+deleted file mode 100644
+index dd7ccd7..0000000
+diff --git a/TestAssets/TestProjects/AppWithMultipleFxAndTools/MSBuildAppWithMultipleFrameworksAndTools.csproj b/TestAssets/TestProjects/AppWithMultipleFxAndTools/MSBuildAppWithMultipleFrameworksAndTools.csproj
+index b0a9a3a..abda3b8 100644
+--- a/TestAssets/TestProjects/AppWithMultipleFxAndTools/MSBuildAppWithMultipleFrameworksAndTools.csproj
++++ b/TestAssets/TestProjects/AppWithMultipleFxAndTools/MSBuildAppWithMultipleFrameworksAndTools.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <OutputType>Exe</OutputType>
+     <TargetFrameworks>net451;netcoreapp2.1</TargetFrameworks>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithMultipleFxAndTools/NuGet.Config b/TestAssets/TestProjects/AppWithMultipleFxAndTools/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/AppWithToolDependency/AppWithToolDependency.csproj b/TestAssets/TestProjects/AppWithToolDependency/AppWithToolDependency.csproj
+index 17f43a4..a18ee98 100755
+--- a/TestAssets/TestProjects/AppWithToolDependency/AppWithToolDependency.csproj
++++ b/TestAssets/TestProjects/AppWithToolDependency/AppWithToolDependency.csproj
+@@ -4,6 +4,7 @@
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
+     <OutputType>Exe</OutputType>
++    <RestoreAdditionalProjectSources Condition="'$(TEST_PACKAGES)' != ''">$(TEST_PACKAGES)</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/TestAssets/TestProjects/AppWithToolDependency/NuGet.Config b/TestAssets/TestProjects/AppWithToolDependency/NuGet.Config
+deleted file mode 100644
+index b8e876f..0000000
+diff --git a/TestAssets/TestProjects/NuGet.Config b/TestAssets/TestProjects/NuGet.Config
+deleted file mode 100644
+index b03d4d1..0000000
+diff --git a/TestAssets/TestProjects/global.json b/TestAssets/TestProjects/global.json
+deleted file mode 100644
+index 09f2032..0000000
+-- 
+2.7.4
+

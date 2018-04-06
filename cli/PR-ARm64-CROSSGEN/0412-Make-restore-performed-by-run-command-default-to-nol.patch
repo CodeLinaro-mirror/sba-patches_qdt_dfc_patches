@@ -1,0 +1,91 @@
+From dcc99d6e334f6a2362ff01b11f161103a1dd1748 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Tue, 12 Dec 2017 10:35:40 -0800
+Subject: [PATCH] Make restore performed by run command default to nologo and
+ quiet.
+
+This commit changes the run command such that it will now be `/nologo` and
+`/verbosity:quiet` (by default) for the restore operation even if a target
+framework is specified.
+
+When a target framework is specified, a separate restore operation is performed
+that does not pass `/nologo` and the default verbosity is used.  The fix is to
+ensure that the arguments used for the restore operation match those that are
+used for the build operation.
+
+Fixes #8118.
+---
+ src/dotnet/commands/dotnet-run/RunCommand.cs      | 34 +++++++++++++++++------
+ test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs |  2 +-
+ 2 files changed, 26 insertions(+), 10 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-run/RunCommand.cs b/src/dotnet/commands/dotnet-run/RunCommand.cs
+index e4af4a2..8534c39 100644
+--- a/src/dotnet/commands/dotnet-run/RunCommand.cs
++++ b/src/dotnet/commands/dotnet-run/RunCommand.cs
+@@ -146,17 +146,16 @@ private int ApplyLaunchProfileSettingsIfNeeded(ref ICommand runCommand)
+ 
+         private void EnsureProjectIsBuilt()
+         {
+-            List<string> buildArgs = new List<string>();
+-
+-            buildArgs.Add(Project);
+-
+-            buildArgs.Add("/nologo");
+-            buildArgs.Add("/verbosity:quiet");
+-
+-            buildArgs.AddRange(RestoreArgs);
++            var restoreArgs = GetRestoreArguments();
+ 
+             var buildResult =
+-                new RestoringCommand(buildArgs, RestoreArgs, new [] { Project }, NoRestore).Execute();
++                new RestoringCommand(
++                    restoreArgs.Prepend(Project),
++                    restoreArgs,
++                    new [] { Project },
++                    NoRestore
++                ).Execute();
++
+             if (buildResult != 0)
+             {
+                 Reporter.Error.WriteLine();
+@@ -164,6 +163,23 @@ private void EnsureProjectIsBuilt()
+             }
+         }
+ 
++        private List<string> GetRestoreArguments()
++        {
++            List<string> args = new List<string>()
++            {
++                "/nologo"
++            };
++
++            if (!RestoreArgs.Any(a => a.StartsWith("/verbosity:")))
++            {
++                args.Add("/verbosity:quiet");
++            }
++
++            args.AddRange(RestoreArgs);
++
++            return args;
++        }
++
+         private ICommand GetRunCommand()
+         {
+             var globalProperties = new Dictionary<string, string>
+diff --git a/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs b/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs
+index 6f3f14e..35660db 100644
+--- a/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs
++++ b/test/dotnet-run.Tests/GivenDotnetRunRunsCsProj.cs
+@@ -152,7 +152,7 @@ public void ItCanRunAMSBuildProjectWhenSpecifyingAFramework()
+                 .WithWorkingDirectory(testProjectDirectory)
+                 .ExecuteWithCapturedOutput("--framework netcoreapp2.1")
+                 .Should().Pass()
+-                         .And.HaveStdOutContaining("Hello World!");
++                         .And.HaveStdOut("Hello World!");
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

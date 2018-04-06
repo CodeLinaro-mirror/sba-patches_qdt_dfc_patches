@@ -1,0 +1,39 @@
+From e24b53dda7b05854085160c5214dcf75ead562b6 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Tue, 3 Oct 2017 16:46:15 -0700
+Subject: [PATCH] Moving the runtime version to 2.0.0 for the SDK.
+
+---
+ build/DependencyVersions.props                                          | 2 +-
+ .../GivenAProjectToolsCommandResolver.cs                                | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index ac4e34a..ab6b45f 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <CLI_SharedFrameworkVersion>2.0.1</CLI_SharedFrameworkVersion>
++    <CLI_SharedFrameworkVersion>2.0.0</CLI_SharedFrameworkVersion>
+     <CLI_MSBuild_Version>15.5.0-preview-000113-1032064</CLI_MSBuild_Version>
+     <CLI_Roslyn_Version>2.6.0-beta1-62126-01</CLI_Roslyn_Version>
+     <CLI_Roslyn_Satellites_Version>2.3.0-pre-20170727-1</CLI_Roslyn_Satellites_Version>
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+index 7fe281b..83a8771 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+@@ -309,7 +309,7 @@ public void ItAddsFxVersionAsAParamWhenTheToolHasThePrefercliruntimeFile()
+ 
+             result.Should().NotBeNull();
+ 
+-            result.Args.Should().Contain("--fx-version 2.0.1");
++            result.Args.Should().Contain("--fx-version 2.0.0");
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

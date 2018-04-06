@@ -1,0 +1,59 @@
+From f29acd3153386d64761f8b6f34761b6a44a4afe6 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 29 Nov 2017 10:22:27 -0800
+Subject: [PATCH] If the build is a 'DotNetBuildOffline'; do not write any feed
+ lines.
+
+---
+ build/NugetConfigFile.targets | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 4a06d32..8aba7ac 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -16,7 +16,7 @@
+         ]]>
+       </NugetConfigHeader>
+ 
+-      <NugetConfigFeedsNormal>
++      <NugetConfigCLIFeeds>
+         <![CDATA[
+     <add key="BlobFeed" value="https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json" />
+     <add key="templating" value="https://dotnet.myget.org/F/templating/api/v3/index.json" />
+@@ -32,7 +32,7 @@
+     <add key="web-api" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+     <add key="symreader-native" value="https://dotnet.myget.org/F/symreader-native/api/v3/index.json" />
+         ]]>
+-      </NugetConfigFeedsNormal>
++      </NugetConfigCLIFeeds>
+ 
+       <NugetConfigSuffix>
+         <![CDATA[
+@@ -40,20 +40,21 @@
+ </configuration>
+         ]]>
+       </NugetConfigSuffix>
++    
+   </PropertyGroup>
+ 
+     <WriteLinesToFile File="$(GeneratedNuGetConfig)"
+                       Lines="$(NugetConfigHeader)"
+                       Overwrite="true" />
+     
+-    <WriteLinesToFile Condition="'$(ExternalRestoreSources)' != ''"
++    <WriteLinesToFile Condition="'$(ExternalRestoreSources)' != '' and '$(DotNetBuildOffline)' != 'true'"
+                       File="$(GeneratedNuGetConfig)"
+                       Lines="&lt;add key=&quot;PrivateBlobFeed&quot; value=&quot;%(NugetConfigPrivateFeeds.Identity)&quot; /&gt;"
+                       Overwrite="false" />
+ 
+     <WriteLinesToFile Condition="'$(DotNetBuildOffline)' != 'true'"
+                       File="$(GeneratedNuGetConfig)"
+-                      Lines="$(NugetConfigFeedsNormal)"
++                      Lines="$(NugetConfigCLIFeeds)"
+                       Overwrite="false" />
+ 
+     <WriteLinesToFile File="$(GeneratedNuGetConfig)"
+-- 
+2.7.4
+

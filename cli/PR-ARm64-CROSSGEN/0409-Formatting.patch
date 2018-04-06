@@ -1,0 +1,28 @@
+From 004d00b91ef3dab1994ed5ce2cb717d9d2b9653b Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Mon, 11 Dec 2017 14:45:06 -0800
+Subject: [PATCH] Formatting...
+
+---
+ build_projects/update-dependencies/update-dependencies.csproj | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/build_projects/update-dependencies/update-dependencies.csproj b/build_projects/update-dependencies/update-dependencies.csproj
+index 078d7ec..0ccc4f5 100644
+--- a/build_projects/update-dependencies/update-dependencies.csproj
++++ b/build_projects/update-dependencies/update-dependencies.csproj
+@@ -5,7 +5,10 @@
+     <Description>Updates the repos dependencies</Description>
+     <OutputType>Exe</OutputType>
+     <TargetFramework>netcoreapp2.1</TargetFramework>
+-    <RestoreSources>https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json;https://api.nuget.org/v3/index.json</RestoreSources>
++    <RestoreSources>
++      https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json;
++      https://api.nuget.org/v3/index.json;
++    </RestoreSources>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-- 
+2.7.4
+

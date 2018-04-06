@@ -1,0 +1,37 @@
+From ad1292bac26b5f66146269e9852be4f65555f772 Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Thu, 1 Feb 2018 23:02:01 +0100
+Subject: [PATCH] Remove obsolete F# satellite package
+
+---
+ build/DependencyVersions.props  | 1 -
+ src/tool_fsharp/tool_fsc.csproj | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index de477c6..e116574 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -46,7 +46,6 @@
+     <XliffTasksPackageVersion>0.2.0-beta-000042</XliffTasksPackageVersion>
+     <MicroBuildCorePackageVersion>0.2.0</MicroBuildCorePackageVersion>
+     <CliDepsSatellitesRoslynPackageVersion>2.6.0-pre-20171122-1</CliDepsSatellitesRoslynPackageVersion>
+-    <CliDepsSatellitesFSharpPackageVersion>4.4.1-pre-20171122-1</CliDepsSatellitesFSharpPackageVersion>
+   </PropertyGroup>
+ 
+   <!-- NOTE: The property group above is in alignment with orchestrated build version naming conventions. -->
+diff --git a/src/tool_fsharp/tool_fsc.csproj b/src/tool_fsharp/tool_fsc.csproj
+index c1847c6..9e55f68 100644
+--- a/src/tool_fsharp/tool_fsc.csproj
++++ b/src/tool_fsharp/tool_fsc.csproj
+@@ -13,7 +13,6 @@
+   <ItemGroup>
+     <PackageReference Include="Microsoft.NetCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
+     <PackageReference Include="Microsoft.FSharp.Compiler" Version="$(MicrosoftFSharpCompilerPackageVersion)" />
+-    <PackageReference Include="CliDeps.Satellites.FSharp" Version="$(CliDepsSatellitesFSharpPackageVersion)" />
+     <PackageReference Include="System.Runtime.InteropServices" Version="4.3.0" />
+   </ItemGroup>
+ 
+-- 
+2.7.4
+

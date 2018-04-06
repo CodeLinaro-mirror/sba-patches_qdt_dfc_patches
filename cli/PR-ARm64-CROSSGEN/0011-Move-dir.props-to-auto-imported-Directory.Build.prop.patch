@@ -1,0 +1,736 @@
+From ae0aa8ed246ab22a74a3e9e1b1a4c9d339661f12 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Fri, 4 Aug 2017 00:24:48 -0700
+Subject: [PATCH] Move dir.props to auto-imported Directory.Build.props
+
+This is necessary for setting the intermediate output path to work correctly
+---
+ dir.props => Directory.Build.props                        | 15 +++++++++++++++
+ artifacts/Directory.Build.props                           |  3 +++
+ build/BundledTemplates.proj                               |  1 -
+ build/buildpipeline/security/syncAzure.proj               |  1 -
+ build/package/dotnet-deb-tool-consumer.csproj             |  2 --
+ .../Microsoft.DotNet.Cli.Build.Framework.csproj           |  1 -
+ .../InvokeWithStage0.proj                                 |  1 -
+ build_projects/dotnet-cli-build/dotnet-cli-build.csproj   |  1 -
+ .../shared-build-targets-utils.csproj                     |  1 -
+ .../Microsoft.DotNet.Archive.csproj                       |  1 -
+ .../Microsoft.DotNet.Cli.Sln.Internal.csproj              |  1 -
+ .../Microsoft.DotNet.Cli.Utils.csproj                     |  1 -
+ .../Microsoft.DotNet.Configurer.csproj                    |  1 -
+ .../Microsoft.DotNet.InternalAbstractions.csproj          |  1 -
+ .../Microsoft.DotNet.MSBuildSdkResolver.csproj            |  1 -
+ .../Microsoft.DotNet.TestFramework.csproj                 |  1 -
+ src/dotnet/dotnet.csproj                                  |  1 -
+ src/redist/redist.csproj                                  |  1 -
+ src/tool_fsharp/tool_fsc.csproj                           |  1 -
+ src/tool_msbuild/tool_msbuild.csproj                      |  1 -
+ src/tool_nuget/tool_nuget.csproj                          |  1 -
+ src/tool_roslyn/tool_roslyn.csproj                        |  1 -
+ .../ArgumentForwardingTests.csproj                        |  1 -
+ test/ArgumentsReflector/ArgumentsReflector.csproj         |  1 -
+ test/EndToEnd/EndToEnd.csproj                             |  2 --
+ .../Microsoft.DotNet.Cli.Msi.Tests.csproj                 |  2 --
+ .../Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj        |  2 --
+ .../Microsoft.DotNet.Cli.Utils.Tests.csproj               |  2 --
+ .../Microsoft.DotNet.Configurer.UnitTests.csproj          |  2 --
+ .../Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj      |  2 --
+ .../Microsoft.DotNet.Tools.Tests.Utilities.csproj         |  2 --
+ .../Msbuild.Tests.Utilities.csproj                        |  2 --
+ .../binding-redirects.Tests.csproj                        |  1 -
+ test/crossgen.Tests/crossgen.Tests.csproj                 |  1 -
+ .../dotnet-add-package.Tests.csproj                       |  2 --
+ .../dotnet-add-reference.Tests.csproj                     |  1 -
+ .../dotnet-back-compat.Tests.csproj                       |  2 --
+ test/dotnet-build.Tests/dotnet-build.Tests.csproj         |  1 -
+ test/dotnet-clean.Tests/dotnet-clean.Tests.csproj         |  2 --
+ test/dotnet-help.Tests/dotnet-help.Tests.csproj           |  2 --
+ .../dotnet-list-reference.Tests.csproj                    |  2 --
+ test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj     |  2 --
+ test/dotnet-msbuild.Tests/dotnet-msbuild.Tests.csproj     |  2 --
+ test/dotnet-new.Tests/dotnet-new.Tests.csproj             |  2 --
+ test/dotnet-nuget.UnitTests/dotnet-nuget.UnitTests.csproj |  2 --
+ test/dotnet-pack.Tests/dotnet-pack.Tests.csproj           |  2 --
+ test/dotnet-publish.Tests/dotnet-publish.Tests.csproj     |  2 --
+ .../dotnet-remove-package.Tests.csproj                    |  2 --
+ .../dotnet-remove-reference.Tests.csproj                  |  2 --
+ test/dotnet-restore.Tests/dotnet-restore.Tests.csproj     |  2 --
+ test/dotnet-run.Tests/dotnet-run.Tests.csproj             |  2 --
+ test/dotnet-sln-add.Tests/dotnet-sln-add.Tests.csproj     |  2 --
+ test/dotnet-sln-list.Tests/dotnet-sln-list.Tests.csproj   |  2 --
+ .../dotnet-sln-remove.Tests.csproj                        |  2 --
+ test/dotnet-store.Tests/dotnet-store.Tests.csproj         |  2 --
+ test/dotnet-test.Tests/dotnet-test.Tests.csproj           |  2 --
+ test/dotnet-vstest.Tests/dotnet-vstest.Tests.csproj       |  2 --
+ test/dotnet.Tests/dotnet.Tests.csproj                     |  1 -
+ .../msbuild.IntegrationTests.csproj                       |  2 --
+ tools/CrossGen.Dependencies/CrossGen.Dependencies.csproj  |  2 --
+ tools/Signing.Dependencies/Signing.Dependencies.csproj    |  2 --
+ 61 files changed, 18 insertions(+), 92 deletions(-)
+ rename dir.props => Directory.Build.props (83%)
+ create mode 100644 artifacts/Directory.Build.props
+
+diff --git a/dir.props b/Directory.Build.props
+similarity index 83%
+rename from dir.props
+rename to Directory.Build.props
+index eb03fec..b11a199 100644
+--- a/dir.props
++++ b/Directory.Build.props
+@@ -1,5 +1,20 @@
+ <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ 
++<!--
++Projects which don't import dir.props:
++
++build\RestoreDependency.proj
++build\Signing.proj
++build\package\Installer.DEB.proj
++build\sdks\sdks.csproj
++build\templates\templates.csproj
++build\test\RunTest.proj
++build_projects\Microsoft.DotNet.Cli.Build.SelfTest\InvokeWithStage2.proj
++build_projects\update-dependencies\update-dependencies.csproj
++tools\TestAssetsDependencies\TestAssetsDependencies.csproj
++
++-->
++
+   <PropertyGroup>
+     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+ 
+diff --git a/artifacts/Directory.Build.props b/artifacts/Directory.Build.props
+new file mode 100644
+index 0000000..905549e
+--- /dev/null
++++ b/artifacts/Directory.Build.props
+@@ -0,0 +1,3 @@
++<Project>
++  <!-- Empty Directory.Build.props file to prevent test asset projects from picking up the repo's Directory.Build.props' -->
++</Project>
+diff --git a/build/BundledTemplates.proj b/build/BundledTemplates.proj
+index 014f5bc..f9d7301 100644
+--- a/build/BundledTemplates.proj
++++ b/build/BundledTemplates.proj
+@@ -1,5 +1,4 @@
+ <Project ToolsVersion="15.0" DefaultTargets="CopyTemplateToOutput">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.tasks))\dir.tasks" />
+ 
+   <Target Name="CopyTemplateToOutput"
+diff --git a/build/buildpipeline/security/syncAzure.proj b/build/buildpipeline/security/syncAzure.proj
+index 45d7657..9388608 100644
+--- a/build/buildpipeline/security/syncAzure.proj
++++ b/build/buildpipeline/security/syncAzure.proj
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <CloudTestTasksPath>$(BuildToolsTaskDesktopDir)Microsoft.DotNet.Build.CloudTestTasks.dll</CloudTestTasksPath>
+diff --git a/build/package/dotnet-deb-tool-consumer.csproj b/build/package/dotnet-deb-tool-consumer.csproj
+index a48d3d6..03e67c8 100644
+--- a/build/package/dotnet-deb-tool-consumer.csproj
++++ b/build/package/dotnet-deb-tool-consumer.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.0</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/build_projects/Microsoft.DotNet.Cli.Build.Framework/Microsoft.DotNet.Cli.Build.Framework.csproj b/build_projects/Microsoft.DotNet.Cli.Build.Framework/Microsoft.DotNet.Cli.Build.Framework.csproj
+index dd2f94e..fefc8af 100644
+--- a/build_projects/Microsoft.DotNet.Cli.Build.Framework/Microsoft.DotNet.Cli.Build.Framework.csproj
++++ b/build_projects/Microsoft.DotNet.Cli.Build.Framework/Microsoft.DotNet.Cli.Build.Framework.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>netstandard1.5</TargetFramework>
+diff --git a/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj b/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj
+index 6a85183..0b16d4b 100644
+--- a/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj
++++ b/build_projects/Microsoft.DotNet.Cli.Build.SelfTest/InvokeWithStage0.proj
+@@ -1,5 +1,4 @@
+ <Project DefaultTargets="RunValidation">
+-    <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+     <Import Project="$(RepoRoot)/build/Microsoft.DotNet.Cli.tasks" />
+     
+     <Target Name="RunValidation">
+diff --git a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+index 872cae9..89d0850 100644
+--- a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
++++ b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+@@ -1,5 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <PropertyGroup>
+     <Description>Build scripts for dotnet-cli</Description>
+     <VersionPrefix>1.0.0</VersionPrefix>
+diff --git a/build_projects/shared-build-targets-utils/shared-build-targets-utils.csproj b/build_projects/shared-build-targets-utils/shared-build-targets-utils.csproj
+index 14a4c4a..ed70025 100644
+--- a/build_projects/shared-build-targets-utils/shared-build-targets-utils.csproj
++++ b/build_projects/shared-build-targets-utils/shared-build-targets-utils.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Description>Build scripts for dotnet-cli</Description>
+diff --git a/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj b/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
+index 04b8f25..0fec393 100644
+--- a/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
++++ b/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Description>Archive and compression types.</Description>
+diff --git a/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj b/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
+index 2b23027..8f76e2e 100644
+--- a/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
++++ b/src/Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Description>SLN file reader/writer</Description>
+diff --git a/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj b/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
+index ed10567..35e9a8f 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
++++ b/src/Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Version>$(SdkVersion)</Version>
+diff --git a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+index 25a33c6..49f4fce 100644
+--- a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
++++ b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+diff --git a/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj b/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj
+index a5c6d9d..c4c9305 100644
+--- a/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj
++++ b/src/Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Description>Abstractions for making code that uses file system and environment testable.</Description>
+diff --git a/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj b/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj
+index ca8867c..55d3572 100644
+--- a/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj
++++ b/src/Microsoft.DotNet.MSBuildSdkResolver/Microsoft.DotNet.MSBuildSdkResolver.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Version>$(SdkVersion)</Version>
+diff --git a/src/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj b/src/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj
+index 4e9b4a9..2996edc 100644
+--- a/src/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj
++++ b/src/Microsoft.DotNet.TestFramework/Microsoft.DotNet.TestFramework.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <Description>Microsoft.DotNet.TestFramework Class Library</Description>
+diff --git a/src/dotnet/dotnet.csproj b/src/dotnet/dotnet.csproj
+index 71da966..abe683a 100644
+--- a/src/dotnet/dotnet.csproj
++++ b/src/dotnet/dotnet.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <PropertyGroup>
+     <Version>$(SdkVersion)</Version>
+     <TargetFramework>netcoreapp2.0</TargetFramework>
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index a6ad0ac..08f6d6e 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.tasks" />
+   <Import Project="$(RepoRoot)/build/compile/LzmaArchive.targets" />
+   <Import Project="$(RepoRoot)/build/MSBuildExtensions.targets" />
+diff --git a/src/tool_fsharp/tool_fsc.csproj b/src/tool_fsharp/tool_fsc.csproj
+index dcd5896..2738e5a 100644
+--- a/src/tool_fsharp/tool_fsc.csproj
++++ b/src/tool_fsharp/tool_fsc.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.tasks" />
+ 
+   <PropertyGroup>
+diff --git a/src/tool_msbuild/tool_msbuild.csproj b/src/tool_msbuild/tool_msbuild.csproj
+index 7a109b0..19cf5b7 100644
+--- a/src/tool_msbuild/tool_msbuild.csproj
++++ b/src/tool_msbuild/tool_msbuild.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+diff --git a/src/tool_nuget/tool_nuget.csproj b/src/tool_nuget/tool_nuget.csproj
+index 5a4e412..9d00b23 100644
+--- a/src/tool_nuget/tool_nuget.csproj
++++ b/src/tool_nuget/tool_nuget.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+diff --git a/src/tool_roslyn/tool_roslyn.csproj b/src/tool_roslyn/tool_roslyn.csproj
+index bd702ca..7d79daa 100644
+--- a/src/tool_roslyn/tool_roslyn.csproj
++++ b/src/tool_roslyn/tool_roslyn.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.tasks" />
+ 
+   <PropertyGroup>
+diff --git a/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj b/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj
+index 1a58c07..8d8441f 100644
+--- a/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj
++++ b/test/ArgumentForwardingTests/ArgumentForwardingTests.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/ArgumentsReflector/ArgumentsReflector.csproj b/test/ArgumentsReflector/ArgumentsReflector.csproj
+index 4ad634f..012295b 100644
+--- a/test/ArgumentsReflector/ArgumentsReflector.csproj
++++ b/test/ArgumentsReflector/ArgumentsReflector.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/EndToEnd/EndToEnd.csproj b/test/EndToEnd/EndToEnd.csproj
+index 83c4a52..5d283f2 100644
+--- a/test/EndToEnd/EndToEnd.csproj
++++ b/test/EndToEnd/EndToEnd.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj b/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj
+index e576ed6..25e1911 100644
+--- a/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj
++++ b/test/Installer/Microsoft.DotNet.Cli.Msi.Tests/Microsoft.DotNet.Cli.Msi.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>net46</TargetFramework>
+     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+diff --git a/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj b/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj
+index 0cc2288..098c597 100644
+--- a/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj
++++ b/test/Microsoft.DotNet.Cli.Sln.Internal.Tests/Microsoft.DotNet.Cli.Sln.Internal.Tests.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj b/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
+index dce7b8e..2d72b44 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/Microsoft.DotNet.Configurer.UnitTests/Microsoft.DotNet.Configurer.UnitTests.csproj b/test/Microsoft.DotNet.Configurer.UnitTests/Microsoft.DotNet.Configurer.UnitTests.csproj
+index 69269ab..0a2a49f 100644
+--- a/test/Microsoft.DotNet.Configurer.UnitTests/Microsoft.DotNet.Configurer.UnitTests.csproj
++++ b/test/Microsoft.DotNet.Configurer.UnitTests/Microsoft.DotNet.Configurer.UnitTests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj b/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj
+index a21bb47..b60f6ab 100644
+--- a/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj
++++ b/test/Microsoft.DotNet.MSBuildSdkResolver.Tests/Microsoft.DotNet.MSBuildSdkResolver.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <!-- https://github.com/dotnet/cli/issues/6672: Re-enable net461 as a TFM for tests. -->
+     <TargetFrameworks>$(CliTargetFramework)</TargetFrameworks>
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj b/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
+index c13629f..123853f 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <Description>Microsoft.DotNet.Tools.Tests.Utilities Class Library</Description>
+     <TargetFramework>netstandard1.5</TargetFramework>
+diff --git a/test/Msbuild.Tests.Utilities/Msbuild.Tests.Utilities.csproj b/test/Msbuild.Tests.Utilities/Msbuild.Tests.Utilities.csproj
+index ded34ab..b5417dc 100644
+--- a/test/Msbuild.Tests.Utilities/Msbuild.Tests.Utilities.csproj
++++ b/test/Msbuild.Tests.Utilities/Msbuild.Tests.Utilities.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/binding-redirects.Tests/binding-redirects.Tests.csproj b/test/binding-redirects.Tests/binding-redirects.Tests.csproj
+index 7922a87..26c6e30 100644
+--- a/test/binding-redirects.Tests/binding-redirects.Tests.csproj
++++ b/test/binding-redirects.Tests/binding-redirects.Tests.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/crossgen.Tests/crossgen.Tests.csproj b/test/crossgen.Tests/crossgen.Tests.csproj
+index 980cd78..01fb3de 100644
+--- a/test/crossgen.Tests/crossgen.Tests.csproj
++++ b/test/crossgen.Tests/crossgen.Tests.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj b/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj
+index 36ec73b..8ba699d 100644
+--- a/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj
++++ b/test/dotnet-add-package.Tests/dotnet-add-package.Tests.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-add-reference.Tests/dotnet-add-reference.Tests.csproj b/test/dotnet-add-reference.Tests/dotnet-add-reference.Tests.csproj
+index 46b4c5b..099a070 100644
+--- a/test/dotnet-add-reference.Tests/dotnet-add-reference.Tests.csproj
++++ b/test/dotnet-add-reference.Tests/dotnet-add-reference.Tests.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+   
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj b/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj
+index 0b7b9fa..69d9292 100644
+--- a/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj
++++ b/test/dotnet-back-compat.Tests/dotnet-back-compat.Tests.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-build.Tests/dotnet-build.Tests.csproj b/test/dotnet-build.Tests/dotnet-build.Tests.csproj
+index d72a8f9..cdbb675 100644
+--- a/test/dotnet-build.Tests/dotnet-build.Tests.csproj
++++ b/test/dotnet-build.Tests/dotnet-build.Tests.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/dotnet-clean.Tests/dotnet-clean.Tests.csproj b/test/dotnet-clean.Tests/dotnet-clean.Tests.csproj
+index 831a64d..7e95efc 100644
+--- a/test/dotnet-clean.Tests/dotnet-clean.Tests.csproj
++++ b/test/dotnet-clean.Tests/dotnet-clean.Tests.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-help.Tests/dotnet-help.Tests.csproj b/test/dotnet-help.Tests/dotnet-help.Tests.csproj
+index 88443c6..c2a76cf 100644
+--- a/test/dotnet-help.Tests/dotnet-help.Tests.csproj
++++ b/test/dotnet-help.Tests/dotnet-help.Tests.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-list-reference.Tests/dotnet-list-reference.Tests.csproj b/test/dotnet-list-reference.Tests/dotnet-list-reference.Tests.csproj
+index c623260..3203b48 100644
+--- a/test/dotnet-list-reference.Tests/dotnet-list-reference.Tests.csproj
++++ b/test/dotnet-list-reference.Tests/dotnet-list-reference.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj b/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj
+index 2a9fe29..6df897b 100644
+--- a/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj
++++ b/test/dotnet-migrate.Tests/dotnet-migrate.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-msbuild.Tests/dotnet-msbuild.Tests.csproj b/test/dotnet-msbuild.Tests/dotnet-msbuild.Tests.csproj
+index 4a20f6c..d0a7432 100644
+--- a/test/dotnet-msbuild.Tests/dotnet-msbuild.Tests.csproj
++++ b/test/dotnet-msbuild.Tests/dotnet-msbuild.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-new.Tests/dotnet-new.Tests.csproj b/test/dotnet-new.Tests/dotnet-new.Tests.csproj
+index 7dc7368..1a855b3 100644
+--- a/test/dotnet-new.Tests/dotnet-new.Tests.csproj
++++ b/test/dotnet-new.Tests/dotnet-new.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-nuget.UnitTests/dotnet-nuget.UnitTests.csproj b/test/dotnet-nuget.UnitTests/dotnet-nuget.UnitTests.csproj
+index 327ad4b..dc2a0e3 100644
+--- a/test/dotnet-nuget.UnitTests/dotnet-nuget.UnitTests.csproj
++++ b/test/dotnet-nuget.UnitTests/dotnet-nuget.UnitTests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-pack.Tests/dotnet-pack.Tests.csproj b/test/dotnet-pack.Tests/dotnet-pack.Tests.csproj
+index 755ce3f..e97c768 100644
+--- a/test/dotnet-pack.Tests/dotnet-pack.Tests.csproj
++++ b/test/dotnet-pack.Tests/dotnet-pack.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-publish.Tests/dotnet-publish.Tests.csproj b/test/dotnet-publish.Tests/dotnet-publish.Tests.csproj
+index 5641910..0a8f0b4 100644
+--- a/test/dotnet-publish.Tests/dotnet-publish.Tests.csproj
++++ b/test/dotnet-publish.Tests/dotnet-publish.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-remove-package.Tests/dotnet-remove-package.Tests.csproj b/test/dotnet-remove-package.Tests/dotnet-remove-package.Tests.csproj
+index 84669fe..ffc70fb 100644
+--- a/test/dotnet-remove-package.Tests/dotnet-remove-package.Tests.csproj
++++ b/test/dotnet-remove-package.Tests/dotnet-remove-package.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-remove-reference.Tests/dotnet-remove-reference.Tests.csproj b/test/dotnet-remove-reference.Tests/dotnet-remove-reference.Tests.csproj
+index 53a68dc..e6adf5f 100644
+--- a/test/dotnet-remove-reference.Tests/dotnet-remove-reference.Tests.csproj
++++ b/test/dotnet-remove-reference.Tests/dotnet-remove-reference.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-restore.Tests/dotnet-restore.Tests.csproj b/test/dotnet-restore.Tests/dotnet-restore.Tests.csproj
+index 8122464..821926e 100644
+--- a/test/dotnet-restore.Tests/dotnet-restore.Tests.csproj
++++ b/test/dotnet-restore.Tests/dotnet-restore.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-run.Tests/dotnet-run.Tests.csproj b/test/dotnet-run.Tests/dotnet-run.Tests.csproj
+index e1b7fbe..09a075c 100644
+--- a/test/dotnet-run.Tests/dotnet-run.Tests.csproj
++++ b/test/dotnet-run.Tests/dotnet-run.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-sln-add.Tests/dotnet-sln-add.Tests.csproj b/test/dotnet-sln-add.Tests/dotnet-sln-add.Tests.csproj
+index 6bc9287..5e4b67f 100644
+--- a/test/dotnet-sln-add.Tests/dotnet-sln-add.Tests.csproj
++++ b/test/dotnet-sln-add.Tests/dotnet-sln-add.Tests.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-sln-list.Tests/dotnet-sln-list.Tests.csproj b/test/dotnet-sln-list.Tests/dotnet-sln-list.Tests.csproj
+index a7b8068..b0248a4 100644
+--- a/test/dotnet-sln-list.Tests/dotnet-sln-list.Tests.csproj
++++ b/test/dotnet-sln-list.Tests/dotnet-sln-list.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-sln-remove.Tests/dotnet-sln-remove.Tests.csproj b/test/dotnet-sln-remove.Tests/dotnet-sln-remove.Tests.csproj
+index 8609bdb..edb2916 100644
+--- a/test/dotnet-sln-remove.Tests/dotnet-sln-remove.Tests.csproj
++++ b/test/dotnet-sln-remove.Tests/dotnet-sln-remove.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-store.Tests/dotnet-store.Tests.csproj b/test/dotnet-store.Tests/dotnet-store.Tests.csproj
+index 650b63b..cefcfbb 100644
+--- a/test/dotnet-store.Tests/dotnet-store.Tests.csproj
++++ b/test/dotnet-store.Tests/dotnet-store.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-test.Tests/dotnet-test.Tests.csproj b/test/dotnet-test.Tests/dotnet-test.Tests.csproj
+index a47ee93..a68e32d 100644
+--- a/test/dotnet-test.Tests/dotnet-test.Tests.csproj
++++ b/test/dotnet-test.Tests/dotnet-test.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet-vstest.Tests/dotnet-vstest.Tests.csproj b/test/dotnet-vstest.Tests/dotnet-vstest.Tests.csproj
+index c774406..5d0b60e 100644
+--- a/test/dotnet-vstest.Tests/dotnet-vstest.Tests.csproj
++++ b/test/dotnet-vstest.Tests/dotnet-vstest.Tests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/test/dotnet.Tests/dotnet.Tests.csproj b/test/dotnet.Tests/dotnet.Tests.csproj
+index 1246729..f941c7d 100644
+--- a/test/dotnet.Tests/dotnet.Tests.csproj
++++ b/test/dotnet.Tests/dotnet.Tests.csproj
+@@ -1,5 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+ 
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+diff --git a/test/msbuild.IntegrationTests/msbuild.IntegrationTests.csproj b/test/msbuild.IntegrationTests/msbuild.IntegrationTests.csproj
+index cab0ce1..a0b3136 100644
+--- a/test/msbuild.IntegrationTests/msbuild.IntegrationTests.csproj
++++ b/test/msbuild.IntegrationTests/msbuild.IntegrationTests.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+     <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
+diff --git a/tools/CrossGen.Dependencies/CrossGen.Dependencies.csproj b/tools/CrossGen.Dependencies/CrossGen.Dependencies.csproj
+index e29aa4c..33051ba 100644
+--- a/tools/CrossGen.Dependencies/CrossGen.Dependencies.csproj
++++ b/tools/CrossGen.Dependencies/CrossGen.Dependencies.csproj
+@@ -1,6 +1,4 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>netcoreapp2.0</TargetFramework>
+     <RuntimeIdentifier>$(SharedFrameworkRid)</RuntimeIdentifier>
+diff --git a/tools/Signing.Dependencies/Signing.Dependencies.csproj b/tools/Signing.Dependencies/Signing.Dependencies.csproj
+index c98ee32..dc8cd69 100644
+--- a/tools/Signing.Dependencies/Signing.Dependencies.csproj
++++ b/tools/Signing.Dependencies/Signing.Dependencies.csproj
+@@ -1,6 +1,4 @@
+ <Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <Import Project="$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), dir.props))\dir.props" />
+-
+   <PropertyGroup>
+     <TargetFramework>netcoreapp1.0</TargetFramework>
+   </PropertyGroup>
+-- 
+2.7.4
+

@@ -1,0 +1,71 @@
+From 27dc8032dd8a725b85a486e8608f55d07a7a21e7 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Fri, 1 Sep 2017 13:53:17 -0700
+Subject: [PATCH] Fix test that depended on old output directory layout
+
+---
+ test/dotnet-new.Tests/AspNetNuGetConfiguration.cs       | 17 +++++++++++++++++
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs          |  3 ++-
+ .../GivenThatIWantANewAppWithSpecifiedType.cs           |  7 +------
+ 3 files changed, 20 insertions(+), 7 deletions(-)
+ create mode 100644 test/dotnet-new.Tests/AspNetNuGetConfiguration.cs
+
+diff --git a/test/dotnet-new.Tests/AspNetNuGetConfiguration.cs b/test/dotnet-new.Tests/AspNetNuGetConfiguration.cs
+new file mode 100644
+index 0000000..b49c810
+--- /dev/null
++++ b/test/dotnet-new.Tests/AspNetNuGetConfiguration.cs
+@@ -0,0 +1,17 @@
++using System.IO;
++
++namespace Microsoft.DotNet.New.Tests
++{
++    public class AspNetNuGetConfiguration
++    {
++        public static void WriteNuGetConfigWithAspNetPrivateFeeds(string path)
++        {
++            string resourceName = "dotnet-new.Tests.NuGet.tempaspnetpatch.config";
++            using (Stream input = typeof(GivenThatIWantANewAppWithSpecifiedType).Assembly.GetManifestResourceStream(resourceName))
++            using (Stream output = File.OpenWrite(path))
++            {
++                input.CopyTo(output);
++            }
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index d5f80ed..8488feb 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -45,7 +45,8 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+             var packagesDirectory = Path.Combine(rootPath, "packages");
+ 
+             // For testing the 2.1 templates - some of their packages are currently only in private feeds.
+-            var configFile = Path.Combine(rootPath, "..", "..", "..", "..", "..", "NuGet.tempaspnetpatch.config");
++            var configFile = Path.Combine(rootPath, "NuGet.Config");
++            AspNetNuGetConfiguration.WriteNuGetConfigWithAspNetPrivateFeeds(configFile);
+ 			// For "normal" builds, once the packages needed for 2.1 templates are in the public feeds
+             //var configFile = Path.Combine(RepoDirectoriesProvider.RepoRoot, "NuGet.Config");
+ 
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+index bf147fb..e1c1fea 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+@@ -51,12 +51,7 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+ 
+             if (useNuGetConfigForAspNet)
+             {
+-                string resourceName = "dotnet-new.Tests.NuGet.tempaspnetpatch.config";
+-                using (Stream input = typeof(GivenThatIWantANewAppWithSpecifiedType).Assembly.GetManifestResourceStream(resourceName))
+-                using (Stream output = File.OpenWrite(Path.Combine(rootPath, "NuGet.Config")))
+-                {
+-                    input.CopyTo(output);
+-                }
++                AspNetNuGetConfiguration.WriteNuGetConfigWithAspNetPrivateFeeds(Path.Combine(rootPath, "NuGet.Config"));
+             }
+ 
+             if (skipSpaWebpackSteps)
+-- 
+2.7.4
+

@@ -1,0 +1,135 @@
+From 0c4bcdcc559e338f978acb624037d9142761c204 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Mon, 16 Oct 2017 14:33:50 -0700
+Subject: [PATCH] Enabling the publish of CLI NuPkg to the unified Transport
+ feed.
+
+---
+ build/AzureInfo.props                              |  7 ++++++
+ build/Microsoft.DotNet.Cli.tasks                   |  1 +
+ build/Publish.targets                              |  4 +++-
+ build/publish/PublishNupkgToTransportFeed.targets  | 27 ++++++++++++++++++++++
+ .../dotnet-cli-build/dotnet-cli-build.csproj       |  1 +
+ dir.props                                          |  1 +
+ 6 files changed, 40 insertions(+), 1 deletion(-)
+ create mode 100644 build/publish/PublishNupkgToTransportFeed.targets
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index 0e8cf51..9f323b4 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -8,7 +8,14 @@
+     <ArtifactCloudDropAccountName Condition="'$(ArtifactCloudDropAccountName)' == ''">dotnetcli</ArtifactCloudDropAccountName>
+     <DotnetBlobRootUrl>https://$(ArtifactCloudDropAccountName).blob.core.windows.net/$(ArtifactContainerName)</DotnetBlobRootUrl>
+     <ChecksumContainerName>$(CHECKSUM_STORAGE_CONTAINER)</ChecksumContainerName>
++    <ChecksumContainerName Condition="'$(ChecksumContainerName)' == ''">dotnet</ChecksumContainerName>
+     <ChecksumCloudDropAccessToken>$(CHECKSUM_STORAGE_KEY)</ChecksumCloudDropAccessToken>
+     <ChecksumCloudDropAccountName>$(CHECKSUM_STORAGE_ACCOUNT)</ChecksumCloudDropAccountName>
++    <ChecksumCloudDropAccountName Condition="'$(ChecksumCloudDropAccountName)' == ''">dotnetclichecksums</ChecksumCloudDropAccountName>
++    <TransportFeedContainerName>$(TRANSPORTFEED_STORAGE_CONTAINER)</TransportFeedContainerName>
++    <TransportFeedContainerName Condition="'$(TransportFeedContainerName)' == ''">dotnet-core</TransportFeedContainerName>
++    <TransportFeedCloudDropAccessToken>$(TRANSPORTFEED_STORAGE_KEY)</TransportFeedCloudDropAccessToken>
++    <TransportFeedCloudDropAccountName>$(TRANSPORTFEED_STORAGE_ACCOUNT)</TransportFeedCloudDropAccountName>
++    <TransportFeedCloudDropAccountName Condition="'$(TransportFeedCloudDropAccountName)' == ''">dotnetfeed</TransportFeedCloudDropAccountName>
+   </PropertyGroup>
+ </Project>
+diff --git a/build/Microsoft.DotNet.Cli.tasks b/build/Microsoft.DotNet.Cli.tasks
+index 901a48f..1c4bbac 100644
+--- a/build/Microsoft.DotNet.Cli.tasks
++++ b/build/Microsoft.DotNet.Cli.tasks
+@@ -24,6 +24,7 @@
+   <UsingTask TaskName="GenerateNuGetPackagesArchiveVersion" AssemblyFile="$(CLIBuildDll)" />
+   <UsingTask TaskName="GetCurrentRuntimeInformation" AssemblyFile="$(CLIBuildDll)" />
+   <UsingTask TaskName="MakeRelative" AssemblyFile="$(CLIBuildDll)" />
++  <UsingTask TaskName="PushToBlobFeed" AssemblyFile="$(BuildTasksFeedDll)" />
+   <UsingTask TaskName="RemoveAssetFromDepsPackages" AssemblyFile="$(CLIBuildDll)" />
+   <UsingTask TaskName="ReplaceFileContents" AssemblyFile="$(CLIBuildDll)" />
+   <UsingTask TaskName="SetBlobPropertiesBasedOnFileType" AssemblyFile="$(CLIBuildDll)" />
+diff --git a/build/Publish.targets b/build/Publish.targets
+index bc9a387..99e64e5 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -3,6 +3,7 @@
+   <Import Project="$(MSBuildThisFileDirectory)/publish/FinishBuild.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/PublishContent.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/PublishDebian.targets" />
++  <Import Project="$(MSBuildThisFileDirectory)/publish/PublishNupkgToTransportFeed.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/Badge.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/Checksum.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/RuntimeCoherence.targets" />
+@@ -24,6 +25,7 @@
+                              GenerateChecksums;
+                              UploadArtifactsToAzure;
+                              UploadChecksumsToAzure;
++                             PublishNupkgToTransportFeed;
+                              PublishDebFilesToDebianRepo;
+                              PublishCliVersionBadge" />
+ 
+@@ -33,7 +35,7 @@
+                      Condition=" '$(IslinuxPortable)' != 'true' "/>
+       <ForPublishing Include="%(GenerateArchivesInputsOutputs.Outputs)"
+                      Condition=" '$(IsLinuxDistroSpecific)' != 'true' "/>
+-      <ForPublishing Include="$(PackagesDirectory)/Microsoft*.nupkg"
++      <ForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.Cli.Utils.*.nupkg"
+                      Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
+       <ForPublishing Include="$(PackagesDirectory)/VS.Redist.Common.Net.Core.SDK.$(Architecture)*.nupkg"
+                      Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' "/>
+diff --git a/build/publish/PublishNupkgToTransportFeed.targets b/build/publish/PublishNupkgToTransportFeed.targets
+new file mode 100644
+index 0000000..a59c5e5
+--- /dev/null
++++ b/build/publish/PublishNupkgToTransportFeed.targets
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
++  <ItemGroup>
++    <ItemsToPush Include="$(PackagesDirectory)/Microsoft.DotNet.Cli.Utils.*.nupkg" />
++  </ItemGroup>
++
++  <PropertyGroup>
++    <RelativePath>packages</RelativePath>
++  </PropertyGroup>
++
++  <Target Name="PublishNupkgToTransportFeed" Condition=" '$(PUBLISH_NUPKG_TO_TRANSPORT_FEED)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' " >
++    <Error Condition="'$(TransportFeedContainerName)' == ''" Text="Missing property TransportFeedContainerName." />
++    <Error Condition="'$(TransportFeedCloudDropAccountName)' == ''" Text="Missing property TransportFeedCloudDropAccountName." />
++    <Error Condition="'$(TransportFeedCloudDropAccessToken)' == ''" Text="Missing property TransportFeedCloudDropAccessToken." />
++
++    <Message Text="Publish to $(TransportFeedContainerName) started" />
++    <PushToBlobFeed AccountKey="$(TransportFeedCloudDropAccessToken)"
++                AccountName="$(TransportFeedCloudDropAccountName)"
++                ContainerName="$(TransportFeedContainerName)"
++                IndexDirectory="$(IndexDirectory)"
++                ItemsToPush="@(ItemsToPush)"
++                Overwrite="false"
++                PublishFlatContainer="false"
++                RelativePath="$(RelativePath)" />
++
++  </Target>
++</Project>
+diff --git a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+index 872cae9..89dc0f3 100644
+--- a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
++++ b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+@@ -29,5 +29,6 @@
+     <PackageReference Include="Microsoft.Build.Framework" Version="$(CLI_MSBuild_Version)" />
+     <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(PlatformAbstractionsVersion)" />
+     <PackageReference Include="Microsoft.DotNet.VersionTools" Version="$(VersionToolsVersion)" />
++    <PackageReference Include="Microsoft.DotNet.Build.Tasks.Feed" Version="1.0.0-prerelease-01929-02" />
+  </ItemGroup>
+ </Project>
+diff --git a/dir.props b/dir.props
+index 756fccc..7133cb7 100644
+--- a/dir.props
++++ b/dir.props
+@@ -7,6 +7,7 @@
+     <NuGetPackagesDir Condition=" '$(NuGetPackagesDir)' == '' ">$(RepoRoot)/.nuget/packages</NuGetPackagesDir>
+ 
+     <CLIBuildDll>$(RepoRoot)/build_projects/dotnet-cli-build/bin/dotnet-cli-build.dll</CLIBuildDll>
++    <BuildTasksFeedDll>$(RepoRoot)/build_projects/dotnet-cli-build/bin/Microsoft.DotNet.Build.Tasks.Feed.dll</BuildTasksFeedDll>
+ 
+     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+     <DisableImplicitPackageTargetFallback>true</DisableImplicitPackageTargetFallback>
+-- 
+2.7.4
+

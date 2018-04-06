@@ -1,0 +1,935 @@
+From 76d4824c399ee251ee5b2d43901fdc8532b9f872 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Mon, 26 Mar 2018 12:50:09 -0700
+Subject: [PATCH] Add xml setting version warning (#8860)
+
+---
+ src/dotnet/CommonLocalizableStrings.resx           |   9 ++
+ src/dotnet/ToolPackage/IToolPackage.cs             |   2 +
+ src/dotnet/ToolPackage/ToolConfiguration.cs        |   6 +-
+ .../DotNetCliTool.cs                               |   3 +
+ .../ToolPackage/ToolConfigurationDeserializer.cs   |  35 ++++++-
+ src/dotnet/ToolPackage/ToolPackageInstance.cs      | 102 +++++++++++++--------
+ .../dotnet-tool/install/ToolInstallCommand.cs      |   5 +
+ src/dotnet/xlf/CommonLocalizableStrings.cs.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.de.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.es.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.fr.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.it.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.ja.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.ko.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.pl.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf  |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.ru.xlf     |  15 +++
+ src/dotnet/xlf/CommonLocalizableStrings.tr.xlf     |  15 +++
+ .../xlf/CommonLocalizableStrings.zh-Hans.xlf       |  15 +++
+ .../xlf/CommonLocalizableStrings.zh-Hant.xlf       |  15 +++
+ .../DotnetToolSettingsGolden.xml                   |   2 +-
+ ...ml => DotnetToolSettingsMajorHigherVersion.xml} |   2 +-
+ ...en.xml => DotnetToolSettingsMissingVersion.xml} |   0
+ .../Microsoft.DotNet.ToolPackage.Tests.csproj      |   6 ++
+ .../SampleGlobalTool/DotnetToolSettings.xml        |   4 +-
+ .../ToolConfigurationDeserializerTests.cs          |  24 +++++
+ .../ToolPackageInstallerMock.cs                    |  10 +-
+ .../ToolPackageMock.cs                             |   7 +-
+ .../CommandTests/ToolInstallCommandTests.cs        |  31 +++++++
+ 29 files changed, 398 insertions(+), 45 deletions(-)
+ copy test/Microsoft.DotNet.ToolPackage.Tests/{DotnetToolSettingsGolden.xml => DotnetToolSettingsMajorHigherVersion.xml} (85%)
+ copy test/Microsoft.DotNet.ToolPackage.Tests/{DotnetToolSettingsGolden.xml => DotnetToolSettingsMissingVersion.xml} (100%)
+
+diff --git a/src/dotnet/CommonLocalizableStrings.resx b/src/dotnet/CommonLocalizableStrings.resx
+index ad61259..e06ee07 100644
+--- a/src/dotnet/CommonLocalizableStrings.resx
++++ b/src/dotnet/CommonLocalizableStrings.resx
+@@ -628,4 +628,13 @@ setx PATH "%PATH%;{0}"
+   <data name="ToolSettingsInvalidLeadingDotCommandName" xml:space="preserve">
+     <value>The command name '{0}' cannot begin with a leading dot (.).</value>
+   </data>
++  <data name="FormatVersionIsHigher" xml:space="preserve">
++    <value>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</value>
++  </data>
++  <data name="FormatVersionIsMalformed" xml:space="preserve">
++    <value>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</value>
++  </data>
++  <data name="FormatVersionIsMissing" xml:space="preserve">
++    <value>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</value>
++  </data>
+ </root>
+diff --git a/src/dotnet/ToolPackage/IToolPackage.cs b/src/dotnet/ToolPackage/IToolPackage.cs
+index c769b00..ebf3514 100644
+--- a/src/dotnet/ToolPackage/IToolPackage.cs
++++ b/src/dotnet/ToolPackage/IToolPackage.cs
+@@ -18,6 +18,8 @@ internal interface IToolPackage
+ 
+         IReadOnlyList<CommandSettings> Commands { get; }
+ 
++        IEnumerable<string> Warnings { get; }
++
+         void Uninstall();
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolConfiguration.cs b/src/dotnet/ToolPackage/ToolConfiguration.cs
+index fe6eeb2..bcb11c4 100644
+--- a/src/dotnet/ToolPackage/ToolConfiguration.cs
++++ b/src/dotnet/ToolPackage/ToolConfiguration.cs
+@@ -2,6 +2,7 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
++using System.Collections.Generic;
+ using System.IO;
+ using System.Linq;
+ using Microsoft.DotNet.Tools;
+@@ -12,7 +13,8 @@ internal class ToolConfiguration
+     {
+         public ToolConfiguration(
+             string commandName,
+-            string toolAssemblyEntryPoint)
++            string toolAssemblyEntryPoint,
++            IEnumerable<string> warnings = null)
+         {
+             if (string.IsNullOrWhiteSpace(commandName))
+             {
+@@ -32,6 +34,7 @@ internal class ToolConfiguration
+ 
+             CommandName = commandName;
+             ToolAssemblyEntryPoint = toolAssemblyEntryPoint;
++            Warnings = warnings ?? new List<string>();
+         }
+ 
+         private void EnsureNoInvalidFilenameCharacters(string commandName)
+@@ -60,5 +63,6 @@ private void EnsureNoLeadingDot(string commandName)
+ 
+         public string CommandName { get; }
+         public string ToolAssemblyEntryPoint { get; }
++        public IEnumerable<string> Warnings { get; }
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolConfigurationDeserialization/DotNetCliTool.cs b/src/dotnet/ToolPackage/ToolConfigurationDeserialization/DotNetCliTool.cs
+index 91fd9fd..99bc2ff 100644
+--- a/src/dotnet/ToolPackage/ToolConfigurationDeserialization/DotNetCliTool.cs
++++ b/src/dotnet/ToolPackage/ToolConfigurationDeserialization/DotNetCliTool.cs
+@@ -9,5 +9,8 @@ public class DotNetCliTool
+     {
+         [XmlArrayItem("Command", IsNullable = false)]
+         public DotNetCliToolCommand[] Commands { get; set; }
++
++        [XmlAttribute(AttributeName = "Version")]
++        public string Version { get; set; }
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs b/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
+index 7d943c3..c2319e1 100644
+--- a/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
++++ b/src/dotnet/ToolPackage/ToolConfigurationDeserializer.cs
+@@ -2,6 +2,7 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using System;
++using System.Collections.Generic;
+ using System.IO;
+ using System.Xml;
+ using System.Xml.Serialization;
+@@ -12,6 +13,10 @@ namespace Microsoft.DotNet.ToolPackage
+ {
+     internal static class ToolConfigurationDeserializer
+     {
++        // The supported tool configuration schema version.
++        // This should match the schema version in the GenerateToolsSettingsFile task from the SDK.
++        private const int SupportedVersion = 1;
++
+         public static ToolConfiguration Deserialize(string pathToXml)
+         {
+             var serializer = new XmlSerializer(typeof(DotNetCliTool));
+@@ -43,6 +48,8 @@ public static ToolConfiguration Deserialize(string pathToXml)
+                     ex);
+             }
+ 
++            List<string> warnings = GenerateWarningAccordingToVersionAttribute(dotNetCliTool);
++
+             if (dotNetCliTool.Commands.Length != 1)
+             {
+                 throw new ToolConfigurationException(CommonLocalizableStrings.ToolSettingsMoreThanOneCommand);
+@@ -59,7 +66,33 @@ public static ToolConfiguration Deserialize(string pathToXml)
+ 
+             return new ToolConfiguration(
+                 dotNetCliTool.Commands[0].Name,
+-                dotNetCliTool.Commands[0].EntryPoint);
++                dotNetCliTool.Commands[0].EntryPoint,
++                warnings);
++        }
++
++        private static List<string> GenerateWarningAccordingToVersionAttribute(DotNetCliTool dotNetCliTool)
++        {
++            List<string> warnings = new List<string>();
++            if (string.IsNullOrWhiteSpace(dotNetCliTool.Version))
++            {
++                warnings.Add(CommonLocalizableStrings.FormatVersionIsMissing);
++            }
++            else
++            {
++                if (!int.TryParse(dotNetCliTool.Version, out int version))
++                {
++                    warnings.Add(CommonLocalizableStrings.FormatVersionIsMalformed);
++                }
++                else
++                {
++                    if (version > SupportedVersion)
++                    {
++                        warnings.Add(CommonLocalizableStrings.FormatVersionIsHigher);
++                    }
++                }
++            }
++
++            return warnings;
+         }
+     }
+ }
+diff --git a/src/dotnet/ToolPackage/ToolPackageInstance.cs b/src/dotnet/ToolPackage/ToolPackageInstance.cs
+index 74b0921..4dd9733 100644
+--- a/src/dotnet/ToolPackage/ToolPackageInstance.cs
++++ b/src/dotnet/ToolPackage/ToolPackageInstance.cs
+@@ -13,8 +13,27 @@ namespace Microsoft.DotNet.ToolPackage
+     // This is named "ToolPackageInstance" because "ToolPackage" would conflict with the namespace
+     internal class ToolPackageInstance : IToolPackage
+     {
++        public IEnumerable<string> Warnings => _toolConfiguration.Value.Warnings;
++        public PackageId Id { get; private set; }
++
++        public NuGetVersion Version { get; private set; }
++
++        public DirectoryPath PackageDirectory { get; private set; }
++
++        public IReadOnlyList<CommandSettings> Commands
++        {
++            get
++            {
++                return _commands.Value;
++            }
++        }
++
++        private const string AssetsFileName = "project.assets.json";
++        private const string ToolSettingsFileName = "DotnetToolSettings.xml";
++
+         private IToolPackageStore _store;
+         private Lazy<IReadOnlyList<CommandSettings>> _commands;
++        private Lazy<ToolConfiguration> _toolConfiguration;
+ 
+         public ToolPackageInstance(
+             IToolPackageStore store,
+@@ -28,20 +47,7 @@ internal class ToolPackageInstance : IToolPackage
+             Id = id;
+             Version = version ?? throw new ArgumentNullException(nameof(version));
+             PackageDirectory = packageDirectory;
+-        }
+-
+-        public PackageId Id { get; private set; }
+-
+-        public NuGetVersion Version { get; private set; }
+-
+-        public DirectoryPath PackageDirectory { get; private set; }
+-
+-        public IReadOnlyList<CommandSettings> Commands
+-        {
+-            get
+-            {
+-                return _commands.Value;
+-            }
++            _toolConfiguration = new Lazy<ToolConfiguration>(GetToolConfiguration);
+         }
+ 
+         public void Uninstall()
+@@ -50,7 +56,8 @@ public void Uninstall()
+             string tempPackageDirectory = null;
+ 
+             TransactionalAction.Run(
+-                action: () => {
++                action: () =>
++                {
+                     try
+                     {
+                         if (Directory.Exists(PackageDirectory.Value))
+@@ -78,13 +85,15 @@ public void Uninstall()
+                             ex);
+                     }
+                 },
+-                commit: () => {
++                commit: () =>
++                {
+                     if (tempPackageDirectory != null)
+                     {
+                         Directory.Delete(tempPackageDirectory, true);
+                     }
+                 },
+-                rollback: () => {
++                rollback: () =>
++                {
+                     if (tempPackageDirectory != null)
+                     {
+                         Directory.CreateDirectory(rootDirectory.Value);
+@@ -95,31 +104,13 @@ public void Uninstall()
+ 
+         private IReadOnlyList<CommandSettings> GetCommands()
+         {
+-            const string AssetsFileName = "project.assets.json";
+-            const string ToolSettingsFileName = "DotnetToolSettings.xml";
+-
+             try
+             {
+                 var commands = new List<CommandSettings>();
+                 var lockFile = new LockFileFormat().Read(PackageDirectory.WithFile(AssetsFileName).Value);
+-
+                 var library = FindLibraryInLockFile(lockFile);
+-                var dotnetToolSettings = FindItemInTargetLibrary(library, ToolSettingsFileName);
+-                if (dotnetToolSettings == null)
+-                {
+-                    throw new ToolConfigurationException(
+-                        CommonLocalizableStrings.MissingToolSettingsFile);
+-                }
+-
+-                var toolConfigurationPath =
+-                    PackageDirectory
+-                        .WithSubDirectories(
+-                            Id.ToString(),
+-                            library.Version.ToNormalizedString())
+-                        .WithFile(dotnetToolSettings.Path);
+-
+-                var configuration = ToolConfigurationDeserializer.Deserialize(toolConfigurationPath.Value);
+ 
++                ToolConfiguration configuration = _toolConfiguration.Value;
+                 var entryPointFromLockFile = FindItemInTargetLibrary(library, configuration.ToolAssemblyEntryPoint);
+                 if (entryPointFromLockFile == null)
+                 {
+@@ -152,6 +143,44 @@ private IReadOnlyList<CommandSettings> GetCommands()
+             }
+         }
+ 
++        private ToolConfiguration GetToolConfiguration()
++        {
++            try
++            {
++                var lockFile = new LockFileFormat().Read(PackageDirectory.WithFile(AssetsFileName).Value);
++                var library = FindLibraryInLockFile(lockFile);
++                return DeserializeToolConfiguration(ToolSettingsFileName, library);
++            }
++            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
++            {
++                throw new ToolConfigurationException(
++                    string.Format(
++                        CommonLocalizableStrings.FailedToRetrieveToolConfiguration,
++                        ex.Message),
++                    ex);
++            }
++        }
++
++        private ToolConfiguration DeserializeToolConfiguration(string ToolSettingsFileName, LockFileTargetLibrary library)
++        {
++            var dotnetToolSettings = FindItemInTargetLibrary(library, ToolSettingsFileName);
++            if (dotnetToolSettings == null)
++            {
++                throw new ToolConfigurationException(
++                    CommonLocalizableStrings.MissingToolSettingsFile);
++            }
++
++            var toolConfigurationPath =
++                PackageDirectory
++                    .WithSubDirectories(
++                        Id.ToString(),
++                        library.Version.ToNormalizedString())
++                    .WithFile(dotnetToolSettings.Path);
++
++            var configuration = ToolConfigurationDeserializer.Deserialize(toolConfigurationPath.Value);
++            return configuration;
++        }
++
+         private LockFileTargetLibrary FindLibraryInLockFile(LockFile lockFile)
+         {
+             return lockFile
+@@ -166,5 +195,6 @@ private static LockFileItem FindItemInTargetLibrary(LockFileTargetLibrary librar
+                 ?.ToolsAssemblies
+                 ?.SingleOrDefault(t => LockFileMatcher.MatchesFile(t, targetRelativeFilePath));
+         }
++
+     }
+ }
+diff --git a/src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs
+index 0977cd0..42bcb87 100644
+--- a/src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs
+@@ -148,6 +148,11 @@ public override int Execute()
+                     scope.Complete();
+                 }
+ 
++                foreach (string w in package.Warnings)
++                {
++                    _reporter.WriteLine(w.Yellow());
++                }
++
+                 if (_global)
+                 {
+                     _environmentPathInstruction.PrintAddPathInstructionIfPathDoesNotExist();
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+index 530f7b8..1ad8c87 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">Příkaz {0} obsahuje úvodní tečku.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+index df86a67..fd08ba0 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">Der Befehl "{0}" weist einen vorangestellten Punkt auf.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+index eeeaf46..ff8efe4 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">El comando "{0}" tiene un punto al principio.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+index 185d6ba..30ba594 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">La commande '{0}' commence par un point.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+index 6614c8b..73a334f 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">Il comando '{0}' presenta un punto iniziale.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+index 9d35189..923244e 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">コマンド '{0}' の先頭にドットがあります。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+index db044c9..b876975 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">명령 '{0}' 앞에 점이 있습니다.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+index de47d97..e065254 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">Polecenie „{0}” zawiera kropkę na początku.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+index dc7b67b..5bac8fb 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">O comando '{0}' tem um ponto à esquerda.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+index 73111d0..a356ca7 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">В начале команды "{0}" стоит точка.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+index 3f6a52a..5cd7faa 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">'{0}' komutunun başında nokta var.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+index 8729ab7..c0f3a37 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">命令“{0}”有一个前导点。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+index a93c490..c8312b3 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+@@ -863,6 +863,21 @@ setx PATH "%PATH%;{0}"
+         <target state="needs-review-translation">命令 '{0}' 的開頭有一個點 (.)。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="FormatVersionIsHigher">
++        <source>Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</source>
++        <target state="new">Format version is higher than supported. This tool may not be supported in this SDK version. Please update your SDK.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMalformed">
++        <source>Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is malformed. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="FormatVersionIsMissing">
++        <source>Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</source>
++        <target state="new">Format version is missing. This tool may not be supported in this SDK version. Please contact the author of the tool.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml b/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml
+index cd4f201..7b3ae9d 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml
+@@ -1,5 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8" ?>
+-<DotNetCliTool>
++<DotNetCliTool Version="1" >
+   <Commands>
+     <Command Name="sayhello" EntryPoint="console.dll" Runner="dotnet" />
+   </Commands>
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml b/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsMajorHigherVersion.xml
+similarity index 85%
+copy from test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml
+copy to test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsMajorHigherVersion.xml
+index cd4f201..f74b863 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsMajorHigherVersion.xml
+@@ -1,5 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8" ?>
+-<DotNetCliTool>
++<DotNetCliTool Version="2">
+   <Commands>
+     <Command Name="sayhello" EntryPoint="console.dll" Runner="dotnet" />
+   </Commands>
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml b/test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsMissingVersion.xml
+similarity index 100%
+copy from test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsGolden.xml
+copy to test/Microsoft.DotNet.ToolPackage.Tests/DotnetToolSettingsMissingVersion.xml
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj b/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj
+index c5d0277..27ff23b 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj
+@@ -34,6 +34,12 @@
+     <None Update="DotnetToolSettingsGolden.xml">
+       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+     </None>
++    <None Update="DotnetToolSettingsMissingVersion.xml">
++      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
++    </None>
++    <None Update="DotnetToolSettingsMajorHigherVersion.xml">
++      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
++    </None>
+ 
+     <Compile Remove="SampleGlobalTool/**" />
+     <Content Remove="SampleGlobalTool/**" />
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/SampleGlobalTool/DotnetToolSettings.xml b/test/Microsoft.DotNet.ToolPackage.Tests/SampleGlobalTool/DotnetToolSettings.xml
+index b9c18a1..92142c7 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/SampleGlobalTool/DotnetToolSettings.xml
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/SampleGlobalTool/DotnetToolSettings.xml
+@@ -1,5 +1,5 @@
+-﻿<?xml version="1.0" encoding="utf-8" ?>
+-<DotNetCliTool>
++<?xml version="1.0" encoding="utf-8" ?>
++<DotNetCliTool  Version="1" >
+   <Commands>
+     <Command Name="demo" EntryPoint="consoledemo.dll" Runner="dotnet" />
+   </Commands>
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
+index 1d14131..c102bb9 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolConfigurationDeserializerTests.cs
+@@ -42,6 +42,30 @@ public void GivenMissingContentItThrows()
+         }
+ 
+         [Fact]
++        public void GivenMissingVersionItHasWarningReflectIt()
++        {
++            ToolConfiguration toolConfiguration = ToolConfigurationDeserializer.Deserialize("DotnetToolSettingsMissingVersion.xml");
++
++            toolConfiguration.Warnings.First().Should().Be(CommonLocalizableStrings.FormatVersionIsMissing);
++        }
++
++        [Fact]
++        public void GivenMajorHigherVersionItHasWarningReflectIt()
++        {
++            ToolConfiguration toolConfiguration = ToolConfigurationDeserializer.Deserialize("DotnetToolSettingsMajorHigherVersion.xml");
++
++            toolConfiguration.Warnings.First().Should().Be(CommonLocalizableStrings.FormatVersionIsHigher);
++        }
++
++        [Fact]
++        public void GivenMinorHigherVersionItHasNoWarning()
++        {
++            ToolConfiguration toolConfiguration = ToolConfigurationDeserializer.Deserialize("DotnetToolSettingsGolden.xml");
++
++            toolConfiguration.Warnings.Should().BeEmpty();
++        }
++
++        [Fact]
+         public void GivenInvalidCharAsFileNameItThrows()
+         {
+             var invalidCommandName = "na\0me";
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs
+index 539205c..facc851 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageInstallerMock.cs
+@@ -22,17 +22,20 @@ internal class ToolPackageInstallerMock : IToolPackageInstaller
+         private readonly IProjectRestorer _projectRestorer;
+         private readonly IFileSystem _fileSystem;
+         private readonly Action _installCallback;
++        private readonly Dictionary<PackageId, IEnumerable<string>> _warningsMap;
+ 
+         public ToolPackageInstallerMock(
+             IFileSystem fileSystem,
+             IToolPackageStore store,
+             IProjectRestorer projectRestorer,
+-            Action installCallback = null)
++            Action installCallback = null,
++            Dictionary<PackageId, IEnumerable<string>> warningsMap = null)
+         {
+             _fileSystem = fileSystem ?? throw new ArgumentNullException(nameof(fileSystem));
+             _store = store ?? throw new ArgumentNullException(nameof(store));
+             _projectRestorer = projectRestorer ?? throw new ArgumentNullException(nameof(projectRestorer));
+             _installCallback = installCallback;
++            _warningsMap = warningsMap ?? new Dictionary<PackageId, IEnumerable<string>>();
+         }
+ 
+         public IToolPackage InstallPackage(PackageId packageId,
+@@ -86,7 +89,10 @@ internal class ToolPackageInstallerMock : IToolPackageInstaller
+                     _fileSystem.Directory.Move(stageDirectory.Value, packageDirectory.Value);
+                     rollbackDirectory = packageDirectory.Value;
+ 
+-                    return new ToolPackageMock(_fileSystem, packageId, version, packageDirectory);
++                    IEnumerable<string> warnings = null;
++                    _warningsMap.TryGetValue(packageId, out warnings);
++
++                    return new ToolPackageMock(_fileSystem, packageId, version, packageDirectory, warnings: warnings);
+                 },
+                 rollback: () => {
+                     if (rollbackDirectory != null && _fileSystem.Directory.Exists(rollbackDirectory))
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageMock.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageMock.cs
+index 6ad8264..565e140 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageMock.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ToolPackageMock.cs
+@@ -17,13 +17,15 @@ internal class ToolPackageMock : IToolPackage
+         private IFileSystem _fileSystem;
+         private Lazy<IReadOnlyList<CommandSettings>> _commands;
+         private Action _uninstallCallback;
++        private IEnumerable<string> _warnings;
+ 
+         public ToolPackageMock(
+             IFileSystem fileSystem,
+             PackageId id,
+             NuGetVersion version,
+             DirectoryPath packageDirectory,
+-            Action uninstallCallback = null)
++            Action uninstallCallback = null,
++            IEnumerable<string> warnings = null)
+         {
+             _fileSystem = fileSystem ?? throw new ArgumentNullException(nameof(fileSystem));
+             Id = id;
+@@ -31,6 +33,7 @@ internal class ToolPackageMock : IToolPackage
+             PackageDirectory = packageDirectory;
+             _commands = new Lazy<IReadOnlyList<CommandSettings>>(GetCommands);
+             _uninstallCallback = uninstallCallback;
++            _warnings = warnings ?? new List<string>();
+         }
+ 
+         public PackageId Id { get; private set; }
+@@ -47,6 +50,8 @@ public IReadOnlyList<CommandSettings> Commands
+             }
+         }
+ 
++        public IEnumerable<string> Warnings => _warnings;
++
+         public void Uninstall()
+         {
+             var rootDirectory = PackageDirectory.GetParentPath();
+diff --git a/test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs
+index 89ea673..65ea11d 100644
+--- a/test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs
+@@ -138,6 +138,37 @@ public void WhenRunWithPackageIdItShouldShowPathInstruction()
+         }
+ 
+         [Fact]
++        public void WhenRunWithPackageIdPackageFormatIsNotFullySupportedItShouldShowPathInstruction()
++        {
++            const string Warning = "WARNING";
++            var injectedWarnings = new Dictionary<PackageId, IEnumerable<string>>()
++            {
++                [new PackageId(PackageId)] = new List<string>() { Warning }
++            };
++
++            var toolPackageInstaller = new ToolPackageInstallerMock(
++                fileSystem: _fileSystem,
++                store: _toolPackageStore,
++                projectRestorer: new ProjectRestorerMock(
++                    fileSystem: _fileSystem,
++                    reporter: _reporter),
++                warningsMap: injectedWarnings);
++
++            var installToolCommand = new ToolInstallCommand(
++                _appliedCommand,
++                _parseResult,
++                (_) => (_toolPackageStore, toolPackageInstaller),
++                _createShellShimRepository,
++                _environmentPathInstructionMock,
++                _reporter);
++
++            installToolCommand.Execute().Should().Be(0);
++
++            _reporter.Lines.First().Should().Be(Warning.Yellow());
++            _reporter.Lines.Skip(1).First().Should().Be(EnvironmentPathInstructionMock.MockInstructionText);
++        }
++
++        [Fact]
+         public void GivenFailedPackageInstallWhenRunWithPackageIdItShouldFail()
+         {
+             var toolPackageInstaller =
+-- 
+2.7.4
+

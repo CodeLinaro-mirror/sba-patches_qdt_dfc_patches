@@ -1,0 +1,1426 @@
+From 40faaade9006c8cdfd7b21cd1dabe1f2e0fd8125 Mon Sep 17 00:00:00 2001
+From: v-mdriml <v-mdriml@microsoft.com>
+Date: Fri, 22 Dec 2017 11:30:49 +0100
+Subject: [PATCH] =?UTF-8?q?LOC=20CHECKIN=20|=20dotnet/cli=20=E2=80=93=20ma?=
+ =?UTF-8?q?ster=20|=2020171222?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf |  9 ---------
+ .../xlf/LocalizableStrings.pt-BR.xlf                          |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf |  9 ---------
+ src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf |  9 ---------
+ .../xlf/LocalizableStrings.zh-Hans.xlf                        |  9 ---------
+ .../xlf/LocalizableStrings.zh-Hant.xlf                        |  9 ---------
+ .../dotnet-list-reference/xlf/LocalizableStrings.zh-Hant.xlf  |  2 +-
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.cs.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.de.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.es.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.fr.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.it.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ja.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ko.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pl.xlf |  4 ++--
+ .../commands/dotnet-pack/xlf/LocalizableStrings.pt-BR.xlf     |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ru.xlf |  4 ++--
+ src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.tr.xlf |  4 ++--
+ .../commands/dotnet-pack/xlf/LocalizableStrings.zh-Hans.xlf   |  4 ++--
+ .../commands/dotnet-pack/xlf/LocalizableStrings.zh-Hant.xlf   |  4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf  |  9 +++++++--
+ .../commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf      | 11 ++++++++---
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf  |  9 +++++++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf  |  9 +++++++--
+ .../commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf    |  9 +++++++--
+ .../commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf    | 11 ++++++++---
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf |  4 ++--
+ .../commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf     |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf |  4 ++--
+ src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf |  4 ++--
+ .../commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf   |  4 ++--
+ .../commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf   |  4 ++--
+ src/dotnet/xlf/CommonLocalizableStrings.cs.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.de.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.es.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.fr.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.it.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.ja.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.ko.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.pl.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf             | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.ru.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.tr.xlf                | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf           | 10 +++++-----
+ src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf           | 10 +++++-----
+ src/dotnet/xlf/LocalizableStrings.fr.xlf                      |  2 +-
+ 67 files changed, 212 insertions(+), 264 deletions(-)
+
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf
+index 7a19f72..2721a3a 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf
+@@ -58,15 +58,6 @@ Tuto chybu můžete opravit pomocí některé z těchto možností:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf
+index c505c26..d499812 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf
+@@ -58,15 +58,6 @@ Im Folgenden finden Sie einige Optionen, um diesen Fehler zu beheben:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf
+index 169766c..dab80ee 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf
+@@ -57,15 +57,6 @@ Estas son algunas opciones para corregir este error:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf
+index 039a5f7..9d56585 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf
+@@ -58,15 +58,6 @@ Voici quelques options pour corriger cette erreur :
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf
+index 6a36fe7..d8d3faa 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf
+@@ -58,15 +58,6 @@ Ecco alcune opzioni per correggere questo errore:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf
+index ee46554..26af93a 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf
+@@ -58,15 +58,6 @@ Here are some options to fix this error:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf
+index dcd90af..8fdb602 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf
+@@ -58,15 +58,6 @@ Here are some options to fix this error:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf
+index 6824f40..38921e9 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf
+@@ -58,15 +58,6 @@ Oto kilka opcji naprawiania tego błędu:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf
+index f7d8aeb..9d13efe 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf
+@@ -58,15 +58,6 @@ Aqui estão algumas opções para corrigir este erro:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf
+index b3b0aad..1e099ec 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf
+@@ -58,15 +58,6 @@ Here are some options to fix this error:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf
+index 20799b5..52204d5 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf
+@@ -58,15 +58,6 @@ Bu hatayı düzeltmek için bazı seçenekler:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf
+index 72254b8..2ba1a18 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -58,15 +58,6 @@ Here are some options to fix this error:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf
+index c99df17..d91e568 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -58,15 +58,6 @@ Here are some options to fix this error:
+     </target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="AspNetCertificateInstalled">
+-        <source>ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</source>
+-        <target state="new">ASP.NET Core
+-------------
+-Installed ASP.NET Core HTTPS development certificate. For more information go to https://go.microsoft.com/fwlink/?linkid=84805</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-reference/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-reference/xlf/LocalizableStrings.zh-Hant.xlf
+index 757921e..4d3f672 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-reference/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-reference/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -16,7 +16,7 @@
+         <source>There are no {0} references in project {1}.
+ {0} is the type of the item being requested (project, package, p2p) and {1} is the object operated on (a project file or a solution file). </source>
+         <target state="translated">專案 {1} 中沒有任何 {0} 參考。
+-{0} 是所要求項目的類型 (專案、套件、p2p)，而 {1} 是操作的物件 (專案檔或方案檔)。</target>
++{0} 是所要求項目的類型 (專案、套件、p2p)，而 {1} 是操作的物件 (專案檔或方案檔)。 </target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.cs.xlf
+index e47c937..85c8cce 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.cs.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Přeskočí sestavení projektu, dokud ho nezabalíte. Projekt se sestaví automaticky.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Přeskočí sestavení projektu, dokud ho nezabalíte. Projekt se sestaví automaticky.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.de.xlf
+index f177263..9a72dc7 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.de.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Hiermit wird das Projekt nicht vor dem Packen erstellt. Standardmäßig wird das Projekt erstellt.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Hiermit wird das Projekt nicht vor dem Packen erstellt. Standardmäßig wird das Projekt erstellt.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.es.xlf
+index 571c84f..46223a4 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.es.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Omita la compilación del proyecto antes de empaquetar. El proyecto se compilará de manera predeterminada.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Omita la compilación del proyecto antes de empaquetar. El proyecto se compilará de manera predeterminada.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.fr.xlf
+index 63e2838..e309345 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.fr.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Ignorez la génération du projet avant la compression. Par défaut, le projet est généré.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Ignorez la génération du projet avant la compression. Par défaut, le projet est généré.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.it.xlf
+index 719bb38..d6fde87 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.it.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Consente di ignorare la compilazione del progetto prima di creare il pacchetto. Per impostazione predefinita, il progetto verrà compilato.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Consente di ignorare la compilazione del progetto prima di creare il pacchetto. Per impostazione predefinita, il progetto verrà compilato.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ja.xlf
+index 274d565..32500da 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ja.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">パッキングの前に、プロジェクトの構築をスキップします。既定では、プロジェクトは構築されます。</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">パッキングの前に、プロジェクトの構築をスキップします。既定では、プロジェクトは構築されます。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ko.xlf
+index be55312..134bb3f 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ko.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">압축하기 전에 프로젝트를 빌드하지 않습니다. 기본적으로 프로젝트가 빌드됩니다.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">압축하기 전에 프로젝트를 빌드하지 않습니다. 기본적으로 프로젝트가 빌드됩니다.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pl.xlf
+index 5f1d77a..65a8a64 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pl.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Pomiń kompilację projektu przed pakowaniem. Domyślnie projekt zostanie skompilowany.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Pomiń kompilację projektu przed pakowaniem. Domyślnie projekt zostanie skompilowany.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pt-BR.xlf
+index e360f92..fd7dd4b 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.pt-BR.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Ignorar a compilação do projeto antes do empacotamento. Por padrão, o projeto será compilado.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Ignorar a compilação do projeto antes do empacotamento. Por padrão, o projeto será compilado.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ru.xlf
+index f8fdb23..36c29f9 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.ru.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Пропуск сборки проекта перед упаковкой. По умолчанию выполняется сборка проекта.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Пропуск сборки проекта перед упаковкой. По умолчанию выполняется сборка проекта.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.tr.xlf
+index 87e5239..0e6d13a 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.tr.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Projeyi paketlemeden önce derlemeyi atlayın. Varsayılan olarak, proje derlenir.</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">Projeyi paketlemeden önce derlemeyi atlayın. Varsayılan olarak, proje derlenir.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hans.xlf
+index 67c0598..e458214 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">在打包之前跳过生成项目。默认情况下，将生成项目。</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">在打包之前跳过生成项目。默认情况下，将生成项目。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hant.xlf
+index f51450f..4f8d860 100644
+--- a/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-pack/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -23,8 +23,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildOptionDescription">
+-        <source>Do not build project before packing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">在封裝前跳過建置專案。預設會建置專案。</target>
++        <source>Skip building the project prior to packing. By default, the project will be built.</source>
++        <target state="translated">在封裝前跳過建置專案。預設會建置專案。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdIncludeSymbolsDescription">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf
+index 431f623..ac8c36c 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Před spuštěním vynechá sestavení projektu. Standardně se projekt sestaví.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Před spuštěním vynechá sestavení projektu. Standardně se projekt sestaví.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Před spuštěním nesestavovat projekt</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf
+index 7dbfe2c..6cd88af 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Überspringen Sie die Erstellung des Projekts vor dem Ausführen. Das Projekt wird standardmäßig erstellt.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Überspringen Sie die Erstellung des Projekts vor dem Ausführen. Das Projekt wird standardmäßig erstellt.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Erstellen Sie das Projekt nicht vor dem Ausführen.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf
+index d75ed55..5b7eae9 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Omite la compilación del proyecto antes de ejecutarlo. El proyecto se compilará de manera predeterminada.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Omite la compilación del proyecto antes de ejecutarlo. El proyecto se compilará de manera predeterminada.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">No se compila el proyecto antes de ejecutarlo.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf
+index 3d0ff97..6c1b28f 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Ignorez la génération du projet avant l'exécution. Par défaut, le projet est généré.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Ignorez la génération du projet avant l'exécution. Par défaut, le projet est généré.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Ne générez pas le projet avant l'exécution.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf
+index 8e3e538..2d180a2 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Consente di ignorare la compilazione del progetto prima dell'esecuzione. Per impostazione predefinita, il progetto verrà compilato.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Consente di ignorare la compilazione del progetto prima dell'esecuzione. Per impostazione predefinita, il progetto verrà compilato.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Non compilare il progetto prima dell'esecuzione.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf
+index dcc5d91..dee300d 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">実行の前に、プロジェクトのビルドをスキップします。既定では、プロジェクトはビルドされます。</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">実行の前に、プロジェクトのビルドをスキップします。既定では、プロジェクトはビルドされます。</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">実行する前にプロジェクトをビルドしません。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf
+index d0b480f..b3e5d55 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">실행하기 전에 프로젝트를 빌드하지 않습니다. 기본적으로 프로젝트가 빌드됩니다.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">실행하기 전에 프로젝트를 빌드하지 않습니다. 기본적으로 프로젝트가 빌드됩니다.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">실행하기 전에 프로젝트를 빌드하지 않습니다.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf
+index 39dcede..768e31f 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Pomiń kompilację projektu przed uruchomieniem. Domyślnie projekt zostanie skompilowany.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Pomiń kompilację projektu przed uruchomieniem. Domyślnie projekt zostanie skompilowany.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Nie kompiluj projektu przed uruchomieniem.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf
+index ee50c49..946adfe 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Ignorar a compilação do projeto antes da execução. Por padrão, o projeto será compilado.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Ignorar a compilação do projeto antes da execução. Por padrão, o projeto será compilado.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Não compilar o projeto antes da execução.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+@@ -109,7 +114,7 @@ O {1} atual é '{2}'.</target>
+       </trans-unit>
+       <trans-unit id="UsableLaunchProfileCannotBeLocated">
+         <source>A usable launch profile could not be located.</source>
+-        <target state="translated">Um perfil de inicialização utilizável não pôde ser localizado.</target>
++        <target state="translated">Um perfil de inicialização utilizável não ôde ser localizado.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="UnexpectedExceptionProcessingLaunchSettings">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf
+index 197d175..cb41939 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Пропуск сборки проекта перед запуском. По умолчанию выполняется сборка проекта.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Пропуск сборки проекта перед запуском. По умолчанию выполняется сборка проекта.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Не выполнять сборку проекта перед запуском.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf
+index db3f3ec..c38bf1e 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Projeyi çalıştırmadan önce derlemeyi atlayın. Varsayılan olarak, proje derlenir.</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">Projeyi çalıştırmadan önce derlemeyi atlayın. Varsayılan olarak, proje derlenir.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">Projeyi çalıştırmadan önce derleme.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf
+index 5c0a8b2..9775bb8 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">在运行之前跳过项目生成操作。将默认生成项目。</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">在运行之前跳过项目生成操作。将默认生成项目。</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">运行之前不要生成项目。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf
+index a718c81..1a3ea1d 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -14,7 +14,7 @@
+       </trans-unit>
+       <trans-unit id="CommandOptionFrameworkDescription">
+         <source>Build and run the app using the specified framework. The framework has to be specified in the project file. </source>
+-        <target state="translated">使用指定的架構建置及執行應用程式。架構必須在專案檔中指定。</target>
++        <target state="translated">使用指定的架構建置及執行應用程式。架構必須在專案檔中指定。 </target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionProjectDescription">
+@@ -33,8 +33,13 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandOptionNoBuildDescription">
+-        <source>Do not build project before running.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">在執行之前跳過建置該專案。根據預設，將會建置該專案。</target>
++        <source>Skip building the project prior to running. By default, the project will be built.</source>
++        <target state="translated">在執行之前跳過建置該專案。根據預設，將會建置該專案。</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="CommandOptionNoBuild">
++        <source>Do not build the project before running.</source>
++        <target state="translated">請勿在執行之前建置專案。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="RunCommandExceptionUnableToRunSpecifyFramework">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf
+index 0ea559f..3117111 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.cs.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Nesestavujte projekt dříve, než ho otestujete.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Nesestavujte projekt dříve, než ho otestujete.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf
+index e8b8dda..34570fd 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.de.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Erstellen Sie das Projekt nicht vor dem Testen.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Erstellen Sie das Projekt nicht vor dem Testen.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf
+index d08fe4f..ecde6f6 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.es.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">El proyecto no se compila antes de probarlo.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">El proyecto no se compila antes de probarlo.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf
+index 7b10c1d..0f61e8d 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.fr.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Ne générez pas le projet avant les tests.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Ne générez pas le projet avant les tests.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf
+index a206c82..d8f6f15 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.it.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Il progetto non viene compilato prima del test.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Il progetto non viene compilato prima del test.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf
+index f5bc28a..5568a41 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ja.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">テストする前にプロジェクトを構築しないでください。</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">テストする前にプロジェクトを構築しないでください。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf
+index 3dbe61c..a98c27a 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ko.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">테스트하기 전에 프로젝트를 빌드하지 않습니다.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">테스트하기 전에 프로젝트를 빌드하지 않습니다.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf
+index b15493e..c803209 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pl.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Nie kompiluj projektu przed przeprowadzeniem testów.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Nie kompiluj projektu przed przeprowadzeniem testów.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf
+index 4ae0a3f..abc0739 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.pt-BR.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Não compile o projeto antes de testar.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Não compile o projeto antes de testar.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf
+index 774b509..ab9ae58 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.ru.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Не выполнять сборку проектов перед тестированием.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Не выполнять сборку проектов перед тестированием.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf
+index 48c0cda..9a595f5 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.tr.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">Projeyi derlemeden önce test edin.</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">Projeyi derlemeden önce test edin.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf
+index ec9ab23..f9ae9a6 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">测试之前不要生成项目。</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">测试之前不要生成项目。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf
+index 0151431..5a6c5ad 100644
+--- a/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-test/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -127,8 +127,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdNoBuildDescription">
+-        <source>Do not build project before testing.  Implies --no-restore.</source>
+-        <target state="needs-review-translation">請勿在測試前建置專案。</target>
++        <source>Do not build project before testing.</source>
++        <target state="translated">請勿在測試前建置專案。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CmdTestAdapterPath">
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+index ccc70ef..56caa7e 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.cs.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Aplikace</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">Odkaz na {0} neexistuje.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Odkaz na {0} byl přidán do projektu.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Při spuštění příkazu neprovede implicitní obnovení.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+index ec92f70..b2c1799 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.de.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Anwendung</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">Der Verweis "{0}" ist nicht vorhanden.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Der Verweis "{0}" wurde dem Projekt hinzugefügt.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Führt beim Ausführen des Befehls keine implizite Wiederherstellung durch.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+index e00b791..f1a9c64 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.es.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Aplicación</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">La referencia {0} no existe.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Se ha agregado la referencia "{0}" al proyecto.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">No realiza una restauración implícita al ejecutar el comando.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+index cd9ba1c..b33c661 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.fr.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Application</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">La référence {0} n'existe pas.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Référence '{0}' ajoutée au projet.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Ne fait pas de restauration implicite durant l'exécution de la commande.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+index 5ab33a9..b1714f3 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.it.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Applicazione</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">Il riferimento {0} non esiste.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Il riferimento `{0}` è stato aggiunto al progetto.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Non esegue un ripristino implicito durante l'esecuzione del comando.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+index 4d025f0..f95dbf4 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ja.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">アプリケーション</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">参照 {0} は存在しません。</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">参照 `{0}` がプロジェクトに追加されました。</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">コマンドを実行するときに暗黙的復元を行いません。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+index f9f9a96..029bc8c 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ko.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">응용 프로그램</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">{0} 참조가 없습니다.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">프로젝트에 '{0}' 참조가 추가되었습니다.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">명령을 실행할 때 암시적 복원을 수행하지 않습니다.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+index ca40ba7..1db654d 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pl.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Aplikacja</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">Odwołanie {0} nie istnieje.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Do projektu zostało dodane odwołanie „{0}”.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Nie wykonuje niejawnego przywracania podczas wykonywania polecenia.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+index 1fe5abd..89cc1e5 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.pt-BR.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Aplicativo</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">A referência {0} não existe.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">A referência ‘{0}’ foi adicionada ao projeto.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Não faz uma restauração implícita ao executar o comando.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+index 5f250b6..a63e439 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.ru.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Приложение</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">Ссылка {0} не существует.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">Ссылка "{0}" добавлена в проект.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Не выполняет неявное восстановление при выполнении команды.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+index 7ddbad9..6584fc0 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.tr.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">Uygulama</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">{0} başvurusu yok.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">`{0}` başvurusu projeye eklendi.</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">Komut yürütülürken örtük geri yükleme gerçekleştirmez.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+index c3bf2ce..2fdb31f 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hans.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">应用程序</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">引用 {0} 不存在。</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">已将引用“{0}”添加到项目。</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">请勿在执行命令时进行隐式还原。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+index 4a6eedb..2e0845e 100644
+--- a/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/xlf/CommonLocalizableStrings.zh-Hant.xlf
+@@ -97,6 +97,11 @@
+         <target state="translated">應用程式</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ReferenceDoesNotExist">
++        <source>Reference {0} does not exist.</source>
++        <target state="translated">參考 {0} 不存在。</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="ReferenceAddedToTheProject">
+         <source>Reference `{0}` added to the project.</source>
+         <target state="translated">參考 `{0}` 已新增至專案。</target>
+@@ -669,11 +674,6 @@
+         <target state="translated">執行此命令時，請勿進行隱含還原。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ProjectRemovedFromTheSolution">
+-        <source>Project `{0}` removed from the solution.</source>
+-        <target state="new">Project `{0}` removed from the solution.</target>
+-        <note />
+-      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/xlf/LocalizableStrings.fr.xlf b/src/dotnet/xlf/LocalizableStrings.fr.xlf
+index 58bc688..e684e24 100644
+--- a/src/dotnet/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/xlf/LocalizableStrings.fr.xlf
+@@ -375,7 +375,7 @@
+       </trans-unit>
+       <trans-unit id="FoundMoreThanOneSolutionIn">
+         <source>Found more than one solution file in {0}. Please specify which one to use.</source>
+-        <target state="translated">Plusieurs fichiers solution trouvés dans {0}. Spécifiez celui à utiliser.</target>
++        <target state="translated">Plusieurs fichiers solution trouvés dans {0}. Spécifiez celui qui doit être utilisé.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="FoundInvalidSolution">
+-- 
+2.7.4
+

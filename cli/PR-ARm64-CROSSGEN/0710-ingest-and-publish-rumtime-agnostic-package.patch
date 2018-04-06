@@ -1,0 +1,91 @@
+From 91fea0d7b402801f35b39cc107a39c1b73013129 Mon Sep 17 00:00:00 2001
+From: William Li <wul@microsoft.com>
+Date: Mon, 26 Feb 2018 12:13:26 -0800
+Subject: [PATCH] ingest and publish rumtime agnostic package
+
+---
+ build/Branding.props                    | 2 +-
+ build/BundledRuntimes.props             | 4 ++--
+ build/LinuxDistrosNativeInstaller.props | 2 +-
+ build/package/Installer.RPM.targets     | 4 ++++
+ 4 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/build/Branding.props b/build/Branding.props
+index eadbd09..fa9b1f3 100644
+--- a/build/Branding.props
++++ b/build/Branding.props
+@@ -24,7 +24,7 @@
+                                 '$(HostRid)' == 'opensuse.42.1-x64' ">$(HostRid)</HostMonikerRid>
+     <HostMonikerRid Condition=" '$(HostMonikerRid)' == '' ">$(HostOSName)-$(Architecture)</HostMonikerRid>
+     <HostMonikerRidForFileName>$(HostMonikerRid)</HostMonikerRidForFileName>
+-    <HostMonikerRidForFileName Condition=" '$(IsDebianBaseDistro)' == 'true' ">$(Architecture)</HostMonikerRidForFileName>
++    <HostMonikerRidForFileName Condition=" '$(IsDebianBaseDistro)' == 'true' OR '$(IsRPMBasedDistro)' == 'true' ">$(Architecture)</HostMonikerRidForFileName>
+     
+     <ArtifactNameSdk>dotnet-sdk-internal</ArtifactNameSdk>
+     <ArtifactNameSdkSymbols>dotnet-sdk-symbols</ArtifactNameSdkSymbols>
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index aeeaf37..9738b73 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -12,7 +12,7 @@
+ 
+     <!-- Use the "x64" Rid when downloading Linux shared framework 'DEB' installer files. -->
+     <SharedFrameworkInstallerFileRid>$(CoreSetupRid)</SharedFrameworkInstallerFileRid>
+-    <SharedFrameworkInstallerFileRid Condition=" '$(IsDebianBaseDistro)' == 'true' ">x64</SharedFrameworkInstallerFileRid>
++    <SharedFrameworkInstallerFileRid Condition=" '$(IsDebianBaseDistro)' == 'true' OR '$(IsRPMBasedDistro)' == 'true' ">x64</SharedFrameworkInstallerFileRid>
+ 
+     <DownloadedSharedHostInstallerFileName Condition=" '$(InstallerExtension)' != '' ">dotnet-host$(InstallerStartSuffix)-$(SharedHostVersion)-$(SharedFrameworkInstallerFileRid)$(InstallerExtension)</DownloadedSharedHostInstallerFileName>
+     <DownloadedSharedHostInstallerFile Condition=" '$(InstallerExtension)' != '' ">$(PackagesDirectory)/$(DownloadedSharedHostInstallerFileName)</DownloadedSharedHostInstallerFile>
+@@ -70,7 +70,7 @@
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedRuntimeDepsInstallerFile"
+-                         Condition="'$(IsDebianBaseDistro)' == 'true' And '$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedRuntimeDepsInstallerFile)') And '$(InstallerExtension)' != ''">
++                         Condition="('$(IsDebianBaseDistro)' == 'true' OR '$(IsRPMBasedDistro)' == 'true') And '$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedRuntimeDepsInstallerFile)') And '$(InstallerExtension)' != ''">
+       <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(DownloadedRuntimeDepsInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedRuntimeDepsInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+diff --git a/build/LinuxDistrosNativeInstaller.props b/build/LinuxDistrosNativeInstaller.props
+index 3827e56..d153e26 100644
+--- a/build/LinuxDistrosNativeInstaller.props
++++ b/build/LinuxDistrosNativeInstaller.props
+@@ -8,7 +8,7 @@
+     <LinuxDistrosNeedNativeInstaller Include="rhel.7-x64">
+       <DockerFolder>rhel</DockerFolder>
+       <InstallerExtension>rpm</InstallerExtension>
+-      <DistroNameInInstaller>rhel-x64</DistroNameInInstaller>
++      <DistroNameInInstaller>x64</DistroNameInInstaller>
+     </LinuxDistrosNeedNativeInstaller>
+   </ItemGroup>
+ </Project>
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index a3a9c79..115d607 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -145,6 +145,8 @@
+ 
+   <Target Name="SetupRpmProps">
+     <PropertyGroup>
++      <RuntimeDepsPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</RuntimeDepsPackageVersion>
++      <RuntimeDepsPackageName>dotnet-runtime-deps-$(RuntimeDepsPackageVersion)</RuntimeDepsPackageName>
+       <RpmPackageVersion>$(SdkVersion)</RpmPackageVersion>
+       <InputRoot>$(OutputDirectory)/sdk</InputRoot>
+       <SdkInstallerFile>$(InstallerOutputDirectory)/$(DistroSpecificArtifactNameWithVersionCombinedHostHostFxrFrameworkSdk)$(InstallerExtension)</SdkInstallerFile>
+@@ -216,6 +218,7 @@
+           Outputs="$(RpmTestResultsXmlFile)" >
+ 
+     <!-- Install Dependencies and SDK Packages -->
++    <Exec Command="sudo yum -y install $(DownloadedRuntimeDepsInstallerFile)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedHostInstallerFile)" />
+     <Exec Command="sudo yum -y install $(DownloadedHostFxrInstallerFile)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedFrameworkInstallerFile)" />
+@@ -239,5 +242,6 @@
+     <Exec Command="sudo yum remove -y $(SharedFxRpmPackageName)" />
+     <Exec Command="sudo yum remove -y $(HostFxrRpmPackageName)" />
+     <Exec Command="sudo yum remove -y $(HostRpmPackageName)" />
++    <Exec Command="sudo yum remove -y $(RuntimeDepsPackageName)" />
+   </Target>
+ </Project>
+-- 
+2.7.4
+

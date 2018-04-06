@@ -1,0 +1,23 @@
+From e69159a335220a79c15655049e24814287e4af02 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Fri, 8 Dec 2017 17:18:08 -0800
+Subject: [PATCH] Fixing the comment.
+
+---
+ run-build.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/run-build.sh b/run-build.sh
+index b14a349..45b0926 100755
+--- a/run-build.sh
++++ b/run-build.sh
+@@ -179,5 +179,5 @@ if [ $BUILD -eq 1 ]; then
+     dotnet msbuild build.proj /m /v:normal /fl /flp:v=diag /p:Architecture=$ARCHITECTURE $CUSTOM_BUILD_ARGS $ALL_LINUX_INSTALLERS_TARGET $args
+ else
+     echo "Not building due to --nobuild"
+-    echo "Command that would be run is: 'dotnet msbuild build.proj /m /p:Architecture=$ARCHITECTURE $CUSTOM_BUILD_ARGS $args'"
++    echo "Command that would be run is: 'dotnet msbuild build.proj /m /p:Architecture=$ARCHITECTURE $CUSTOM_BUILD_ARGS $ALL_LINUX_INSTALLERS_TARGET $args'"
+ fi
+-- 
+2.7.4
+

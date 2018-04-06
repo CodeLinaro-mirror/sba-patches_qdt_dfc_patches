@@ -1,0 +1,26 @@
+From 7a3dcee2aa4bb0f9da5323f3a67d4a8c2de5bbf2 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Mon, 11 Dec 2017 08:12:45 -0800
+Subject: [PATCH] Updated usage comments.
+
+---
+ run-build.sh | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/run-build.sh b/run-build.sh
+index e1fdd5c..a2448c8 100755
+--- a/run-build.sh
++++ b/run-build.sh
+@@ -121,7 +121,9 @@ while [[ $# > 0 ]]; do
+             echo "  --docker <IMAGENAME>                Build in Docker using the Dockerfile located in scripts/docker/IMAGENAME"
+             echo "  --linux-portable                    Builds the Linux portable .NET Tools instead of a distro-specific version."
+             echo "  --all-linux-installers              Builds and publishes all the Linux distros' native installers; outer call"
++            echo "                                          Note: used primarily for 'AllLinuxDistrosNativeInstallers' VSO build."
+             echo "  --generate-installers               Builds and publishes all the Linux distros' native installers; inner call"
++            echo "                                          Note: used primarily for 'AllLinuxDistrosNativeInstallers' VSO build."
+             echo "  --stage0                            Set the stage0 source directory. The default is to download it from Azure."
+             echo "  --help                              Display this help message"
+             exit 0
+-- 
+2.7.4
+

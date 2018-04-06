@@ -1,0 +1,25 @@
+From f5a93d57da9917e22afda9bcc3aa3cf9cfacfed9 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <licavalc@microsoft.com>
+Date: Thu, 7 Dec 2017 13:41:36 -0800
+Subject: [PATCH] Fixing the expected fx-version.
+
+---
+ .../GivenAProjectToolsCommandResolver.cs                                | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+index b894101..ed788dc 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+@@ -303,7 +303,7 @@ public void ItAddsFxVersionAsAParamWhenTheToolHasThePrefercliruntimeFile()
+ 
+             result.Should().NotBeNull();
+ 
+-            result.Args.Should().Contain("--fx-version 2.0.4");
++            result.Args.Should().Contain("--fx-version 2.0.5-servicing-26004-03");
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

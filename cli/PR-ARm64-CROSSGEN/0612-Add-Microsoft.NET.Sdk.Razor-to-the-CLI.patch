@@ -1,0 +1,50 @@
+From 52c2f25e67c35d8f56373a830a4583146eef8ece Mon Sep 17 00:00:00 2001
+From: Pranav K <prkrishn@hotmail.com>
+Date: Mon, 5 Feb 2018 10:28:44 -0800
+Subject: [PATCH] Add Microsoft.NET.Sdk.Razor to the CLI
+
+---
+ build/BundledSdks.props        | 1 +
+ build/DependencyVersions.props | 1 +
+ build/sdks/sdks.csproj         | 1 +
+ 3 files changed, 3 insertions(+)
+
+diff --git a/build/BundledSdks.props b/build/BundledSdks.props
+index d665ef7..e7dde28 100644
+--- a/build/BundledSdks.props
++++ b/build/BundledSdks.props
+@@ -2,6 +2,7 @@
+   <ItemGroup>
+     <BundledSdk Include="NuGet.Build.Tasks.Pack" Version="$(NuGetBuildTasksPackPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk" Version="$(MicrosoftNETSdkPackageVersion)" />
++    <BundledSdk Include="Microsoft.NET.Sdk.Razor" Version="$(MicrosoftNETSdkRazorPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk.Web" Version="$(MicrosoftNETSdkWebPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk.Publish" Version="$(MicrosoftNETSdkPublishPackageVersion)" />
+     <BundledSdk Include="Microsoft.NET.Sdk.Web.ProjectSystem" Version="$(MicrosoftNETSdkWebProjectSystemPackageVersion)" />
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 2031e8b..2109d96 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -16,6 +16,7 @@
+     <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
+     <MicrosoftNETSdkPackageVersion>2.1.300-preview2-62530-05</MicrosoftNETSdkPackageVersion>
+     <MicrosoftNETBuildExtensionsPackageVersion>$(MicrosoftNETSdkPackageVersion)</MicrosoftNETBuildExtensionsPackageVersion>
++    <MicrosoftNETSdkRazorPackageVersion>2.1.0-preview2-30028</MicrosoftNETSdkRazorPackageVersion>
+     <MicrosoftNETSdkWebPackageVersion>2.1.0-release21-20180126-1326543</MicrosoftNETSdkWebPackageVersion>
+     <MicrosoftNETSdkPublishPackageVersion>$(MicrosoftNETSdkWebPackageVersion)</MicrosoftNETSdkPublishPackageVersion>
+     <MicrosoftNETSdkWebProjectSystemPackageVersion>$(MicrosoftNETSdkWebPackageVersion)</MicrosoftNETSdkWebProjectSystemPackageVersion>
+diff --git a/build/sdks/sdks.csproj b/build/sdks/sdks.csproj
+index 496599e..2f9a7bb 100755
+--- a/build/sdks/sdks.csproj
++++ b/build/sdks/sdks.csproj
+@@ -10,6 +10,7 @@
+   <ItemGroup>
+     <PackageReference Include="$(DependencyPackageName)" Version="$(DependencyPackageVersion)" />
+     <PackageReference Condition="'$(DependencyPackageName)' == 'Microsoft.NET.Sdk.Web'" Include="Microsoft.NET.Sdk" Version="$(MicrosoftNETSdkPackageVersion)" />
++    <PackageReference Condition="'$(DependencyPackageName)' == 'Microsoft.NET.Sdk.Web'" Include="Microsoft.NET.Sdk.Razor" Version="$(MicrosoftNETSdkRazorPackageVersion)" />
+   </ItemGroup>
+ 
+   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+-- 
+2.7.4
+

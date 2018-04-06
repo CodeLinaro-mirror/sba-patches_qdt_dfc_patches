@@ -1,0 +1,31 @@
+From e6cdfeb833725b53445b2cffcf4bb8e10fac2118 Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Wed, 14 Feb 2018 08:04:45 -0800
+Subject: [PATCH] "ExternalRestoreSources" needs to be set in the docker
+ container (#8602)
+
+* Add "PB_RESTORESOURCE" to docker environmental variables.
+
+* Add "PB_RestoreSource" explictly to the 'SandBox' build.sh call.
+
+* Add "ExternalRestoreSources" explictly to the 'SandBox' build.sh call.
+
+* Using an environmental variable to communicate to the docker container.
+---
+ scripts/dockerrun.sh | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/scripts/dockerrun.sh b/scripts/dockerrun.sh
+index 15a81ef..1b96a50 100755
+--- a/scripts/dockerrun.sh
++++ b/scripts/dockerrun.sh
+@@ -139,5 +139,6 @@ docker run $INTERACTIVE -t --rm --sig-proxy=true \
+     -e PB_ASSETROOTURL \
+     -e PB_PACKAGEVERSIONPROPSURL \
+     -e PB_PUBLISHBLOBFEEDURL \
++    -e EXTERNALRESTORESOURCES \
+     $DOTNET_BUILD_CONTAINER_TAG \
+     $BUILD_COMMAND "$@"
+-- 
+2.7.4
+

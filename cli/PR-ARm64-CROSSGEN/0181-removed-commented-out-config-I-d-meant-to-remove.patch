@@ -1,0 +1,25 @@
+From 2d6314e78f5c16ed65c98321fd1f1611339a560c Mon Sep 17 00:00:00 2001
+From: seancpeters <sepeters@microsoft.com>
+Date: Wed, 11 Oct 2017 16:37:49 -0700
+Subject: [PATCH] removed commented out config I'd meant to remove
+
+---
+ build/BundledTemplates.props | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/build/BundledTemplates.props b/build/BundledTemplates.props
+index c0c2864..76dd565 100644
+--- a/build/BundledTemplates.props
++++ b/build/BundledTemplates.props
+@@ -9,8 +9,5 @@
+     <BundledTemplate Include="Microsoft.DotNet.Web.Client.ItemTemplates" Version="$(AspnetTemplateVersion)" />
+     <BundledTemplate Include="Microsoft.DotNet.Web.ItemTemplates" Version="$(AspnetTemplateVersion)" />
+     <BundledTemplate Include="Microsoft.DotNet.Web.ProjectTemplates.2.0" Version="$(AspnetTemplateVersion)" />
+-	<!--
+-    <BundledTemplate Include="Microsoft.AspNetCore.SpaTemplates" Version="$(AspnetTemplateVersion)" />
+-	-->
+   </ItemGroup>
+ </Project>
+-- 
+2.7.4
+

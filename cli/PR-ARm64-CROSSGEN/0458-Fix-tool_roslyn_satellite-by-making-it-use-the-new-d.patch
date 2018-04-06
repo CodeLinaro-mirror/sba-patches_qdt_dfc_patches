@@ -1,0 +1,37 @@
+From 80933404d0fcf7011447d6289fe3462211f6aa53 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Fri, 5 Jan 2018 12:53:03 -0800
+Subject: [PATCH] Fix tool_roslyn_satellite by making it use the new dependency
+ version properties.
+
+---
+ src/tool_roslyn_satellites/tool_roslyn_satellites.csproj | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj b/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj
+index d42c632..8e961be 100644
+--- a/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj
++++ b/src/tool_roslyn_satellites/tool_roslyn_satellites.csproj
+@@ -5,7 +5,7 @@
+   <PropertyGroup>
+     <VersionPrefix>$(CliVersionPrefix)</VersionPrefix>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+-    <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
++    <RuntimeFrameworkVersion>$(MicrosoftNETCoreAppPackageVersion)</RuntimeFrameworkVersion>
+     <PublishDir>$(RoslynDirectory)/bincore</PublishDir>
+     <VersionSuffix>$(CommitCount)</VersionSuffix>
+     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+@@ -14,8 +14,8 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NetCore.App" Version="$(CLI_SharedFrameworkVersion)" />
+-    <PackageReference Include="CliDeps.Satellites.Roslyn" Version="$(CLI_Roslyn_Satellites_Version)" />
++    <PackageReference Include="Microsoft.NetCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
++    <PackageReference Include="CliDeps.Satellites.Roslyn" Version="$(CliDepsSatellitesRoslynPackageVersion)" />
+   </ItemGroup>
+ 
+   <Target Name="MoveBuildTasksSatellitesAndRemoveBuildOutputAsset"
+-- 
+2.7.4
+

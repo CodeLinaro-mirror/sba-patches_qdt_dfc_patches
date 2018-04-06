@@ -1,0 +1,25 @@
+From 0f8dfedc6f0bf8e72c0c72353230e8501be7f8ee Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 6 Dec 2017 23:06:43 -0800
+Subject: [PATCH] Fixing the reference to Microsoft.Build.Runtime from
+ Cli.Utils.Tests. It was using the wrong package version property.
+
+---
+ .../Microsoft.DotNet.Cli.Utils.Tests.csproj                             | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj b/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
+index 1a5f9fe..97c9314 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/Microsoft.DotNet.Cli.Utils.Tests.csproj
+@@ -39,6 +39,6 @@
+     <PackageReference Include="Moq" Version="4.7.25" />
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(MicrosoftDotNetPlatformAbstractionsPackageVersion)" />
+-    <PackageReference Include="Microsoft.Build.Runtime" Version="$(MicrosoftBuildPackageVersion)" />
++    <PackageReference Include="Microsoft.Build.Runtime" Version="$(MicrosoftBuildRuntimePackageVersion)" />
+   </ItemGroup>
+ </Project>
+-- 
+2.7.4
+

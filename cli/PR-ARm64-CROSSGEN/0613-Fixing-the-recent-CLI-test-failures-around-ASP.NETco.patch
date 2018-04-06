@@ -1,0 +1,41 @@
+From e260e7922940000ab2255199b1067a8102adb54d Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Mon, 5 Feb 2018 10:38:53 -0800
+Subject: [PATCH] Fixing the recent CLI test failures around ASP.NETcore in the
+ orchestrated build: adding a 'dotnet-corefxlab' feed. (#8536)
+
+---
+ build/NugetConfigFile.targets                      | 3 +--
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs     | 0
+ test/dotnet-new.Tests/NuGet.tempaspnetpatch.config | 1 +
+ 3 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 128a689..8e1c1e0 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -28,9 +28,8 @@
+     <add key="xunit" value="https://www.myget.org/F/xunit/api/v3/index.json" />
+     <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
+     <add key="vstest" value="https://dotnet.myget.org/F/vstest/api/v3/index.json" />
+-    <add key="web-api" value="https://dotnet.myget.org/F/dotnet-web/api/v3/index.json" />
+-    <add key="symreader-native" value="https://dotnet.myget.org/F/symreader-native/api/v3/index.json" />
+     <add key="nuget-build" value="https://dotnet.myget.org/F/nuget-build/api/v3/index.json" />
++    <add key="dotnet-corefxlab" value="https://dotnet.myget.org/F/dotnet-corefxlab/api/v3/index.json" /> 
+         ]]>
+       </NugetConfigCLIFeeds>
+ 
+diff --git a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+index f2758d9..5383ef1 100644
+--- a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
++++ b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+@@ -6,5 +6,6 @@
+     <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
+     <add key="DotnetCore" value="https://dotnet.myget.org/F/dotnet-core/api/v3/index.json" />
+     <add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
++    <add key="dotnet-corefxlab" value="https://dotnet.myget.org/F/dotnet-corefxlab/api/v3/index.json" />
+   </packageSources>
+ </configuration>
+-- 
+2.7.4
+

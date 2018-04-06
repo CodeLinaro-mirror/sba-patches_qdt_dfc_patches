@@ -1,0 +1,40 @@
+From 99b55ce2470be2f609d4724b2e7bd9eceacb3738 Mon Sep 17 00:00:00 2001
+From: Dan Moseley <danmose@microsoft.com>
+Date: Sat, 24 Feb 2018 17:20:23 -0800
+Subject: [PATCH] Update to latest CoreFX manually
+
+---
+ build/DependencyVersions.props                                     | 4 ++--
+ src/Microsoft.DotNet.Cli.Utils/CommandResolution/ProjectFactory.cs | 1 +
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 0f7b635..a95bc79 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -28,8 +28,8 @@
+     <MicrosoftTemplateEngineCliLocalizationPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineCliLocalizationPackageVersion>
+     <MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion>
+     <MicrosoftTemplateEngineUtilsPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineUtilsPackageVersion>
+-    <MicrosoftDotNetPlatformAbstractionsPackageVersion>2.1.0-preview2-26219-02</MicrosoftDotNetPlatformAbstractionsPackageVersion>
+-    <MicrosoftExtensionsDependencyModelPackageVersion>2.1.0-preview2-26219-02</MicrosoftExtensionsDependencyModelPackageVersion>
++    <MicrosoftDotNetPlatformAbstractionsPackageVersion>2.1.0-preview2-26222-01</MicrosoftDotNetPlatformAbstractionsPackageVersion>
++    <MicrosoftExtensionsDependencyModelPackageVersion>2.1.0-preview2-26222-01</MicrosoftExtensionsDependencyModelPackageVersion>
+     <MicrosoftDotNetCliCommandLinePackageVersion>0.1.1-alpha-174</MicrosoftDotNetCliCommandLinePackageVersion>
+     <MicrosoftDotNetProjectJsonMigrationPackageVersion>1.2.1-alpha-002133</MicrosoftDotNetProjectJsonMigrationPackageVersion>
+     <MicrosoftDotNetToolsMigrateCommandPackageVersion>$(MicrosoftDotNetProjectJsonMigrationPackageVersion)</MicrosoftDotNetToolsMigrateCommandPackageVersion>
+diff --git a/src/Microsoft.DotNet.Cli.Utils/CommandResolution/ProjectFactory.cs b/src/Microsoft.DotNet.Cli.Utils/CommandResolution/ProjectFactory.cs
+index 31dd409..f62040a 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/CommandResolution/ProjectFactory.cs
++++ b/src/Microsoft.DotNet.Cli.Utils/CommandResolution/ProjectFactory.cs
+@@ -70,6 +70,7 @@ private IProject GetMSBuildProj(string projectDirectory, NuGetFramework framewor
+ 
+         private string GetMSBuildProjPath(string projectDirectory)
+         {
++            System.Console.WriteLine($"Dir={projectDirectory}");
+             IEnumerable<string> projectFiles = Directory
+                 .GetFiles(projectDirectory, "*.*proj")
+                 .Where(d => !d.EndsWith(".xproj"));
+-- 
+2.7.4
+

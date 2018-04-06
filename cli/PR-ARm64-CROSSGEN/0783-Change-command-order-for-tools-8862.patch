@@ -1,0 +1,3095 @@
+From 149bdfd0faa813b767953888ae4f91eb1cfdfa77 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Wed, 21 Mar 2018 19:12:32 -0700
+Subject: [PATCH] Change command order for tools (#8862)
+
+dotnet install tool -> dotnet tool install
+dotnet uninstall tool -> dotnet tool uninstall
+dotnet list tool -> dotnet tool list
+dotnet update tool -> dotnet tool update
+---
+ scripts/cli-test-env.bat                           |   8 +-
+ .../LocalizableStrings.resx                        |   2 +-
+ .../xlf/LocalizableStrings.cs.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.de.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.es.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.fr.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.it.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.ja.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.ko.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.pl.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.pt-BR.xlf               |   4 +-
+ .../xlf/LocalizableStrings.ru.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.tr.xlf                  |   4 +-
+ .../xlf/LocalizableStrings.zh-Hans.xlf             |   4 +-
+ .../xlf/LocalizableStrings.zh-Hant.xlf             |   4 +-
+ src/dotnet/BuiltInCommandsCatalog.cs               |  16 +--
+ src/dotnet/Parser.cs                               |   4 +-
+ src/dotnet/ToolPackage/ToolPackageFactory.cs       |   2 +-
+ src/dotnet/commands/dotnet-help/HelpUsageText.cs   |   4 +-
+ .../commands/dotnet-help/LocalizableStrings.resx   |  10 +-
+ .../dotnet-help/xlf/LocalizableStrings.cs.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.de.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.es.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.fr.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.it.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.ja.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.ko.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.pl.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.pt-BR.xlf   |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.ru.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.tr.xlf      |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf |  16 +--
+ .../dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf |  16 +--
+ .../dotnet-install/InstallCommandParser.cs         |  21 ----
+ src/dotnet/commands/dotnet-list/ListCommand.cs     |   5 -
+ .../commands/dotnet-list/ListCommandParser.cs      |   4 +-
+ .../LocalizableStrings.resx                        |   2 +-
+ .../ToolCommand.cs}                                |  31 +++--
+ .../ToolCommandParser.cs}                          |  13 ++-
+ .../install}/LocalizableStrings.resx               |   0
+ .../install}/ProjectRestorer.cs                    |   2 +-
+ .../install/ToolInstallCommand.cs}                 |   6 +-
+ .../ToolInstallCommandLowLevelErrorConverter.cs}   |   2 +-
+ .../install/ToolInstallCommandParser.cs}           |   8 +-
+ .../install}/xlf/LocalizableStrings.cs.xlf         |   0
+ .../install}/xlf/LocalizableStrings.de.xlf         |   0
+ .../install}/xlf/LocalizableStrings.es.xlf         |   0
+ .../install}/xlf/LocalizableStrings.fr.xlf         |   0
+ .../install}/xlf/LocalizableStrings.it.xlf         |   0
+ .../install}/xlf/LocalizableStrings.ja.xlf         |   0
+ .../install}/xlf/LocalizableStrings.ko.xlf         |   0
+ .../install}/xlf/LocalizableStrings.pl.xlf         |   0
+ .../install}/xlf/LocalizableStrings.pt-BR.xlf      |   0
+ .../install}/xlf/LocalizableStrings.ru.xlf         |   0
+ .../install}/xlf/LocalizableStrings.tr.xlf         |   0
+ .../install}/xlf/LocalizableStrings.zh-Hans.xlf    |   0
+ .../install}/xlf/LocalizableStrings.zh-Hant.xlf    |   0
+ .../list}/LocalizableStrings.resx                  |   0
+ .../list/ToolListCommand.cs}                       |   2 +-
+ .../list/ToolListCommandParser.cs}                 |   8 +-
+ .../list}/xlf/LocalizableStrings.cs.xlf            |   0
+ .../list}/xlf/LocalizableStrings.de.xlf            |   0
+ .../list}/xlf/LocalizableStrings.es.xlf            |   0
+ .../list}/xlf/LocalizableStrings.fr.xlf            |   0
+ .../list}/xlf/LocalizableStrings.it.xlf            |   0
+ .../list}/xlf/LocalizableStrings.ja.xlf            |   0
+ .../list}/xlf/LocalizableStrings.ko.xlf            |   0
+ .../list}/xlf/LocalizableStrings.pl.xlf            |   0
+ .../list}/xlf/LocalizableStrings.pt-BR.xlf         |   0
+ .../list}/xlf/LocalizableStrings.ru.xlf            |   0
+ .../list}/xlf/LocalizableStrings.tr.xlf            |   0
+ .../list}/xlf/LocalizableStrings.zh-Hans.xlf       |   0
+ .../list}/xlf/LocalizableStrings.zh-Hant.xlf       |   0
+ .../uninstall}/LocalizableStrings.resx             |   0
+ .../uninstall/ToolUninstallCommand.cs}             |  10 +-
+ .../ToolUninstallCommandLowLevelErrorConverter.cs} |   6 +-
+ .../uninstall/ToolUninstallCommandParser.cs}       |   8 +-
+ .../uninstall}/xlf/LocalizableStrings.cs.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.de.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.es.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.fr.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.it.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.ja.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.ko.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.pl.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.pt-BR.xlf    |   0
+ .../uninstall}/xlf/LocalizableStrings.ru.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.tr.xlf       |   0
+ .../uninstall}/xlf/LocalizableStrings.zh-Hans.xlf  |   0
+ .../uninstall}/xlf/LocalizableStrings.zh-Hant.xlf  |   0
+ .../update}/LocalizableStrings.resx                |   0
+ .../update/ToolUpdateCommand.cs}                   |  14 +--
+ .../update/ToolUpdateCommandParser.cs}             |   8 +-
+ .../update}/xlf/LocalizableStrings.cs.xlf          |   0
+ .../update}/xlf/LocalizableStrings.de.xlf          |   0
+ .../update}/xlf/LocalizableStrings.es.xlf          |   0
+ .../update}/xlf/LocalizableStrings.fr.xlf          |   0
+ .../update}/xlf/LocalizableStrings.it.xlf          |   0
+ .../update}/xlf/LocalizableStrings.ja.xlf          |   0
+ .../update}/xlf/LocalizableStrings.ko.xlf          |   0
+ .../update}/xlf/LocalizableStrings.pl.xlf          |   0
+ .../update}/xlf/LocalizableStrings.pt-BR.xlf       |   0
+ .../update}/xlf/LocalizableStrings.ru.xlf          |   0
+ .../update}/xlf/LocalizableStrings.tr.xlf          |   0
+ .../update}/xlf/LocalizableStrings.zh-Hans.xlf     |   0
+ .../update}/xlf/LocalizableStrings.zh-Hant.xlf     |   0
+ .../xlf/LocalizableStrings.cs.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.de.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.es.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.fr.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.it.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.ja.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.ko.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.pl.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.pt-BR.xlf               |   6 +-
+ .../xlf/LocalizableStrings.ru.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.tr.xlf                  |   6 +-
+ .../xlf/LocalizableStrings.zh-Hans.xlf             |   6 +-
+ .../xlf/LocalizableStrings.zh-Hant.xlf             |   6 +-
+ .../dotnet-uninstall/LocalizableStrings.resx       | 129 ---------------------
+ .../commands/dotnet-uninstall/UninstallCommand.cs  |  31 -----
+ .../dotnet-uninstall/xlf/LocalizableStrings.cs.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.de.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.es.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.fr.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.it.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.ja.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.ko.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.pl.xlf |  22 ----
+ .../xlf/LocalizableStrings.pt-BR.xlf               |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.ru.xlf |  22 ----
+ .../dotnet-uninstall/xlf/LocalizableStrings.tr.xlf |  22 ----
+ .../xlf/LocalizableStrings.zh-Hans.xlf             |  22 ----
+ .../xlf/LocalizableStrings.zh-Hant.xlf             |  22 ----
+ .../commands/dotnet-update/LocalizableStrings.resx | 129 ---------------------
+ src/dotnet/commands/dotnet-update/UpdateCommand.cs |  30 -----
+ .../commands/dotnet-update/UpdateCommandParser.cs  |  20 ----
+ .../dotnet-update/xlf/LocalizableStrings.cs.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.de.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.es.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.fr.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.it.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.ja.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.ko.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.pl.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.pt-BR.xlf |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.ru.xlf    |  22 ----
+ .../dotnet-update/xlf/LocalizableStrings.tr.xlf    |  22 ----
+ .../xlf/LocalizableStrings.zh-Hans.xlf             |  22 ----
+ .../xlf/LocalizableStrings.zh-Hant.xlf             |  22 ----
+ src/dotnet/dotnet.csproj                           |  18 ++-
+ .../ToolPackageInstallerTests.cs                   |   2 +-
+ .../ProjectRestorerMock.cs                         |   2 +-
+ .../Commands/{InstallCommand.cs => ToolCommand.cs} |   6 +-
+ .../GivenThatIWantToShowHelpForDotnetCommand.cs    |   4 +-
+ .../GivenDotnetInstallTool.cs                      |   8 +-
+ .../GivenDotnetListReference.cs                    |   1 -
+ ...lCommandTests.cs => ToolInstallCommandTests.cs} | 116 +++++++++---------
+ ...ToolCommandTests.cs => ToolListCommandTests.cs} |  12 +-
+ ...ommandTests.cs => ToolUninstallCommandTests.cs} |  28 ++---
+ ...olCommandTests.cs => ToolUpdateCommandTests.cs} |  40 +++----
+ .../ParserTests/InstallToolParserTests.cs          |  28 ++---
+ .../ParserTests/ListToolParserTests.cs             |   8 +-
+ .../ParserTests/UninstallToolParserTests.cs        |  12 +-
+ .../ParserTests/UpdateToolParserTests.cs           |  28 ++---
+ 165 files changed, 341 insertions(+), 1417 deletions(-)
+ delete mode 100644 src/dotnet/commands/dotnet-install/InstallCommandParser.cs
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/LocalizableStrings.resx (98%)
+ rename src/dotnet/commands/{dotnet-install/InstallCommand.cs => dotnet-tool/ToolCommand.cs} (50%)
+ rename src/dotnet/commands/{dotnet-uninstall/UninstallCommandParser.cs => dotnet-tool/ToolCommandParser.cs} (53%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/LocalizableStrings.resx (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/ProjectRestorer.cs (98%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool/InstallToolCommand.cs => dotnet-tool/install/ToolInstallCommand.cs} (98%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool/InstallToolCommandLowLevelErrorConverter.cs => dotnet-tool/install/ToolInstallCommandLowLevelErrorConverter.cs} (97%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs => dotnet-tool/install/ToolInstallCommandParser.cs} (90%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.cs.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.de.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.es.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.fr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.it.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.ja.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.ko.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.pl.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.pt-BR.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.ru.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.tr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.zh-Hans.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install/dotnet-install-tool => dotnet-tool/install}/xlf/LocalizableStrings.zh-Hant.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/LocalizableStrings.resx (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool/ListToolCommand.cs => dotnet-tool/list/ToolListCommand.cs} (98%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool/ListToolCommandParser.cs => dotnet-tool/list/ToolListCommandParser.cs} (81%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.cs.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.de.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.es.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.fr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.it.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.ja.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.ko.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.pl.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.pt-BR.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.ru.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.tr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.zh-Hans.xlf (100%)
+ rename src/dotnet/commands/{dotnet-list/dotnet-list-tool => dotnet-tool/list}/xlf/LocalizableStrings.zh-Hant.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/LocalizableStrings.resx (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool/UninstallToolCommand.cs => dotnet-tool/uninstall/ToolUninstallCommand.cs} (94%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool/UninstallToolCommandLowLevelErrorConverter.cs => dotnet-tool/uninstall/ToolUninstallCommandLowLevelErrorConverter.cs} (89%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool/UninstallToolCommandParser.cs => dotnet-tool/uninstall/ToolUninstallCommandParser.cs} (82%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.cs.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.de.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.es.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.fr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.it.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.ja.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.ko.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.pl.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.pt-BR.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.ru.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.tr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.zh-Hans.xlf (100%)
+ rename src/dotnet/commands/{dotnet-uninstall/tool => dotnet-tool/uninstall}/xlf/LocalizableStrings.zh-Hant.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/LocalizableStrings.resx (100%)
+ rename src/dotnet/commands/{dotnet-update/tool/UpdateToolCommand.cs => dotnet-tool/update/ToolUpdateCommand.cs} (95%)
+ rename src/dotnet/commands/{dotnet-update/tool/UpdateToolCommandParser.cs => dotnet-tool/update/ToolUpdateCommandParser.cs} (89%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.cs.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.de.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.es.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.fr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.it.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.ja.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.ko.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.pl.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.pt-BR.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.ru.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.tr.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.zh-Hans.xlf (100%)
+ rename src/dotnet/commands/{dotnet-update/tool => dotnet-tool/update}/xlf/LocalizableStrings.zh-Hant.xlf (100%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.cs.xlf (70%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.de.xlf (70%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.es.xlf (70%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.fr.xlf (69%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.it.xlf (70%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.ja.xlf (69%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.ko.xlf (72%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.pl.xlf (71%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.pt-BR.xlf (70%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.ru.xlf (67%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.tr.xlf (72%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.zh-Hans.xlf (73%)
+ rename src/dotnet/commands/{dotnet-install => dotnet-tool}/xlf/LocalizableStrings.zh-Hant.xlf (73%)
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/LocalizableStrings.resx
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/UninstallCommand.cs
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.cs.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.de.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.es.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.fr.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.it.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ja.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ko.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.pl.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.pt-BR.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ru.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.tr.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.zh-Hans.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.zh-Hant.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/LocalizableStrings.resx
+ delete mode 100644 src/dotnet/commands/dotnet-update/UpdateCommand.cs
+ delete mode 100644 src/dotnet/commands/dotnet-update/UpdateCommandParser.cs
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.cs.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.de.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.es.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.fr.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.it.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ja.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ko.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.pl.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.pt-BR.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ru.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.tr.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.zh-Hans.xlf
+ delete mode 100644 src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.zh-Hant.xlf
+ rename test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/{InstallCommand.cs => ToolCommand.cs} (72%)
+ rename test/dotnet.Tests/CommandTests/{InstallToolCommandTests.cs => ToolInstallCommandTests.cs} (79%)
+ rename test/dotnet.Tests/CommandTests/{ListToolCommandTests.cs => ToolListCommandTests.cs} (97%)
+ rename test/dotnet.Tests/CommandTests/{UninstallToolCommandTests.cs => ToolUninstallCommandTests.cs} (89%)
+ rename test/dotnet.Tests/CommandTests/{UpdateToolCommandTests.cs => ToolUpdateCommandTests.cs} (87%)
+
+diff --git a/scripts/cli-test-env.bat b/scripts/cli-test-env.bat
+index 91a31c0..0fd84c0 100644
+--- a/scripts/cli-test-env.bat
++++ b/scripts/cli-test-env.bat
+@@ -10,11 +10,11 @@ for %%i in (%~dp0..\) DO (
+ title CLI Test (%CLI_REPO_ROOT%)
+ 
+ REM Add Stage 2 CLI to path
+-set PATH=%CLI_REPO_ROOT%bin\2\win10-x64\dotnet;%PATH%
++set PATH=%CLI_REPO_ROOT%bin\2\win-x64\dotnet;%PATH%
+ 
+ set DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+ set DOTNET_MULTILEVEL_LOOKUP=0
+ set NUGET_PACKAGES=%CLI_REPO_ROOT%.nuget\packages
+-set TEST_PACKAGES=%CLI_REPO_ROOT%bin\2\win10-x64\test\packages
+-set TEST_ARTIFACTS=%CLI_REPO_ROOT%bin\2\win10-x64\test\artifacts
+-set PreviousStageProps=%CLI_REPO_ROOT%bin\2\win10-x64\PreviousStage.props
++set TEST_PACKAGES=%CLI_REPO_ROOT%bin\2\win-x64\test\packages
++set TEST_ARTIFACTS=%CLI_REPO_ROOT%bin\2\win-x64\test\artifacts
++set PreviousStageProps=%CLI_REPO_ROOT%bin\2\win-x64\PreviousStage.props
+diff --git a/src/Microsoft.DotNet.Configurer/LocalizableStrings.resx b/src/Microsoft.DotNet.Configurer/LocalizableStrings.resx
+index 3b46d09..0f3baa4 100644
+--- a/src/Microsoft.DotNet.Configurer/LocalizableStrings.resx
++++ b/src/Microsoft.DotNet.Configurer/LocalizableStrings.resx
+@@ -151,7 +151,7 @@ Here are some options to fix this error:
+     <value>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</value>
+   </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf
+index b98e0a4..6c8a846 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.cs.xlf
+@@ -62,9 +62,9 @@ Tuto chybu můžete opravit pomocí některé z těchto možností:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Úspěšně se podařilo nainstalovat certifikát pro vývoj ASP.NET Core HTTPS Development Certificate.
+ Pokud chcete certifikátu důvěřovat (platí jenom pro Windows a macOS), nainstalujte nejprve nástroj dev-certs. To uděláte tak, že spustíte dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final a potom dotnet-dev-certs https --trust.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf
+index c5b1970..ff35f87 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.de.xlf
+@@ -62,9 +62,9 @@ Im Folgenden finden Sie einige Optionen, um diesen Fehler zu beheben:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Das ASP.NET Core-HTTPS-Entwicklungszertifikat wurde erfolgreich installiert.
+ Um dem Zertifikat zu vertrauen (nur Windows und macOS), installieren Sie zuerst das Tool "dev-certs", indem Sie "dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final" und anschließend "dotnet-dev-certs https --trust" ausführen.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf
+index fa1e01c..44c0389 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.es.xlf
+@@ -61,9 +61,9 @@ Estas son algunas opciones para corregir este error:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ El certificado de desarrollo HTTPS de ASP.NET Core se ha instalado correctamente.
+ Para confiar en el certificado (solo Windows y macOS), instale primero la herramienta dev-certs ejecutando "dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final" y, después, ejecute "dotnet-dev-certs https --trust".
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf
+index aaa8cfd..95953db 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.fr.xlf
+@@ -62,9 +62,9 @@ Voici quelques options pour corriger cette erreur :
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Le certificat de développement ASP.NET Core HTTPS a été installé.
+ Pour approuver le certificat (Windows et macOS uniquement), installez d'abord l'outil dev-certs en exécutant 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final', puis exécutez 'dotnet-dev-certs https --trust'.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf
+index f0aa9cd..b359ffe 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.it.xlf
+@@ -62,9 +62,9 @@ Ecco alcune opzioni per correggere questo errore:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Il certificato di sviluppo HTTPS di ASP.NET Core è stato installato.
+ Per considerare attendibile il certificato (solo Windows e macOS), installare prima lo strumento dev-certs eseguendo 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' e quindi eseguire 'dotnet-dev-certs https --trust'.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf
+index 42c146c..2632c05 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ja.xlf
+@@ -62,9 +62,9 @@ Here are some options to fix this error:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ ASP.NET Core HTTPS 開発証明書が正常にインストールされました。
+ 証明書を信頼する (Windows および macOS のみ) には、まず 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' を実行して dev-certs ツールをインストールし、次に 'dotnet-dev-certs https --trust' を実行します。
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf
+index 4bd36c1..ab5a075 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ko.xlf
+@@ -62,9 +62,9 @@ Here are some options to fix this error:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ ASP.NET Core HTTPS 개발 인증서를 설치했습니다.
+ 인증서를 신뢰하려면(Windows 및 macOS만 해당) 먼저 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final'을 실행하여 dev-certs 도구를 설치한 다음, 'dotnet-dev-certs https --trust'를 실행하세요.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf
+index f9c4c7e..96a9a22 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pl.xlf
+@@ -62,9 +62,9 @@ Oto kilka opcji naprawiania tego błędu:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Pomyślnie zainstalowano certyfikat deweloperski protokołu HTTPS programu ASP.NET Core.
+ Aby ufać temu certyfikatowi (dotyczy tylko systemów Windows i macOS), najpierw zainstaluj narzędzie dev-certs, uruchamiając polecenie „dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final”, a następnie uruchom polecenie „dotnet-dev-certs https --trust”.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf
+index b0a55f5..9a26ac4 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.pt-BR.xlf
+@@ -62,9 +62,9 @@ Aqui estão algumas opções para corrigir este erro:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Certificado de Desenvolvimento HTTPS ASP.NET Core instalado com êxito.
+ Para confiar no certificado (apenas Windows e macOS), primeiramente instale a ferramenta dev-certs executando ‘dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final’ e, em seguida, execute ‘dotnet-dev-certs https --trust’.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf
+index 53e8228..7d539fe 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.ru.xlf
+@@ -62,9 +62,9 @@ Here are some options to fix this error:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ Сертификат разработки HTTPS для ASP.NET Core установлен.
+ Чтобы сделать сертификат доверенным (только Windows и macOS), сначала установите инструмент dev-certs, выполнив команду "dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final", а затем выполните "dotnet-dev-certs https --trust".
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf
+index 7ce0959..10d1e33 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.tr.xlf
+@@ -62,9 +62,9 @@ Bu hatayı düzeltmek için bazı seçenekler:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ ASP.NET Core HTTPS Geliştirme Sertifikası başarıyla yüklendi.
+ Sertifikaya güvenmek için (yalnızca Windows ve macOS) önce 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final', sonra 'dotnet-dev-certs https --trust' komutlarını çalıştırarak dev-certs aracını yükleyin.
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf
+index 89d13da..43c95f5 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -62,9 +62,9 @@ Here are some options to fix this error:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ 已成功安装 ASP.NET Core HTTPS 开发证书。
+ 要信任证书(仅限 Windows 和 macOS)，请首先通过运行 "dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final" 安装 dev-certs 工具，然后运行 "dotnet-dev-certs https --trust"。
+diff --git a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf
+index dac4c50..6277f3a 100644
+--- a/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/Microsoft.DotNet.Configurer/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -62,9 +62,9 @@ Here are some options to fix this error:
+         <source>ASP.NET Core
+ ------------
+ Successfully installed the ASP.NET Core HTTPS Development Certificate.
+-To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
++To trust the certificate (Windows and macOS only) first install the dev-certs tool by running 'dotnet tool install dotnet-dev-certs -g --version 2.1.0-preview1-final' and then run 'dotnet-dev-certs https --trust'.
+ For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.</source>
+-        <target state="translated">ASP.NET Core
++        <target state="needs-review-translation">ASP.NET Core
+ ------------
+ 已成功安裝 ASP.NET Core HTTPS 開發憑證。
+ 若要信任此憑證 (僅限 Windows 與 macOS)，請先執行 'dotnet install tool dotnet-dev-certs -g --version 2.1.0-preview1-final' 安裝 dev-certs 工具，然後再執行 'dotnet-dev-certs https --trust'。
+diff --git a/src/dotnet/BuiltInCommandsCatalog.cs b/src/dotnet/BuiltInCommandsCatalog.cs
+index 75666ea..3ec1db6 100644
+--- a/src/dotnet/BuiltInCommandsCatalog.cs
++++ b/src/dotnet/BuiltInCommandsCatalog.cs
+@@ -18,11 +18,9 @@
+ using Microsoft.DotNet.Tools.Sln;
+ using Microsoft.DotNet.Tools.Store;
+ using Microsoft.DotNet.Tools.Test;
+-using Microsoft.DotNet.Tools.Uninstall;
+ using Microsoft.DotNet.Tools.VSTest;
+ using System.Collections.Generic;
+-using Microsoft.DotNet.Tools.Install;
+-using Microsoft.DotNet.Tools.Update;
++using Microsoft.DotNet.Tools.Tool;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+@@ -147,17 +145,9 @@ public static class BuiltInCommandsCatalog
+             {
+                 Command = ParseCommand.Run
+             },
+-            ["install"] = new BuiltInCommandMetadata
++            ["tool"] = new BuiltInCommandMetadata
+             {
+-                Command = InstallCommand.Run
+-            },
+-            ["uninstall"] = new BuiltInCommandMetadata
+-            {
+-                Command = UninstallCommand.Run
+-            },
+-            ["update"] = new BuiltInCommandMetadata
+-            {
+-                Command = UpdateCommand.Run
++                Command = ToolCommand.Run
+             },
+             ["internal-reportinstallsuccess"] = new BuiltInCommandMetadata
+             {
+diff --git a/src/dotnet/Parser.cs b/src/dotnet/Parser.cs
+index 29f39f9..59d3560 100644
+--- a/src/dotnet/Parser.cs
++++ b/src/dotnet/Parser.cs
+@@ -55,9 +55,7 @@ private static void ConfigureCommandLineLocalizedStrings()
+                                     Create.Command("vstest", ""),
+                                     CompleteCommandParser.Complete(),
+                                     InternalReportinstallsuccessCommandParser.InternalReportinstallsuccess(),
+-                                    InstallCommandParser.Install(),
+-                                    UninstallCommandParser.Uninstall(),
+-                                    UpdateCommandParser.Update(),
++                                    ToolCommandParser.Tool(),
+                                     CommonOptions.HelpOption(),
+                                     Create.Option("--info", ""),
+                                     Create.Option("-d", ""),
+diff --git a/src/dotnet/ToolPackage/ToolPackageFactory.cs b/src/dotnet/ToolPackage/ToolPackageFactory.cs
+index f3349db..49be4af 100644
+--- a/src/dotnet/ToolPackage/ToolPackageFactory.cs
++++ b/src/dotnet/ToolPackage/ToolPackageFactory.cs
+@@ -3,7 +3,7 @@
+ 
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Configurer;
+-using Microsoft.DotNet.Tools.Install.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+ namespace Microsoft.DotNet.ToolPackage
+diff --git a/src/dotnet/commands/dotnet-help/HelpUsageText.cs b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+index e8875c7..ae461c3 100644
+--- a/src/dotnet/commands/dotnet-help/HelpUsageText.cs
++++ b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+@@ -28,9 +28,7 @@ internal static class HelpUsageText
+   msbuild          {LocalizableStrings.MsBuildDefinition}
+   vstest           {LocalizableStrings.VsTestDefinition}
+   store            {LocalizableStrings.StoreDefinition}
+-  install          {LocalizableStrings.InstallDefinition}
+-  uninstall        {LocalizableStrings.UninstallDefinition}
+-  update           {LocalizableStrings.UpdateDefinition}
++  tool             {LocalizableStrings.ToolDefinition}
+   help             {LocalizableStrings.HelpDefinition}
+ 
+ {LocalizableStrings.CommonOptions}:
+diff --git a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+index 1c3ad31..e8aa3f7 100644
+--- a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+@@ -267,13 +267,7 @@
+   <data name="AdditionalDeps" xml:space="preserve">
+     <value>Path to additional deps.json file.</value>
+   </data>
+-  <data name="InstallDefinition" xml:space="preserve">
+-    <value>Installs an item into the development environment.</value>
+-  </data>
+-  <data name="UninstallDefinition" xml:space="preserve">
+-    <value>Uninstalls an item from the development environment.</value>
+-  </data>
+-  <data name="UpdateDefinition" xml:space="preserve">
+-    <value>Updates an item in the development environment.</value>
++  <data name="ToolDefinition" xml:space="preserve">
++    <value>Modify tools.</value>
+   </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index 186d1b4..c1f7773 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Ukládá zadaná nastavení do úložiště runtime.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Nainstaluje položku do vývojového prostředí.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Odinstaluje položku z vývojového prostředí.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index 018663a..6ef28b7 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Speichert die angegebenen Assemblys im Runtimespeicher.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Installiert ein Element in der Entwicklungsumgebung.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Deinstalliert ein Element aus der Entwicklungsumgebung.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index bcd3332..c087f15 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Almacena los ensamblados especificados en el almacén del tiempo de ejecución.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Instala un elemento en el entorno de desarrollo.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Desinstala un elemento en el entorno de desarrollo.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index 4dfdfe1..7ed05b6 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Stocke les assemblys spécifiés dans le magasin de runtimes.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Installe un élément dans l'environnement de développement.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Désinstalle un élément dans l'environnement de développement.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index a0fed48..ebf7f1a 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Memorizza gli assembly specificati nell'archivio di runtime.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Installa un elemento nell'ambiente di sviluppo.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Disinstalla un elemento dall'ambiente di sviluppo.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index d6d7ba0..c140004 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">指定されたアセンブリを実行時ストアに格納します。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">項目を開発環境にインストールします。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">項目を開発環境からアンインストールします。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index 110c9a4..8ae6311 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">지정된 어셈블리를 런타임 저장소에 저장합니다.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">개발 환경에 항목을 설치합니다.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">개발 환경에서 항목을 제거합니다.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index 7983dd5..dd8049b 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Przechowuje określone zestawy w magazynie środowiska uruchomieniowego.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Instaluje element w środowisku deweloperskim.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Odinstalowuje element ze środowiska deweloperskiego.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index d6285b7..7d7dc09 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Armazena os assemblies especificados no repositório de tempo de execução.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Instala um item no ambiente de desenvolvimento.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Desinstala um item do ambiente de desenvolvimento.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index ac73dc5..8fd85f9 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Он сохраняет указанные сборки в хранилище среды выполнения.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Устанавливает элемент в среде разработки.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Удаляет элемент из среды разработки.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index edb9777..765a2ec 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">Belirtilen bütünleştirilmiş kodları çalışma zamanı deposunda depolar.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Bir öğeyi geliştirme ortamına yükler.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">Bir öğeyi geliştirme ortamından kaldırır.</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index 93b544f..57b5a76 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">在运行时存储中存储指定的程序集。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">将项目安装到开发环境中。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">从开发环境中卸载项目。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index e43b106..204a0dc 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -252,19 +252,9 @@
+         <target state="translated">將指定組件儲存到執行階段存放區中。</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="InstallDefinition">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">將項目安裝至部署環境。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls an item from the development environment.</source>
+-        <target state="translated">將開發環境的項目解除安裝。</target>
+-        <note />
+-      </trans-unit>
+-      <trans-unit id="UpdateDefinition">
+-        <source>Updates an item in the development environment.</source>
+-        <target state="new">Updates an item in the development environment.</target>
++      <trans-unit id="ToolDefinition">
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/InstallCommandParser.cs b/src/dotnet/commands/dotnet-install/InstallCommandParser.cs
+deleted file mode 100644
+index 1d235f3..0000000
+diff --git a/src/dotnet/commands/dotnet-list/ListCommand.cs b/src/dotnet/commands/dotnet-list/ListCommand.cs
+index 969a441..cb0b67b 100644
+--- a/src/dotnet/commands/dotnet-list/ListCommand.cs
++++ b/src/dotnet/commands/dotnet-list/ListCommand.cs
+@@ -7,7 +7,6 @@
+ using Microsoft.DotNet.Cli.CommandLine;
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Tools.List.ProjectToProjectReferences;
+-using Microsoft.DotNet.Tools.List.Tool;
+ 
+ namespace Microsoft.DotNet.Tools.List
+ {
+@@ -24,10 +23,6 @@ public class ListCommand : DotNetTopLevelCommandBase
+                 {
+                     "reference",
+                     o => new ListProjectToProjectReferencesCommand(o, ParseResult)
+-                },
+-                {
+-                    "tool",
+-                    o => new ListToolCommand(o["tool"], ParseResult)
+                 }
+             };
+ 
+diff --git a/src/dotnet/commands/dotnet-list/ListCommandParser.cs b/src/dotnet/commands/dotnet-list/ListCommandParser.cs
+index 1f2bb48..5efba7e 100644
+--- a/src/dotnet/commands/dotnet-list/ListCommandParser.cs
++++ b/src/dotnet/commands/dotnet-list/ListCommandParser.cs
+@@ -4,7 +4,6 @@
+ using Microsoft.DotNet.Cli.CommandLine;
+ using Microsoft.DotNet.Tools;
+ using Microsoft.DotNet.Tools.List.ProjectToProjectReferences;
+-using Microsoft.DotNet.Tools.List.Tool;
+ using LocalizableStrings = Microsoft.DotNet.Tools.List.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+@@ -20,7 +19,6 @@ internal static class ListCommandParser
+                     description: CommonLocalizableStrings.ArgumentsProjectDescription)
+                 .DefaultToCurrentDirectory(),
+             CommonOptions.HelpOption(),
+-            ListProjectToProjectReferencesCommandParser.ListProjectToProjectReferences(),
+-            ListToolCommandParser.ListTool());
++            ListProjectToProjectReferencesCommandParser.ListProjectToProjectReferences());
+     }
+ }
+diff --git a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/LocalizableStrings.resx
+similarity index 98%
+rename from src/dotnet/commands/dotnet-install/LocalizableStrings.resx
+rename to src/dotnet/commands/dotnet-tool/LocalizableStrings.resx
+index 75be146..13ec6c3 100644
+--- a/src/dotnet/commands/dotnet-install/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-tool/LocalizableStrings.resx
+@@ -121,6 +121,6 @@
+     <value>.NET Install Command</value>
+   </data>
+   <data name="CommandDescription" xml:space="preserve">
+-    <value>Installs an item into the development environment.</value>
++    <value>Modify tools.</value>
+   </data>
+ </root>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-install/InstallCommand.cs b/src/dotnet/commands/dotnet-tool/ToolCommand.cs
+similarity index 50%
+rename from src/dotnet/commands/dotnet-install/InstallCommand.cs
+rename to src/dotnet/commands/dotnet-tool/ToolCommand.cs
+index 11e8234..d6ab4ef 100644
+--- a/src/dotnet/commands/dotnet-install/InstallCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/ToolCommand.cs
+@@ -6,13 +6,16 @@
+ using Microsoft.DotNet.Cli;
+ using Microsoft.DotNet.Cli.CommandLine;
+ using Microsoft.DotNet.Cli.Utils;
+-using Microsoft.DotNet.Tools.Install.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
++using Microsoft.DotNet.Tools.Tool.List;
++using Microsoft.DotNet.Tools.Tool.Uninstall;
++using Microsoft.DotNet.Tools.Tool.Update;
+ 
+-namespace Microsoft.DotNet.Tools.Install
++namespace Microsoft.DotNet.Tools.Tool
+ {
+-    public class InstallCommand : DotNetTopLevelCommandBase
++    public class ToolCommand : DotNetTopLevelCommandBase
+     {
+-        protected override string CommandName => "install";
++        protected override string CommandName => "tool";
+         protected override string FullCommandNameLocalized => LocalizableStrings.InstallFullCommandNameLocalized;
+         protected override string ArgumentName => Constants.ProjectArgumentName;
+         protected override string ArgumentDescriptionLocalized => CommonLocalizableStrings.ArgumentsProjectDescription;
+@@ -20,15 +23,27 @@ public class InstallCommand : DotNetTopLevelCommandBase
+         internal override Dictionary<string, Func<AppliedOption, CommandBase>> SubCommands =>
+             new Dictionary<string, Func<AppliedOption, CommandBase>>
+             {
+-                ["tool"] =
+-                appliedOption => new InstallToolCommand(
+-                    appliedOption["tool"],
++                ["install"] =
++                appliedOption => new ToolInstallCommand(
++                    appliedOption["install"],
++                    ParseResult),
++                ["uninstall"] =
++                appliedOption => new ToolUninstallCommand(
++                    appliedOption["uninstall"],
++                    ParseResult),
++                ["update"] =
++                appliedOption => new ToolUpdateCommand(
++                    appliedOption["update"],
++                    ParseResult),
++                ["list"] =
++                appliedOption => new ListToolCommand(
++                    appliedOption["list"],
+                     ParseResult)
+             };
+ 
+         public static int Run(string[] args)
+         {
+-            var command = new InstallCommand();
++            var command = new ToolCommand();
+             return command.RunCommand(args);
+         }
+     }
+diff --git a/src/dotnet/commands/dotnet-uninstall/UninstallCommandParser.cs b/src/dotnet/commands/dotnet-tool/ToolCommandParser.cs
+similarity index 53%
+rename from src/dotnet/commands/dotnet-uninstall/UninstallCommandParser.cs
+rename to src/dotnet/commands/dotnet-tool/ToolCommandParser.cs
+index ec6f4aa..e965964 100644
+--- a/src/dotnet/commands/dotnet-uninstall/UninstallCommandParser.cs
++++ b/src/dotnet/commands/dotnet-tool/ToolCommandParser.cs
+@@ -2,20 +2,23 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Uninstall.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+-    internal static class UninstallCommandParser
++    internal static class ToolCommandParser
+     {
+-        public static Command Uninstall()
++        public static Command Tool()
+         {
+             return Create.Command(
+-                "uninstall",
++                "tool",
+                 LocalizableStrings.CommandDescription,
+                 Accept.NoArguments(),
+                 CommonOptions.HelpOption(),
+-                UninstallToolCommandParser.UninstallTool());
++                ToolInstallCommandParser.ToolInstall(),
++                ToolUninstallCommandParser.ToolUninstall(),
++                ToolUpdateCommandParser.ToolUpdate(),
++                ToolListCommandParser.ToolList());
+         }
+     }
+ }
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/LocalizableStrings.resx
+rename to src/dotnet/commands/dotnet-tool/install/LocalizableStrings.resx
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs b/src/dotnet/commands/dotnet-tool/install/ProjectRestorer.cs
+similarity index 98%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
+rename to src/dotnet/commands/dotnet-tool/install/ProjectRestorer.cs
+index 64a382d..dd05db4 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/ProjectRestorer.cs
++++ b/src/dotnet/commands/dotnet-tool/install/ProjectRestorer.cs
+@@ -10,7 +10,7 @@
+ using Microsoft.DotNet.PlatformAbstractions;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+-namespace Microsoft.DotNet.Tools.Install.Tool
++namespace Microsoft.DotNet.Tools.Tool.Install
+ {
+     internal class ProjectRestorer : IProjectRestorer
+     {
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs
+similarity index 98%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+rename to src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs
+index 36d1d1a..0977cd0 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommand.cs
+@@ -15,12 +15,12 @@
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ using NuGet.Versioning;
+ 
+-namespace Microsoft.DotNet.Tools.Install.Tool
++namespace Microsoft.DotNet.Tools.Tool.Install
+ {
+     internal delegate IShellShimRepository CreateShellShimRepository(DirectoryPath? nonGlobalLocation = null);
+     internal delegate (IToolPackageStore, IToolPackageInstaller) CreateToolPackageStoreAndInstaller(DirectoryPath? nonGlobalLocation = null);
+ 
+-    internal class InstallToolCommand : CommandBase
++    internal class ToolInstallCommand : CommandBase
+     {
+         private readonly IEnvironmentPathInstruction _environmentPathInstruction;
+         private readonly IReporter _reporter;
+@@ -37,7 +37,7 @@ internal class InstallToolCommand : CommandBase
+         private readonly string _verbosity;
+         private readonly string _toolPath;
+ 
+-        public InstallToolCommand(
++        public ToolInstallCommand(
+             AppliedOption appliedCommand,
+             ParseResult parseResult,
+             CreateToolPackageStoreAndInstaller createToolPackageStoreAndInstaller = null,
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandLowLevelErrorConverter.cs b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommandLowLevelErrorConverter.cs
+similarity index 97%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandLowLevelErrorConverter.cs
+rename to src/dotnet/commands/dotnet-tool/install/ToolInstallCommandLowLevelErrorConverter.cs
+index ba39100..e1596b0 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandLowLevelErrorConverter.cs
++++ b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommandLowLevelErrorConverter.cs
+@@ -6,7 +6,7 @@
+ using Microsoft.DotNet.ShellShim;
+ using Microsoft.DotNet.ToolPackage;
+ 
+-namespace Microsoft.DotNet.Tools.Install.Tool
++namespace Microsoft.DotNet.Tools.Tool.Install
+ {
+     internal static class InstallToolCommandLowLevelErrorConverter
+     {
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommandParser.cs
+similarity index 90%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
+rename to src/dotnet/commands/dotnet-tool/install/ToolInstallCommandParser.cs
+index 6bb80d4..55a1287 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-tool/install/ToolInstallCommandParser.cs
+@@ -2,15 +2,15 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Install.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+-    internal static class InstallToolCommandParser
++    internal static class ToolInstallCommandParser
+     {
+-        public static Command InstallTool()
++        public static Command ToolInstall()
+         {
+-            return Create.Command("tool",
++            return Create.Command("install",
+                 LocalizableStrings.CommandDescription,
+                 Accept.ExactlyOneArgument(errorMessage: o => LocalizableStrings.SpecifyExactlyOnePackageId)
+                     .With(name: LocalizableStrings.PackageIdArgumentName,
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.cs.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.cs.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.de.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.de.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.es.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.es.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.fr.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.fr.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.it.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.it.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ja.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ja.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ko.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ko.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pl.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pl.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.pt-BR.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.pt-BR.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.ru.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.ru.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.tr.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.tr.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hans.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hans.xlf
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-install/dotnet-install-tool/xlf/LocalizableStrings.zh-Hant.xlf
+rename to src/dotnet/commands/dotnet-tool/install/xlf/LocalizableStrings.zh-Hant.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/list/LocalizableStrings.resx
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/LocalizableStrings.resx
+rename to src/dotnet/commands/dotnet-tool/list/LocalizableStrings.resx
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs b/src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs
+similarity index 98%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs
+rename to src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs
+index 9d00b45..df76160 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/list/ToolListCommand.cs
+@@ -11,7 +11,7 @@
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+-namespace Microsoft.DotNet.Tools.List.Tool
++namespace Microsoft.DotNet.Tools.Tool.List
+ {
+     internal delegate IToolPackageStore CreateToolPackageStore(DirectoryPath? nonGlobalLocation = null);
+ 
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs b/src/dotnet/commands/dotnet-tool/list/ToolListCommandParser.cs
+similarity index 81%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs
+rename to src/dotnet/commands/dotnet-tool/list/ToolListCommandParser.cs
+index b8a5084..3144c85 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-tool/list/ToolListCommandParser.cs
+@@ -2,16 +2,16 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
+-using LocalizableStrings = Microsoft.DotNet.Tools.List.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.List.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+-    internal static class ListToolCommandParser
++    internal static class ToolListCommandParser
+     {
+-        public static Command ListTool()
++        public static Command ToolList()
+         {
+             return Create.Command(
+-                "tool",
++                "list",
+                 LocalizableStrings.CommandDescription,
+                 Create.Option(
+                     "-g|--global",
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.cs.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.cs.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.cs.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.de.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.de.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.de.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.es.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.es.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.es.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.fr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.fr.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.fr.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.it.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.it.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.it.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ja.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ja.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ja.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ko.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ko.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ko.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pl.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pl.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pl.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pt-BR.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pt-BR.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.pt-BR.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ru.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ru.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.ru.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.tr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.tr.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.tr.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hans.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hans.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hans.xlf
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hant.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hant.xlf
+rename to src/dotnet/commands/dotnet-tool/list/xlf/LocalizableStrings.zh-Hant.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/uninstall/LocalizableStrings.resx
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/LocalizableStrings.resx
+rename to src/dotnet/commands/dotnet-tool/uninstall/LocalizableStrings.resx
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs
+similarity index 94%
+rename from src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
+rename to src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs
+index 87661cc..3347895 100644
+--- a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommand.cs
+@@ -14,11 +14,11 @@
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+-namespace Microsoft.DotNet.Tools.Uninstall.Tool
++namespace Microsoft.DotNet.Tools.Tool.Uninstall
+ {
+     internal delegate IShellShimRepository CreateShellShimRepository(DirectoryPath? nonGlobalLocation = null);
+     internal delegate IToolPackageStore CreateToolPackageStore(DirectoryPath? nonGlobalLocation = null);
+-    internal class UninstallToolCommand : CommandBase
++    internal class ToolUninstallCommand : CommandBase
+     {
+         private readonly AppliedOption _options;
+         private readonly IReporter _reporter;
+@@ -26,7 +26,7 @@ internal class UninstallToolCommand : CommandBase
+         private CreateShellShimRepository _createShellShimRepository;
+         private CreateToolPackageStore _createToolPackageStore;
+ 
+-        public UninstallToolCommand(
++        public ToolUninstallCommand(
+             AppliedOption options,
+             ParseResult result,
+             CreateToolPackageStore createToolPackageStore = null,
+@@ -120,10 +120,10 @@ public override int Execute()
+                         package.Version.ToNormalizedString()).Green());
+                 return 0;
+             }
+-            catch (Exception ex) when (UninstallToolCommandLowLevelErrorConverter.ShouldConvertToUserFacingError(ex))
++            catch (Exception ex) when (ToolUninstallCommandLowLevelErrorConverter.ShouldConvertToUserFacingError(ex))
+             {
+                 throw new GracefulException(
+-                    messages: UninstallToolCommandLowLevelErrorConverter.GetUserFacingMessages(ex, packageId),
++                    messages: ToolUninstallCommandLowLevelErrorConverter.GetUserFacingMessages(ex, packageId),
+                     verboseMessages: new[] {ex.ToString()},
+                     isUserError: false);
+             }
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommandLowLevelErrorConverter.cs b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommandLowLevelErrorConverter.cs
+similarity index 89%
+rename from src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommandLowLevelErrorConverter.cs
+rename to src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommandLowLevelErrorConverter.cs
+index 8169e51..cf8d421 100644
+--- a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommandLowLevelErrorConverter.cs
++++ b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommandLowLevelErrorConverter.cs
+@@ -6,9 +6,9 @@
+ using Microsoft.DotNet.ShellShim;
+ using Microsoft.DotNet.ToolPackage;
+ 
+-namespace Microsoft.DotNet.Tools.Uninstall.Tool
++namespace Microsoft.DotNet.Tools.Tool.Uninstall
+ {
+-    internal static class UninstallToolCommandLowLevelErrorConverter
++    internal static class ToolUninstallCommandLowLevelErrorConverter
+     {
+         public static IEnumerable<string> GetUserFacingMessages(Exception ex, PackageId packageId)
+         {
+@@ -24,7 +24,7 @@ public static IEnumerable<string> GetUserFacingMessages(Exception ex, PackageId
+             {
+                 userFacingMessages = new[]
+                 {
+-                    String.Format(
++                    string.Format(
+                         LocalizableStrings.FailedToUninstallTool,
+                         packageId,
+                         ex.Message)
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommandParser.cs b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommandParser.cs
+similarity index 82%
+rename from src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommandParser.cs
+rename to src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommandParser.cs
+index 028d44a..7d1efb5 100644
+--- a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-tool/uninstall/ToolUninstallCommandParser.cs
+@@ -2,15 +2,15 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Uninstall.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.Uninstall.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+-    internal static class UninstallToolCommandParser
++    internal static class ToolUninstallCommandParser
+     {
+-        public static Command UninstallTool()
++        public static Command ToolUninstall()
+         {
+-            return Create.Command("tool",
++            return Create.Command("uninstall",
+                 LocalizableStrings.CommandDescription,
+                 Accept.ExactlyOneArgument(errorMessage: o => LocalizableStrings.SpecifyExactlyOnePackageId)
+                     .With(name: LocalizableStrings.PackageIdArgumentName,
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.cs.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.cs.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.cs.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.de.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.de.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.de.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.es.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.es.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.es.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.fr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.fr.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.fr.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.it.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.it.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.it.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ja.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.ja.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ja.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ko.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.ko.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ko.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pl.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.pl.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pl.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pt-BR.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.pt-BR.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.pt-BR.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ru.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.ru.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.ru.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.tr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.tr.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.tr.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hans.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.zh-Hans.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hans.xlf
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hant.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-uninstall/tool/xlf/LocalizableStrings.zh-Hant.xlf
+rename to src/dotnet/commands/dotnet-tool/uninstall/xlf/LocalizableStrings.zh-Hant.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-tool/update/LocalizableStrings.resx
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/LocalizableStrings.resx
+rename to src/dotnet/commands/dotnet-tool/update/LocalizableStrings.resx
+diff --git a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs b/src/dotnet/commands/dotnet-tool/update/ToolUpdateCommand.cs
+similarity index 95%
+rename from src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs
+rename to src/dotnet/commands/dotnet-tool/update/ToolUpdateCommand.cs
+index 9bfe529..62034e3 100644
+--- a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommand.cs
++++ b/src/dotnet/commands/dotnet-tool/update/ToolUpdateCommand.cs
+@@ -11,18 +11,18 @@
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.ShellShim;
+ using Microsoft.DotNet.ToolPackage;
+-using Microsoft.DotNet.Tools.Install.Tool;
+-using Microsoft.DotNet.Tools.Uninstall.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
++using Microsoft.DotNet.Tools.Tool.Uninstall;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ 
+-namespace Microsoft.DotNet.Tools.Update.Tool
++namespace Microsoft.DotNet.Tools.Tool.Update
+ {
+     internal delegate IShellShimRepository CreateShellShimRepository(DirectoryPath? nonGlobalLocation = null);
+ 
+     internal delegate (IToolPackageStore, IToolPackageInstaller) CreateToolPackageStoreAndInstaller(
+         DirectoryPath? nonGlobalLocation = null);
+ 
+-    internal class UpdateToolCommand : CommandBase
++    internal class ToolUpdateCommand : CommandBase
+     {
+         private readonly IReporter _reporter;
+         private readonly IReporter _errorReporter;
+@@ -37,7 +37,7 @@ internal class UpdateToolCommand : CommandBase
+         private readonly string _verbosity;
+         private readonly string _toolPath;
+ 
+-        public UpdateToolCommand(AppliedOption appliedCommand,
++        public ToolUpdateCommand(AppliedOption appliedCommand,
+             ParseResult parseResult,
+             CreateToolPackageStoreAndInstaller createToolPackageStoreAndInstaller = null,
+             CreateShellShimRepository createShellShimRepository = null,
+@@ -207,14 +207,14 @@ private void RunWithHandlingUninstallError(Action uninstallAction)
+                 uninstallAction();
+             }
+             catch (Exception ex)
+-                when (UninstallToolCommandLowLevelErrorConverter.ShouldConvertToUserFacingError(ex))
++                when (ToolUninstallCommandLowLevelErrorConverter.ShouldConvertToUserFacingError(ex))
+             {
+                 var message = new List<string>
+                 {
+                     string.Format(LocalizableStrings.UpdateToolFailed, _packageId)
+                 };
+                 message.AddRange(
+-                    UninstallToolCommandLowLevelErrorConverter.GetUserFacingMessages(ex, _packageId));
++                    ToolUninstallCommandLowLevelErrorConverter.GetUserFacingMessages(ex, _packageId));
+ 
+                 throw new GracefulException(
+                     messages: message,
+diff --git a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs b/src/dotnet/commands/dotnet-tool/update/ToolUpdateCommandParser.cs
+similarity index 89%
+rename from src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs
+rename to src/dotnet/commands/dotnet-tool/update/ToolUpdateCommandParser.cs
+index 00f21ce..6371711 100644
+--- a/src/dotnet/commands/dotnet-update/tool/UpdateToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-tool/update/ToolUpdateCommandParser.cs
+@@ -2,15 +2,15 @@
+ // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+ 
+ using Microsoft.DotNet.Cli.CommandLine;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Update.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.Update.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Cli
+ {
+-    internal static class UpdateToolCommandParser
++    internal static class ToolUpdateCommandParser
+     {
+-        public static Command Update()
++        public static Command ToolUpdate()
+         {
+-            return Create.Command("tool",
++            return Create.Command("update",
+                 LocalizableStrings.CommandDescription,
+                 Accept.ExactlyOneArgument(errorMessage: o => LocalizableStrings.SpecifyExactlyOnePackageId)
+                     .With(name: LocalizableStrings.PackageIdArgumentName,
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.cs.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.cs.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.cs.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.de.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.de.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.de.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.es.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.es.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.es.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.fr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.fr.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.fr.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.it.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.it.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.it.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.ja.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ja.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.ja.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.ko.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ko.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.ko.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.pl.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pl.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.pl.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.pt-BR.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.pt-BR.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.pt-BR.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.ru.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.ru.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.ru.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.tr.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.tr.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.tr.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.zh-Hans.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hans.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.zh-Hans.xlf
+diff --git a/src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.zh-Hant.xlf
+similarity index 100%
+rename from src/dotnet/commands/dotnet-update/tool/xlf/LocalizableStrings.zh-Hant.xlf
+rename to src/dotnet/commands/dotnet-tool/update/xlf/LocalizableStrings.zh-Hant.xlf
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.cs.xlf
+similarity index 70%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.cs.xlf
+index 6ea7bd2..43ca50f 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.cs.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Příkaz Instalovat rozhraní .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Nainstaluje položku do vývojového prostředí.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.de.xlf
+similarity index 70%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.de.xlf
+index 7d871b4..519c801 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.de.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">.NET-Installationsbefehl</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Installiert ein Element in der Entwicklungsumgebung.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.es.xlf
+similarity index 70%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.es.xlf
+index 91724fd..a1acafb 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.es.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Comando para la instalación de .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Instala un elemento en el entorno de desarrollo.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.fr.xlf
+similarity index 69%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.fr.xlf
+index 54b608a..b7ee426 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.fr.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Commande d'installation .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Installe un élément dans l'environnement de développement.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.it.xlf
+similarity index 70%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.it.xlf
+index 2b3e4b4..f6d82ca 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.it.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Comando di installazione .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Installa un elemento nell'ambiente di sviluppo.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ja.xlf
+similarity index 69%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ja.xlf
+index d02cab0..85af3a7 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ja.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">.NET インストール コマンド</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">項目を開発環境にインストールします。</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ko.xlf
+similarity index 72%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ko.xlf
+index d21a653..df410d0 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ko.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">.NET 설치 명령</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">개발 환경에 항목을 설치합니다.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.pl.xlf
+similarity index 71%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.pl.xlf
+index e10cbde..4d02180 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.pl.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Polecenie instalacji .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Instaluje element w środowisku deweloperskim.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.pt-BR.xlf
+similarity index 70%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.pt-BR.xlf
+index 6ff812b..da48d30 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Comando de instalação do .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Instala um item no ambiente de desenvolvimento.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ru.xlf
+similarity index 67%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ru.xlf
+index 82fced6..94e3680 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.ru.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">Команда установки .NET</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Устанавливает элемент в среде разработки.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.tr.xlf
+similarity index 72%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.tr.xlf
+index 6ac5ab4..d0ae73c 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.tr.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">.NET Yükleme Komutu</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">Bir öğeyi geliştirme ortamına yükler.</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.zh-Hans.xlf
+similarity index 73%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.zh-Hans.xlf
+index b6cbdbe..815fb53 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">.NET 安装命令</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">将项目安装到开发环境中。</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.zh-Hant.xlf
+similarity index 73%
+rename from src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
+rename to src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.zh-Hant.xlf
+index 4addd82..c55136c 100644
+--- a/src/dotnet/commands/dotnet-install/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -4,12 +4,12 @@
+     <body>
+       <trans-unit id="InstallFullCommandNameLocalized">
+         <source>.NET Install Command</source>
+-        <target state="translated">.NET 安裝命令</target>
++        <target state="new">.NET Install Command</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="CommandDescription">
+-        <source>Installs an item into the development environment.</source>
+-        <target state="translated">將項目安裝至部署環境。</target>
++        <source>Modify tools.</source>
++        <target state="new">Modify tools.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-uninstall/LocalizableStrings.resx b/src/dotnet/commands/dotnet-uninstall/LocalizableStrings.resx
+deleted file mode 100644
+index 99440a8..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/UninstallCommand.cs b/src/dotnet/commands/dotnet-uninstall/UninstallCommand.cs
+deleted file mode 100644
+index 46f6231..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.cs.xlf
+deleted file mode 100644
+index 2f716a2..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.de.xlf
+deleted file mode 100644
+index 69e060e..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.es.xlf
+deleted file mode 100644
+index c0a641a..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.fr.xlf
+deleted file mode 100644
+index e2f7c1b..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.it.xlf
+deleted file mode 100644
+index 279d42a..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ja.xlf
+deleted file mode 100644
+index faa091d..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ko.xlf
+deleted file mode 100644
+index f85e437..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.pl.xlf
+deleted file mode 100644
+index a8bd1b4..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.pt-BR.xlf
+deleted file mode 100644
+index be9a2b6..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.ru.xlf
+deleted file mode 100644
+index 5fe0557..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.tr.xlf
+deleted file mode 100644
+index 6c058a4..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.zh-Hans.xlf
+deleted file mode 100644
+index 283659d..0000000
+diff --git a/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-uninstall/xlf/LocalizableStrings.zh-Hant.xlf
+deleted file mode 100644
+index 24e0532..0000000
+diff --git a/src/dotnet/commands/dotnet-update/LocalizableStrings.resx b/src/dotnet/commands/dotnet-update/LocalizableStrings.resx
+deleted file mode 100644
+index b2c5e6d..0000000
+diff --git a/src/dotnet/commands/dotnet-update/UpdateCommand.cs b/src/dotnet/commands/dotnet-update/UpdateCommand.cs
+deleted file mode 100644
+index 2a37ffd..0000000
+diff --git a/src/dotnet/commands/dotnet-update/UpdateCommandParser.cs b/src/dotnet/commands/dotnet-update/UpdateCommandParser.cs
+deleted file mode 100644
+index 17c1adf..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.cs.xlf
+deleted file mode 100644
+index ece6d54..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.de.xlf
+deleted file mode 100644
+index 1d7936f..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.es.xlf
+deleted file mode 100644
+index ead4dc6..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.fr.xlf
+deleted file mode 100644
+index cef466e..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.it.xlf
+deleted file mode 100644
+index 790f68c..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ja.xlf
+deleted file mode 100644
+index 1832a87..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ko.xlf
+deleted file mode 100644
+index aa24da8..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.pl.xlf
+deleted file mode 100644
+index 9094f05..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.pt-BR.xlf
+deleted file mode 100644
+index 1247ed8..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.ru.xlf
+deleted file mode 100644
+index c0de3f9..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.tr.xlf
+deleted file mode 100644
+index 2053d88..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.zh-Hans.xlf
+deleted file mode 100644
+index 650ec90..0000000
+diff --git a/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-update/xlf/LocalizableStrings.zh-Hant.xlf
+deleted file mode 100644
+index f4067e8..0000000
+diff --git a/src/dotnet/dotnet.csproj b/src/dotnet/dotnet.csproj
+index af0e162..9705c58 100644
+--- a/src/dotnet/dotnet.csproj
++++ b/src/dotnet/dotnet.csproj
+@@ -16,33 +16,31 @@
+     <EmbeddedResource Include="commands\dotnet-new\*.zip" />
+     <EmbeddedResource Update="**\*.resx" GenerateSource="true" />
+     <EmbeddedResource Update="*.resx" Namespace="Microsoft.DotNet.Tools" />
+-    <EmbeddedResource Update="**\dotnet-add\*.resx" Namespace="Microsoft.DotNet.Tools.Add" />
+     <EmbeddedResource Update="**\dotnet-add-package\*.resx" Namespace="Microsoft.DotNet.Tools.Add.PackageReference" />
+     <EmbeddedResource Update="**\dotnet-add-reference\*.resx" Namespace="Microsoft.DotNet.Tools.Add.ProjectToProjectReference" />
++    <EmbeddedResource Update="**\dotnet-add\*.resx" Namespace="Microsoft.DotNet.Tools.Add" />
+     <EmbeddedResource Update="**\dotnet-build\*.resx" Namespace="Microsoft.DotNet.Tools.Build" />
+     <EmbeddedResource Update="**\dotnet-clean\*.resx" Namespace="Microsoft.DotNet.Tools.Clean" />
+     <EmbeddedResource Update="**\dotnet-help\*.resx" Namespace="Microsoft.DotNet.Tools.Help" />
+-    <EmbeddedResource Update="**\dotnet-install\*.resx" Namespace="Microsoft.DotNet.Tools.Install" />
+-    <EmbeddedResource Update="**\dotnet-install\dotnet-install-tool\*.resx" Namespace="Microsoft.DotNet.Tools.Install.Tool" />
+-    <EmbeddedResource Update="**\dotnet-list\*.resx" Namespace="Microsoft.DotNet.Tools.List" />
+     <EmbeddedResource Update="**\dotnet-list-reference\*.resx" Namespace="Microsoft.DotNet.Tools.List.ProjectToProjectReferences" />
+-    <EmbeddedResource Update="**\dotnet-list-tool\*.resx" Namespace="Microsoft.DotNet.Tools.List.Tool" />
++    <EmbeddedResource Update="**\dotnet-list\*.resx" Namespace="Microsoft.DotNet.Tools.List" />
+     <EmbeddedResource Update="**\dotnet-migrate\*.resx" Namespace="Microsoft.DotNet.Tools.Migrate" />
+     <EmbeddedResource Update="**\dotnet-msbuild\*.resx" Namespace="Microsoft.DotNet.Tools.MSBuild" />
+     <EmbeddedResource Update="**\dotnet-pack\*.resx" Namespace="Microsoft.DotNet.Tools.Pack" />
+     <EmbeddedResource Update="**\dotnet-publish\*.resx" Namespace="Microsoft.DotNet.Tools.Publish" />
+-    <EmbeddedResource Update="**\dotnet-remove\*.resx" Namespace="Microsoft.DotNet.Tools.Remove" />
+     <EmbeddedResource Update="**\dotnet-remove-package\*.resx" Namespace="Microsoft.DotNet.Tools.Remove.PackageReference" />
+     <EmbeddedResource Update="**\dotnet-remove-reference\*.resx" Namespace="Microsoft.DotNet.Tools.Remove.ProjectToProjectReference" />
++    <EmbeddedResource Update="**\dotnet-remove\*.resx" Namespace="Microsoft.DotNet.Tools.Remove" />
+     <EmbeddedResource Update="**\dotnet-restore\*.resx" Namespace="Microsoft.DotNet.Tools.Restore" />
+     <EmbeddedResource Update="**\dotnet-run\*.resx" Namespace="Microsoft.DotNet.Tools.Run" />
+     <EmbeddedResource Update="**\dotnet-sln\*.resx" Namespace="Microsoft.DotNet.Tools.Sln" />
+     <EmbeddedResource Update="**\dotnet-store\*.resx" Namespace="Microsoft.DotNet.Tools.Store" />
+     <EmbeddedResource Update="**\dotnet-test\*.resx" Namespace="Microsoft.DotNet.Tools.Test" />
+-    <EmbeddedResource Update="**\dotnet-uninstall\*.resx" Namespace="Microsoft.DotNet.Tools.Uninstall" />
+-    <EmbeddedResource Update="**\dotnet-uninstall\tool\*.resx" Namespace="Microsoft.DotNet.Tools.Uninstall.Tool" />
+-    <EmbeddedResource Update="**\dotnet-update\*.resx" Namespace="Microsoft.DotNet.Tools.Update" />
+-    <EmbeddedResource Update="**\dotnet-update\tool\*.resx" Namespace="Microsoft.DotNet.Tools.Update.Tool" />
++    <EmbeddedResource Update="**\dotnet-tool\*.resx" Namespace="Microsoft.DotNet.Tools.Tool" />
++    <EmbeddedResource Update="**\dotnet-tool\list\*.resx" Namespace="Microsoft.DotNet.Tools.Tool.List" />
++    <EmbeddedResource Update="**\dotnet-tool\uninstall\*.resx" Namespace="Microsoft.DotNet.Tools.Tool.Uninstall" />
++    <EmbeddedResource Update="**\dotnet-tool\install\*.resx" Namespace="Microsoft.DotNet.Tools.Tool.Install" />
++    <EmbeddedResource Update="**\dotnet-tool\update\*.resx" Namespace="Microsoft.DotNet.Tools.Tool.Update" />
+   </ItemGroup>
+   <ItemGroup>
+     <ProjectReference Include="../Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj" />
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
+index 848849b..3f939f1 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageInstallerTests.cs
+@@ -12,7 +12,7 @@
+ using Microsoft.DotNet.Cli;
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.Tools;
+-using Microsoft.DotNet.Tools.Install.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
+ using Microsoft.DotNet.Tools.Tests.ComponentMocks;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+diff --git a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs
+index 3e49114..7d7f348 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.ComponentMocks/ProjectRestorerMock.cs
+@@ -9,7 +9,7 @@
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.Tools;
+-using Microsoft.DotNet.Tools.Install.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ using NuGet.Versioning;
+ 
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs b/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/ToolCommand.cs
+similarity index 72%
+rename from test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs
+rename to test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/ToolCommand.cs
+index ee1daa8..3a3589f 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/InstallCommand.cs
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/Commands/ToolCommand.cs
+@@ -5,16 +5,16 @@
+ 
+ namespace Microsoft.DotNet.Tools.Test.Utilities
+ {
+-    public sealed class InstallCommand : DotnetCommand
++    public sealed class ToolCommand : DotnetCommand
+     {
+         public override CommandResult Execute(string args = "")
+         {
+-            return base.Execute($"install {args}");
++            return base.Execute($"tool {args}");
+         }
+ 
+         public override CommandResult ExecuteWithCapturedOutput(string args = "")
+         {
+-            return base.ExecuteWithCapturedOutput($"install {args}");
++            return base.ExecuteWithCapturedOutput($"tool {args}");
+         }
+     }
+ }
+diff --git a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+index 46d5303..7556b85 100644
+--- a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
++++ b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+@@ -39,9 +39,7 @@ public class GivenThatIWantToShowHelpForDotnetCommand : TestBase
+   msbuild          Runs Microsoft Build Engine (MSBuild).
+   vstest           Runs Microsoft Test Execution Command Line Tool.
+   store            Stores the specified assemblies in the runtime store.
+-  install          Installs an item into the development environment.
+-  uninstall        Uninstalls an item from the development environment.
+-  update           Updates an item in the development environment.
++  tool             Modify tools.
+   help             Show help.
+ 
+ Common options:
+diff --git a/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs b/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs
+index 8fecb09..c5c3988 100644
+--- a/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs
++++ b/test/dotnet-install-tool.Tests/GivenDotnetInstallTool.cs
+@@ -13,8 +13,8 @@ public class GivenDotnetInstallTool : TestBase
+         [Fact]
+         public void ItRunsWithQuietVerbosityByDefault()
+         {
+-            var result = new InstallCommand()
+-                .ExecuteWithCapturedOutput("tool -g nonexistent_tool_package");
++            var result = new ToolCommand()
++                .ExecuteWithCapturedOutput("install -g nonexistent_tool_package");
+ 
+             result
+                 .Should()
+@@ -26,8 +26,8 @@ public void ItRunsWithQuietVerbosityByDefault()
+         [Fact]
+         public void ItRunsWithTheSpecifiedVerbosity()
+         {
+-            var result = new InstallCommand()
+-                .ExecuteWithCapturedOutput("tool -g -v:m nonexistent_tool_package");
++            var result = new ToolCommand()
++                .ExecuteWithCapturedOutput("install -g -v:m nonexistent_tool_package");
+ 
+             result
+                 .Should()
+diff --git a/test/dotnet-list-reference.Tests/GivenDotnetListReference.cs b/test/dotnet-list-reference.Tests/GivenDotnetListReference.cs
+index 8cfbc71..12766e9 100644
+--- a/test/dotnet-list-reference.Tests/GivenDotnetListReference.cs
++++ b/test/dotnet-list-reference.Tests/GivenDotnetListReference.cs
+@@ -33,7 +33,6 @@ public class GivenDotnetListReference : TestBase
+ 
+ Commands:
+   reference   .NET Core Project-to-Project dependency viewer
+-  tool        Lists installed tools in the current development environment.
+ ";
+ 
+         const string FrameworkNet451Arg = "-f net451";
+diff --git a/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs
+similarity index 79%
+rename from test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
+rename to test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs
+index 923b34f..89ea673 100644
+--- a/test/dotnet.Tests/CommandTests/InstallToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolInstallCommandTests.cs
+@@ -11,7 +11,7 @@
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.Tools;
+-using Microsoft.DotNet.Tools.Install.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
+ using Microsoft.DotNet.Tools.Tests.ComponentMocks;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.DependencyModel.Tests;
+@@ -20,12 +20,12 @@
+ using Xunit;
+ using Parser = Microsoft.DotNet.Cli.Parser;
+ using System.Runtime.InteropServices;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Install.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.Install.LocalizableStrings;
+ using Microsoft.DotNet.ShellShim;
+ 
+ namespace Microsoft.DotNet.Tests.Commands
+ {
+-    public class InstallToolCommandTests
++    public class ToolInstallCommandTests
+     {
+         private readonly IFileSystem _fileSystem;
+         private readonly IToolPackageStore _toolPackageStore;
+@@ -40,7 +40,7 @@ public class InstallToolCommandTests
+         private const string PackageId = "global.tool.console.demo";
+         private const string PackageVersion = "1.0.4";
+ 
+-        public InstallToolCommandTests()
++        public ToolInstallCommandTests()
+         {
+             _reporter = new BufferedReporter();
+             _fileSystem = new FileSystemMockBuilder().Build();
+@@ -51,16 +51,16 @@ public InstallToolCommandTests()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim);
+             _createToolPackageStoreAndInstaller = (_) => (_toolPackageStore, CreateToolPackageInstaller());
+ 
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId}");
+-            _appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId}");
++            _appliedCommand = result["dotnet"]["tool"]["install"];
+             var parser = Parser.Instance;
+-            _parseResult = parser.ParseFrom("dotnet install", new[] {"tool", PackageId});
++            _parseResult = parser.ParseFrom("dotnet tool", new[] {"install", "-g", PackageId});
+         }
+ 
+         [Fact]
+         public void WhenRunWithPackageIdItShouldCreateValidShim()
+         {
+-            var installToolCommand = new InstallToolCommand(_appliedCommand,
++            var installToolCommand = new ToolInstallCommand(_appliedCommand,
+                 _parseResult,
+                 _createToolPackageStoreAndInstaller,
+                 _createShellShimRepository,
+@@ -81,10 +81,10 @@ public void WhenRunWithPackageIdItShouldCreateValidShim()
+         public void WhenRunWithPackageIdWithSourceItShouldCreateValidShim()
+         {
+             const string sourcePath = "http://mysouce.com";
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --source-feed {sourcePath}");
+-            AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId} --source-feed {sourcePath}");
++            AppliedOption appliedCommand = result["dotnet"]["tool"]["install"];
+             ParseResult parseResult =
+-                Parser.Instance.ParseFrom("dotnet install", new[] { "tool", PackageId, "--source-feed", sourcePath });
++                Parser.Instance.ParseFrom("dotnet tool", new[] { "install", "-g", PackageId, "--source-feed", sourcePath });
+ 
+ 
+             var toolToolPackageInstaller = CreateToolPackageInstaller(
+@@ -104,14 +104,14 @@ public void WhenRunWithPackageIdWithSourceItShouldCreateValidShim()
+                     }
+             });
+ 
+-            var installToolCommand = new InstallToolCommand(appliedCommand,
++            var installCommand = new ToolInstallCommand(appliedCommand,
+                 parseResult,
+                 (_) => (_toolPackageStore, toolToolPackageInstaller),
+                 _createShellShimRepository,
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             // It is hard to simulate shell behavior. Only Assert shim can point to executable dll
+             _fileSystem.File.Exists(ExpectedCommandPath())
+@@ -125,14 +125,14 @@ public void WhenRunWithPackageIdWithSourceItShouldCreateValidShim()
+         [Fact]
+         public void WhenRunWithPackageIdItShouldShowPathInstruction()
+         {
+-            var installToolCommand = new InstallToolCommand(_appliedCommand,
++            var installCommand = new ToolInstallCommand(_appliedCommand,
+                 _parseResult,
+                 _createToolPackageStoreAndInstaller,
+                 _createShellShimRepository,
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             _reporter.Lines.First().Should().Be(EnvironmentPathInstructionMock.MockInstructionText);
+         }
+@@ -144,7 +144,7 @@ public void GivenFailedPackageInstallWhenRunWithPackageIdItShouldFail()
+                 CreateToolPackageInstaller(
+                     installCallback: () => throw new ToolPackageException("Simulated error"));
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 _appliedCommand,
+                 _parseResult,
+                 (_) => (_toolPackageStore, toolPackageInstaller),
+@@ -152,7 +152,7 @@ public void GivenFailedPackageInstallWhenRunWithPackageIdItShouldFail()
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            Action a = () => installCommand.Execute();
+ 
+             a.ShouldThrow<GracefulException>().And.Message
+                 .Should().Contain(
+@@ -167,7 +167,7 @@ public void GivenCreateShimItShouldHaveNoBrokenFolderOnDisk()
+         {
+             _fileSystem.File.CreateEmptyFile(ExpectedCommandPath()); // Create conflict shim
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 _appliedCommand,
+                 _parseResult,
+                 _createToolPackageStoreAndInstaller,
+@@ -175,7 +175,7 @@ public void GivenCreateShimItShouldHaveNoBrokenFolderOnDisk()
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            Action a = () => installCommand.Execute();
+ 
+             a.ShouldThrow<GracefulException>().And.Message
+                 .Should().Contain(string.Format(
+@@ -192,7 +192,7 @@ public void GivenInCorrectToolConfigurationWhenRunWithPackageIdItShouldFail()
+             CreateToolPackageInstaller(
+                 installCallback: () => throw new ToolConfigurationException("Simulated error"));
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 _appliedCommand,
+                 _parseResult,
+                 (_) => (_toolPackageStore, toolPackageInstaller),
+@@ -200,7 +200,7 @@ public void GivenInCorrectToolConfigurationWhenRunWithPackageIdItShouldFail()
+                 _environmentPathInstructionMock,
+                 _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            Action a = () => installCommand.Execute();
+ 
+             a.ShouldThrow<GracefulException>().And.Message
+                 .Should().Contain(
+@@ -214,7 +214,7 @@ public void GivenInCorrectToolConfigurationWhenRunWithPackageIdItShouldFail()
+         [Fact]
+         public void WhenRunWithPackageIdItShouldShowSuccessMessage()
+         {
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 _appliedCommand,
+                 _parseResult,
+                 _createToolPackageStoreAndInstaller,
+@@ -222,7 +222,7 @@ public void WhenRunWithPackageIdItShouldShowSuccessMessage()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             _reporter
+                 .Lines
+@@ -238,10 +238,10 @@ public void WhenRunWithPackageIdItShouldShowSuccessMessage()
+         public void WhenRunWithInvalidVersionItShouldThrow()
+         {
+             const string invalidVersion = "!NotValidVersion!";
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --version {invalidVersion}");
+-            AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId} --version {invalidVersion}");
++            AppliedOption appliedCommand = result["dotnet"]["tool"]["install"];
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 result,
+                 _createToolPackageStoreAndInstaller,
+@@ -249,7 +249,7 @@ public void WhenRunWithInvalidVersionItShouldThrow()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            Action action = () => installToolCommand.Execute();
++            Action action = () => installCommand.Execute();
+ 
+             action
+                 .ShouldThrow<GracefulException>()
+@@ -261,10 +261,10 @@ public void WhenRunWithInvalidVersionItShouldThrow()
+         [Fact]
+         public void WhenRunWithExactVersionItShouldSucceed()
+         {
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --version {PackageVersion}");
+-            AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId} --version {PackageVersion}");
++            AppliedOption appliedCommand = result["dotnet"]["tool"]["install"];
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 result,
+                 _createToolPackageStoreAndInstaller,
+@@ -272,7 +272,7 @@ public void WhenRunWithExactVersionItShouldSucceed()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             _reporter
+                 .Lines
+@@ -287,10 +287,10 @@ public void WhenRunWithExactVersionItShouldSucceed()
+         [Fact]
+         public void WhenRunWithValidVersionRangeItShouldSucceed()
+         {
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --version [1.0,2.0]");
+-            AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId} --version [1.0,2.0]");
++            AppliedOption appliedCommand = result["dotnet"]["tool"]["install"];
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 result,
+                 _createToolPackageStoreAndInstaller,
+@@ -298,7 +298,7 @@ public void WhenRunWithValidVersionRangeItShouldSucceed()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             _reporter
+                 .Lines
+@@ -313,10 +313,10 @@ public void WhenRunWithValidVersionRangeItShouldSucceed()
+         [Fact]
+         public void WhenRunWithoutAMatchingRangeItShouldFail()
+         {
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --version [5.0,10.0]");
+-            AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId} --version [5.0,10.0]");
++            AppliedOption appliedCommand = result["dotnet"]["tool"]["install"];
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 result,
+                 _createToolPackageStoreAndInstaller,
+@@ -324,7 +324,7 @@ public void WhenRunWithoutAMatchingRangeItShouldFail()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            Action a = () => installCommand.Execute();
+ 
+             a.ShouldThrow<GracefulException>().And.Message
+                 .Should().Contain(
+@@ -337,10 +337,10 @@ public void WhenRunWithoutAMatchingRangeItShouldFail()
+          [Fact]
+         public void WhenRunWithValidVersionWildcardItShouldSucceed()
+         {
+-            ParseResult result = Parser.Instance.Parse($"dotnet install tool -g {PackageId} --version 1.0.*");
+-            AppliedOption appliedCommand = result["dotnet"]["install"]["tool"];
++            ParseResult result = Parser.Instance.Parse($"dotnet tool install -g {PackageId} --version 1.0.*");
++            AppliedOption appliedCommand = result["dotnet"]["tool"]["install"];
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 result,
+                 _createToolPackageStoreAndInstaller,
+@@ -348,7 +348,7 @@ public void WhenRunWithValidVersionWildcardItShouldSucceed()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             _reporter
+                 .Lines
+@@ -363,12 +363,12 @@ public void WhenRunWithValidVersionWildcardItShouldSucceed()
+         [Fact]
+         public void WhenRunWithBothGlobalAndToolPathShowErrorMessage()
+         {
+-            var result = Parser.Instance.Parse($"dotnet install tool -g --tool-path /tmp/folder {PackageId}");
+-            var appliedCommand = result["dotnet"]["install"]["tool"];
++            var result = Parser.Instance.Parse($"dotnet tool install -g --tool-path /tmp/folder {PackageId}");
++            var appliedCommand = result["dotnet"]["tool"]["install"];
+             var parser = Parser.Instance;
+-            var parseResult = parser.ParseFrom("dotnet install", new[] {"tool", PackageId});
++            var parseResult = parser.ParseFrom("dotnet tool", new[] {"install", "-g", PackageId});
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 parseResult,
+                 _createToolPackageStoreAndInstaller,
+@@ -376,7 +376,7 @@ public void WhenRunWithBothGlobalAndToolPathShowErrorMessage()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            Action a = () => installCommand.Execute();
+ 
+             a.ShouldThrow<GracefulException>().And.Message
+                 .Should().Contain(LocalizableStrings.InstallToolCommandInvalidGlobalAndToolPath);
+@@ -385,12 +385,12 @@ public void WhenRunWithBothGlobalAndToolPathShowErrorMessage()
+         [Fact]
+         public void WhenRunWithNeitherOfGlobalNorToolPathShowErrorMessage()
+         {
+-            var result = Parser.Instance.Parse($"dotnet install tool {PackageId}");
+-            var appliedCommand = result["dotnet"]["install"]["tool"];
++            var result = Parser.Instance.Parse($"dotnet tool install {PackageId}");
++            var appliedCommand = result["dotnet"]["tool"]["install"];
+             var parser = Parser.Instance;
+-            var parseResult = parser.ParseFrom("dotnet install", new[] { "tool", PackageId });
++            var parseResult = parser.ParseFrom("dotnet tool", new[] { "install", "-g", PackageId });
+ 
+-            var installToolCommand = new InstallToolCommand(
++            var installCommand = new ToolInstallCommand(
+                 appliedCommand,
+                 parseResult,
+                 _createToolPackageStoreAndInstaller,
+@@ -398,7 +398,7 @@ public void WhenRunWithNeitherOfGlobalNorToolPathShowErrorMessage()
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim, true),
+                 _reporter);
+ 
+-            Action a = () => installToolCommand.Execute();
++            Action a = () => installCommand.Execute();
+ 
+             a.ShouldThrow<GracefulException>().And.Message
+                 .Should().Contain(LocalizableStrings.InstallToolCommandNeedGlobalOrToolPath);
+@@ -407,19 +407,19 @@ public void WhenRunWithNeitherOfGlobalNorToolPathShowErrorMessage()
+         [Fact]
+         public void WhenRunWithPackageIdAndBinPathItShouldNoteHaveEnvironmentPathInstruction()
+         {
+-            var result = Parser.Instance.Parse($"dotnet install tool --tool-path /tmp/folder {PackageId}");
+-            var appliedCommand = result["dotnet"]["install"]["tool"];
++            var result = Parser.Instance.Parse($"dotnet tool install --tool-path /tmp/folder {PackageId}");
++            var appliedCommand = result["dotnet"]["tool"]["install"];
+             var parser = Parser.Instance;
+-            var parseResult = parser.ParseFrom("dotnet install", new[] {"tool", PackageId});
++            var parseResult = parser.ParseFrom("dotnet tool", new[] {"install", "-g", PackageId});
+ 
+-            var installToolCommand = new InstallToolCommand(appliedCommand,
++            var installCommand = new ToolInstallCommand(appliedCommand,
+                 parseResult,
+                 _createToolPackageStoreAndInstaller,
+                 _createShellShimRepository,
+                 new EnvironmentPathInstructionMock(_reporter, PathToPlaceShim),
+                 _reporter);
+ 
+-            installToolCommand.Execute().Should().Be(0);
++            installCommand.Execute().Should().Be(0);
+ 
+             _reporter.Lines.Should().NotContain(l => l.Contains(EnvironmentPathInstructionMock.MockInstructionText));
+         }
+diff --git a/test/dotnet.Tests/CommandTests/ListToolCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolListCommandTests.cs
+similarity index 97%
+rename from test/dotnet.Tests/CommandTests/ListToolCommandTests.cs
+rename to test/dotnet.Tests/CommandTests/ToolListCommandTests.cs
+index 879f378..d7aca4c 100644
+--- a/test/dotnet.Tests/CommandTests/ListToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolListCommandTests.cs
+@@ -11,7 +11,7 @@
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.Tools;
+-using Microsoft.DotNet.Tools.List.Tool;
++using Microsoft.DotNet.Tools.Tool.List;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+@@ -19,15 +19,15 @@
+ using NuGet.Versioning;
+ using Xunit;
+ using Parser = Microsoft.DotNet.Cli.Parser;
+-using LocalizableStrings = Microsoft.DotNet.Tools.List.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.List.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tests.Commands
+ {
+-    public class ListToolCommandTests
++    public class ToolListCommandTests
+     {
+         private readonly BufferedReporter _reporter;
+ 
+-        public ListToolCommandTests()
++        public ToolListCommandTests()
+         {
+             _reporter = new BufferedReporter();
+         }
+@@ -241,9 +241,9 @@ private IToolPackage CreateMockBrokenPackage(string id, string version)
+ 
+         private ListToolCommand CreateCommand(IToolPackageStore store, string options = "", string expectedToolPath = null)
+         {
+-            ParseResult result = Parser.Instance.Parse("dotnet list tool " + options);
++            ParseResult result = Parser.Instance.Parse("dotnet tool list " + options);
+             return new ListToolCommand(
+-                result["dotnet"]["list"]["tool"],
++                result["dotnet"]["tool"]["list"],
+                 result,
+                 toolPath => { AssertExpectedToolPath(toolPath, expectedToolPath); return store; },
+                 _reporter);
+diff --git a/test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs
+similarity index 89%
+rename from test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs
+rename to test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs
+index 4707f8e..a9440f0 100644
+--- a/test/dotnet.Tests/CommandTests/UninstallToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolUninstallCommandTests.cs
+@@ -12,20 +12,20 @@
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.ToolPackage;
+ using Microsoft.DotNet.Tools;
+-using Microsoft.DotNet.Tools.Install.Tool;
+-using Microsoft.DotNet.Tools.Uninstall.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
++using Microsoft.DotNet.Tools.Tool.Uninstall;
+ using Microsoft.DotNet.Tools.Tests.ComponentMocks;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ using Xunit;
+ using Parser = Microsoft.DotNet.Cli.Parser;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Uninstall.Tool.LocalizableStrings;
+-using InstallLocalizableStrings = Microsoft.DotNet.Tools.Install.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.Uninstall.LocalizableStrings;
++using InstallLocalizableStrings = Microsoft.DotNet.Tools.Tool.Install.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tests.Commands
+ {
+-    public class UninstallToolCommandTests
++    public class ToolUninstallCommandTests
+     {
+         private readonly BufferedReporter _reporter;
+         private readonly IFileSystem _fileSystem;
+@@ -36,7 +36,7 @@ public class UninstallToolCommandTests
+         private const string ShimsDirectory = "shims";
+         private const string ToolsDirectory = "tools";
+ 
+-        public UninstallToolCommandTests()
++        public ToolUninstallCommandTests()
+         {
+             _reporter = new BufferedReporter();
+             _fileSystem = new FileSystemMockBuilder().Build();
+@@ -164,9 +164,9 @@ public void WhenRunWithNeitherOfGlobalNorToolPathShowErrorMessage()
+                 .Should().Contain(LocalizableStrings.UninstallToolCommandNeedGlobalOrToolPath);
+         }
+ 
+-        private InstallToolCommand CreateInstallCommand(string options)
++        private ToolInstallCommand CreateInstallCommand(string options)
+         {
+-            ParseResult result = Parser.Instance.Parse("dotnet install tool " + options);
++            ParseResult result = Parser.Instance.Parse("dotnet tool install " + options);
+ 
+             var store = new ToolPackageStoreMock(new DirectoryPath(ToolsDirectory), _fileSystem);
+             var packageInstallerMock = new ToolPackageInstallerMock(
+@@ -176,8 +176,8 @@ private InstallToolCommand CreateInstallCommand(string options)
+                     _fileSystem,
+                     _reporter));
+ 
+-            return new InstallToolCommand(
+-                result["dotnet"]["install"]["tool"],
++            return new ToolInstallCommand(
++                result["dotnet"]["tool"]["install"],
+                 result,
+                 (_) => (store, packageInstallerMock),
+                 (_) => new ShellShimRepositoryMock(new DirectoryPath(ShimsDirectory), _fileSystem),
+@@ -185,12 +185,12 @@ private InstallToolCommand CreateInstallCommand(string options)
+                 _reporter);
+         }
+ 
+-        private UninstallToolCommand CreateUninstallCommand(string options, Action uninstallCallback = null)
++        private ToolUninstallCommand CreateUninstallCommand(string options, Action uninstallCallback = null)
+         {
+-            ParseResult result = Parser.Instance.Parse("dotnet uninstall tool " + options);
++            ParseResult result = Parser.Instance.Parse("dotnet tool uninstall " + options);
+ 
+-            return new UninstallToolCommand(
+-                result["dotnet"]["uninstall"]["tool"],
++            return new ToolUninstallCommand(
++                result["dotnet"]["tool"]["uninstall"],
+                 result,
+                 (_) => new ToolPackageStoreMock(
+                     new DirectoryPath(ToolsDirectory),
+diff --git a/test/dotnet.Tests/CommandTests/UpdateToolCommandTests.cs b/test/dotnet.Tests/CommandTests/ToolUpdateCommandTests.cs
+similarity index 87%
+rename from test/dotnet.Tests/CommandTests/UpdateToolCommandTests.cs
+rename to test/dotnet.Tests/CommandTests/ToolUpdateCommandTests.cs
+index 9d2c6e5..4be7343 100644
+--- a/test/dotnet.Tests/CommandTests/UpdateToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ToolUpdateCommandTests.cs
+@@ -8,19 +8,19 @@
+ using Microsoft.DotNet.Cli.CommandLine;
+ using Microsoft.DotNet.Cli.Utils;
+ using Microsoft.DotNet.ToolPackage;
+-using Microsoft.DotNet.Tools.Install.Tool;
++using Microsoft.DotNet.Tools.Tool.Install;
+ using Microsoft.DotNet.Tools.Tests.ComponentMocks;
+ using Microsoft.DotNet.Tools.Test.Utilities;
+-using Microsoft.DotNet.Tools.Update.Tool;
++using Microsoft.DotNet.Tools.Tool.Update;
+ using Microsoft.Extensions.DependencyModel.Tests;
+ using Microsoft.Extensions.EnvironmentAbstractions;
+ using Xunit;
+ using Parser = Microsoft.DotNet.Cli.Parser;
+-using LocalizableStrings = Microsoft.DotNet.Tools.Update.Tool.LocalizableStrings;
++using LocalizableStrings = Microsoft.DotNet.Tools.Tool.Update.LocalizableStrings;
+ 
+ namespace Microsoft.DotNet.Tests.Commands
+ {
+-    public class UpdateToolCommandTests
++    public class ToolUpdateCommandTests
+     {
+         private readonly BufferedReporter _reporter;
+         private readonly IFileSystem _fileSystem;
+@@ -33,7 +33,7 @@ public class UpdateToolCommandTests
+         private const string ShimsDirectory = "shims";
+         private const string ToolsDirectory = "tools";
+ 
+-        public UpdateToolCommandTests()
++        public ToolUpdateCommandTests()
+         {
+             _reporter = new BufferedReporter();
+             _fileSystem = new FileSystemMockBuilder().Build();
+@@ -125,9 +125,9 @@ public void GivenAnExistedLowerversionWhenReinstallThrowsIthasTheFirstLineIndica
+             CreateInstallCommand($"-g {_packageId} --version {LowerPackageVersion}").Execute();
+             _reporter.Lines.Clear();
+ 
+-            ParseResult result = Parser.Instance.Parse("dotnet update tool " + $"-g {_packageId}");
+-            var command = new UpdateToolCommand(
+-                result["dotnet"]["update"]["tool"],
++            ParseResult result = Parser.Instance.Parse("dotnet tool update " + $"-g {_packageId}");
++            var command = new ToolUpdateCommand(
++                result["dotnet"]["tool"]["update"],
+                 result,
+                 _ => (_store,
+                     new ToolPackageInstallerMock(
+@@ -145,7 +145,7 @@ public void GivenAnExistedLowerversionWhenReinstallThrowsIthasTheFirstLineIndica
+             Action a = () => command.Execute();
+             a.ShouldThrow<GracefulException>().And.Message.Should().Contain(
+                 string.Format(LocalizableStrings.UpdateToolFailed, _packageId) + Environment.NewLine +
+-                string.Format(Tools.Install.Tool.LocalizableStrings.InvalidToolConfiguration, "Simulated error"));
++                string.Format(Tools.Tool.Install.LocalizableStrings.InvalidToolConfiguration, "Simulated error"));
+         }
+ 
+         [Fact]
+@@ -154,9 +154,9 @@ public void GivenAnExistedLowerversionWhenReinstallThrowsItRollsBack()
+             CreateInstallCommand($"-g {_packageId} --version {LowerPackageVersion}").Execute();
+             _reporter.Lines.Clear();
+ 
+-            ParseResult result = Parser.Instance.Parse("dotnet update tool " + $"-g {_packageId}");
+-            var command = new UpdateToolCommand(
+-                result["dotnet"]["update"]["tool"],
++            ParseResult result = Parser.Instance.Parse("dotnet tool update " + $"-g {_packageId}");
++            var command = new ToolUpdateCommand(
++                result["dotnet"]["tool"]["update"],
+                 result,
+                 _ => (_store,
+                     new ToolPackageInstallerMock(
+@@ -201,12 +201,12 @@ public void WhenRunWithNeitherOfGlobalNorToolPathShowErrorMessage()
+                     LocalizableStrings.UpdateToolCommandNeedGlobalOrToolPath);
+         }
+ 
+-        private InstallToolCommand CreateInstallCommand(string options)
++        private ToolInstallCommand CreateInstallCommand(string options)
+         {
+-            ParseResult result = Parser.Instance.Parse("dotnet install tool " + options);
++            ParseResult result = Parser.Instance.Parse("dotnet tool install " + options);
+ 
+-            return new InstallToolCommand(
+-                result["dotnet"]["install"]["tool"],
++            return new ToolInstallCommand(
++                result["dotnet"]["tool"]["install"],
+                 result,
+                 (_) => (_store, new ToolPackageInstallerMock(
+                     _fileSystem,
+@@ -221,12 +221,12 @@ private InstallToolCommand CreateInstallCommand(string options)
+                 _reporter);
+         }
+ 
+-        private UpdateToolCommand CreateUpdateCommand(string options)
++        private ToolUpdateCommand CreateUpdateCommand(string options)
+         {
+-            ParseResult result = Parser.Instance.Parse("dotnet update tool " + options);
++            ParseResult result = Parser.Instance.Parse("dotnet tool update " + options);
+ 
+-            return new UpdateToolCommand(
+-                result["dotnet"]["update"]["tool"],
++            return new ToolUpdateCommand(
++                result["dotnet"]["tool"]["update"],
+                 result,
+                 (_) => (_store, new ToolPackageInstallerMock(
+                     _fileSystem,
+diff --git a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+index 7750d38..61134ae 100644
+--- a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+@@ -24,9 +24,9 @@ public InstallToolParserTests(ITestOutputHelper output)
+         public void InstallGlobaltoolParserCanGetPackageIdAndPackageVersion()
+         {
+             var command = Parser.Instance;
+-            var result = command.Parse("dotnet install tool -g console.test.app --version 1.0.1");
++            var result = command.Parse("dotnet tool install -g console.test.app --version 1.0.1");
+ 
+-            var parseResult = result["dotnet"]["install"]["tool"];
++            var parseResult = result["dotnet"]["tool"]["install"];
+ 
+             var packageId = parseResult.Arguments.Single();
+             var packageVersion = parseResult.ValueOrDefault<string>("version");
+@@ -41,9 +41,9 @@ public void InstallGlobaltoolParserCanGetFollowingArguments()
+             var command = Parser.Instance;
+             var result =
+                 command.Parse(
+-                    @"dotnet install tool -g console.test.app --version 1.0.1 --framework netcoreapp2.0 --configfile C:\TestAssetLocalNugetFeed");
++                    @"dotnet tool install -g console.test.app --version 1.0.1 --framework netcoreapp2.0 --configfile C:\TestAssetLocalNugetFeed");
+ 
+-            var parseResult = result["dotnet"]["install"]["tool"];
++            var parseResult = result["dotnet"]["tool"]["install"];
+ 
+             parseResult.ValueOrDefault<string>("configfile").Should().Be(@"C:\TestAssetLocalNugetFeed");
+             parseResult.ValueOrDefault<string>("framework").Should().Be("netcoreapp2.0");
+@@ -55,9 +55,9 @@ public void InstallToolParserCanParseSourceOption()
+             const string expectedSourceValue = "TestSourceValue";
+ 
+             var result =
+-                Parser.Instance.Parse($"dotnet install tool -g --source-feed {expectedSourceValue} console.test.app");
++                Parser.Instance.Parse($"dotnet tool install -g --source-feed {expectedSourceValue} console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["install"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["install"];
+             appliedOptions.ValueOrDefault<string[]>("source-feed").First().Should().Be(expectedSourceValue);
+         }
+ 
+@@ -69,11 +69,11 @@ public void InstallToolParserCanParseMultipleSourceOption()
+ 
+             var result =
+                 Parser.Instance.Parse(
+-                    $"dotnet install tool -g " +
++                    $"dotnet tool install -g " +
+                     $"--source-feed {expectedSourceValue1} " +
+                     $"--source-feed {expectedSourceValue2} console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["install"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["install"];
+ 
+             appliedOptions.ValueOrDefault<string[]>("source-feed")[0].Should().Be(expectedSourceValue1);
+             appliedOptions.ValueOrDefault<string[]>("source-feed")[1].Should().Be(expectedSourceValue2);
+@@ -82,9 +82,9 @@ public void InstallToolParserCanParseMultipleSourceOption()
+         [Fact]
+         public void InstallToolParserCanGetGlobalOption()
+         {
+-            var result = Parser.Instance.Parse("dotnet install tool -g console.test.app");
++            var result = Parser.Instance.Parse("dotnet tool install -g console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["install"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["install"];
+             appliedOptions.ValueOrDefault<bool>("global").Should().Be(true);
+         }
+ 
+@@ -93,9 +93,9 @@ public void InstallToolParserCanParseVerbosityOption()
+         {
+             const string expectedVerbosityLevel = "diag";
+ 
+-            var result = Parser.Instance.Parse($"dotnet install tool -g --verbosity:{expectedVerbosityLevel} console.test.app");
++            var result = Parser.Instance.Parse($"dotnet tool install -g --verbosity:{expectedVerbosityLevel} console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["install"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["install"];
+             appliedOptions.SingleArgumentOrDefault("verbosity").Should().Be(expectedVerbosityLevel);
+         }
+ 
+@@ -103,9 +103,9 @@ public void InstallToolParserCanParseVerbosityOption()
+         public void InstallToolParserCanParseToolPathOption()
+         {
+             var result =
+-                Parser.Instance.Parse(@"dotnet install tool --tool-path C:\Tools console.test.app");
++                Parser.Instance.Parse(@"dotnet tool install --tool-path C:\Tools console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["install"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["install"];
+             appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\Tools");
+         }
+     }
+diff --git a/test/dotnet.Tests/ParserTests/ListToolParserTests.cs b/test/dotnet.Tests/ParserTests/ListToolParserTests.cs
+index b538f8e..d55b67e 100644
+--- a/test/dotnet.Tests/ParserTests/ListToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/ListToolParserTests.cs
+@@ -23,9 +23,9 @@ public ListToolParserTests(ITestOutputHelper output)
+         [Fact]
+         public void ListToolParserCanGetGlobalOption()
+         {
+-            var result = Parser.Instance.Parse("dotnet list tool -g");
++            var result = Parser.Instance.Parse("dotnet tool list -g");
+ 
+-            var appliedOptions = result["dotnet"]["list"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["list"];
+             appliedOptions.ValueOrDefault<bool>("global").Should().Be(true);
+         }
+ 
+@@ -33,9 +33,9 @@ public void ListToolParserCanGetGlobalOption()
+         public void ListToolParserCanParseToolPathOption()
+         {
+             var result =
+-                Parser.Instance.Parse(@"dotnet list tool --tool-path C:\Tools ");
++                Parser.Instance.Parse(@"dotnet tool list --tool-path C:\Tools ");
+ 
+-            var appliedOptions = result["dotnet"]["list"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["list"];
+             appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\Tools");
+         }
+     }
+diff --git a/test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs b/test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs
+index ace3874..a61616f 100644
+--- a/test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs
+@@ -24,9 +24,9 @@ public UninstallToolParserTests(ITestOutputHelper output)
+         public void UninstallToolParserCanGetPackageId()
+         {
+             var command = Parser.Instance;
+-            var result = command.Parse("dotnet uninstall tool -g console.test.app");
++            var result = command.Parse("dotnet tool uninstall -g console.test.app");
+ 
+-            var parseResult = result["dotnet"]["uninstall"]["tool"];
++            var parseResult = result["dotnet"]["tool"]["uninstall"];
+ 
+             var packageId = parseResult.Arguments.Single();
+ 
+@@ -36,9 +36,9 @@ public void UninstallToolParserCanGetPackageId()
+         [Fact]
+         public void UninstallToolParserCanGetGlobalOption()
+         {
+-            var result = Parser.Instance.Parse("dotnet uninstall tool -g console.test.app");
++            var result = Parser.Instance.Parse("dotnet tool uninstall -g console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["uninstall"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["uninstall"];
+             appliedOptions.ValueOrDefault<bool>("global").Should().Be(true);
+         }
+ 
+@@ -46,9 +46,9 @@ public void UninstallToolParserCanGetGlobalOption()
+         public void UninstallToolParserCanParseToolPathOption()
+         {
+             var result =
+-                Parser.Instance.Parse(@"dotnet uninstall tool --tool-path C:\Tools console.test.app");
++                Parser.Instance.Parse(@"dotnet tool uninstall --tool-path C:\Tools console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["uninstall"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["uninstall"];
+             appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\Tools");
+         }
+     }
+diff --git a/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs b/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs
+index b0c7b52..4f94dc8 100644
+--- a/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/UpdateToolParserTests.cs
+@@ -24,9 +24,9 @@ public UpdateInstallToolParserTests(ITestOutputHelper output)
+         public void UpdateGlobaltoolParserCanGetPackageId()
+         {
+             var command = Parser.Instance;
+-            var result = command.Parse("dotnet update tool -g console.test.app");
++            var result = command.Parse("dotnet tool update -g console.test.app");
+ 
+-            var parseResult = result["dotnet"]["update"]["tool"];
++            var parseResult = result["dotnet"]["tool"]["update"];
+ 
+             var packageId = parseResult.Arguments.Single();
+ 
+@@ -36,9 +36,9 @@ public void UpdateGlobaltoolParserCanGetPackageId()
+         [Fact]
+         public void UpdateToolParserCanGetGlobalOption()
+         {
+-            var result = Parser.Instance.Parse("dotnet update tool -g console.test.app");
++            var result = Parser.Instance.Parse("dotnet tool update -g console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["update"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["update"];
+             appliedOptions.ValueOrDefault<bool>("global").Should().Be(true);
+         }
+ 
+@@ -48,9 +48,9 @@ public void UpdateToolParserCanGetFollowingArguments()
+             var command = Parser.Instance;
+             var result =
+                 command.Parse(
+-                    @"dotnet update tool -g console.test.app --version 1.0.1 --framework netcoreapp2.0 --configfile C:\TestAssetLocalNugetFeed");
++                    @"dotnet tool update -g console.test.app --version 1.0.1 --framework netcoreapp2.0 --configfile C:\TestAssetLocalNugetFeed");
+ 
+-            var parseResult = result["dotnet"]["update"]["tool"];
++            var parseResult = result["dotnet"]["tool"]["update"];
+ 
+             parseResult.ValueOrDefault<string>("configfile").Should().Be(@"C:\TestAssetLocalNugetFeed");
+             parseResult.ValueOrDefault<string>("framework").Should().Be("netcoreapp2.0");
+@@ -62,9 +62,9 @@ public void UpdateToolParserCanParseSourceOption()
+             const string expectedSourceValue = "TestSourceValue";
+ 
+             var result =
+-                Parser.Instance.Parse($"dotnet update tool -g --source-feed {expectedSourceValue} console.test.app");
++                Parser.Instance.Parse($"dotnet tool update -g --source-feed {expectedSourceValue} console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["update"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["update"];
+             appliedOptions.ValueOrDefault<string[]>("source-feed").First().Should().Be(expectedSourceValue);
+         }
+ 
+@@ -76,11 +76,11 @@ public void UpdateToolParserCanParseMultipleSourceOption()
+ 
+             var result =
+                 Parser.Instance.Parse(
+-                    $"dotnet update tool -g " +
++                    $"dotnet tool update -g " +
+                     $"--source-feed {expectedSourceValue1} " +
+                     $"--source-feed {expectedSourceValue2} console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["update"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["update"];
+ 
+             appliedOptions.ValueOrDefault<string[]>("source-feed")[0].Should().Be(expectedSourceValue1);
+             appliedOptions.ValueOrDefault<string[]>("source-feed")[1].Should().Be(expectedSourceValue2);
+@@ -92,9 +92,9 @@ public void UpdateToolParserCanParseVerbosityOption()
+             const string expectedVerbosityLevel = "diag";
+ 
+             var result =
+-                Parser.Instance.Parse($"dotnet update tool -g --verbosity:{expectedVerbosityLevel} console.test.app");
++                Parser.Instance.Parse($"dotnet tool update -g --verbosity:{expectedVerbosityLevel} console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["update"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["update"];
+             appliedOptions.SingleArgumentOrDefault("verbosity").Should().Be(expectedVerbosityLevel);
+         }
+ 
+@@ -102,9 +102,9 @@ public void UpdateToolParserCanParseVerbosityOption()
+         public void UpdateToolParserCanParseToolPathOption()
+         {
+             var result =
+-                Parser.Instance.Parse(@"dotnet update tool --tool-path C:\TestAssetLocalNugetFeed console.test.app");
++                Parser.Instance.Parse(@"dotnet tool update --tool-path C:\TestAssetLocalNugetFeed console.test.app");
+ 
+-            var appliedOptions = result["dotnet"]["update"]["tool"];
++            var appliedOptions = result["dotnet"]["tool"]["update"];
+             appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\TestAssetLocalNugetFeed");
+         }
+     }
+-- 
+2.7.4
+

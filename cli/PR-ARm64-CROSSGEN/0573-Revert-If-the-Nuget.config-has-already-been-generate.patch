@@ -1,0 +1,26 @@
+From 94fc976ea54196e98cf6b0301aad78c3fa08ae4e Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Tue, 23 Jan 2018 17:45:14 +0000
+Subject: [PATCH] Revert "If the Nuget.config has already been generated, do
+ not re-generate the file every time 'Run-Build' or 'Build' is called."
+
+This reverts commit 9d5bd8637e2c6ab9ab10657e5577b1644a102958.
+---
+ build/NugetConfigFile.targets | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/build/NugetConfigFile.targets b/build/NugetConfigFile.targets
+index 3c83fe7..128a689 100644
+--- a/build/NugetConfigFile.targets
++++ b/build/NugetConfigFile.targets
+@@ -1,6 +1,5 @@
+ <Project ToolsVersion="15.0">
+-  <Target Name="WriteNugetConfigFile"
+-          Condition=" !Exists('$(GeneratedNuGetConfig)') ">
++  <Target Name="WriteNugetConfigFile">
+ 
+       <ItemGroup>
+         <NugetConfigPrivateFeeds Include="$(ExternalRestoreSources.Split(';'))" />
+-- 
+2.7.4
+

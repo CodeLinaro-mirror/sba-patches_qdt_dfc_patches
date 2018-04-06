@@ -1,0 +1,26 @@
+From 8b1c2c5026defb67015a6efe4e41e550ea24c385 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 6 Dec 2017 22:44:51 -0800
+Subject: [PATCH] One more old style version package name needed to change in
+ redist.
+
+---
+ src/redist/redist.csproj | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index 2136555..dc2680c 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -86,7 +86,7 @@
+     </ItemGroup>
+     <PropertyGroup>
+       <ReplacementPattern>"version": ".*"</ReplacementPattern>
+-      <ReplacementString>"version": "$(CLI_SharedFrameworkVersion)"</ReplacementString>
++      <ReplacementString>"version": "$(MicrosoftNETCoreAppPackageVersion)"</ReplacementString>
+     </PropertyGroup>
+     <ReplaceFileContents
+       InputFile="%(RoslynRuntimeConfigs.Identity)"
+-- 
+2.7.4
+

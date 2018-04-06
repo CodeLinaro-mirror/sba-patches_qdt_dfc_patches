@@ -1,0 +1,40 @@
+From bb90633cadb24ce68c279b56ba98920618f20ae0 Mon Sep 17 00:00:00 2001
+From: seancpeters <sepeters@microsoft.com>
+Date: Thu, 31 Aug 2017 16:38:33 -0700
+Subject: [PATCH] annotated the commented out test cases related to
+ netstandard2.0
+
+---
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs                  | 2 +-
+ test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index 1c19885..a356f1e 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -79,7 +79,7 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+ 
+         [Theory]
+         [InlineData("console", "RuntimeFrameworkVersion", "microsoft.netcore.app")]
+-        // issue with netstandard2.0 - formerly both test cases were skipped because of: https://github.com/dotnet/cli/issues/7476
++        // re-enable when this bug is resolved: https://github.com/dotnet/cli/pull/7554
+         //[InlineData("classlib", "NetStandardImplicitPackageVersion", "netstandard.library")]
+         public void NewProjectRestoresCorrectPackageVersion(string type, string propertyName, string packageName)
+         {
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+index b44f445..a8f2b93 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+@@ -27,7 +27,7 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+         [InlineData("C#", "react", false, true)]
+         [InlineData("C#", "reactredux", false, true)]
+         [InlineData("F#", "console", false, false)]
+-        // issue with netstandard2.0 --- formerly was issue with: https://github.com/dotnet/cli/issues/7476
++        // re-enable when this bug is resolved: https://github.com/dotnet/cli/pull/7554
+         //[InlineData("F#", "classlib", false, false)]
+         [InlineData("F#", "mstest", false, false)]
+         [InlineData("F#", "xunit", false, false)]
+-- 
+2.7.4
+

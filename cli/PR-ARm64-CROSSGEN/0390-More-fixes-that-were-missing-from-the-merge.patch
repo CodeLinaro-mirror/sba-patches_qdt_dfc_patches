@@ -1,0 +1,252 @@
+From 90e254b9ed248d729c6de09e180a1ca499016269 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Thu, 7 Dec 2017 13:23:27 -0800
+Subject: [PATCH] More fixes that were missing from the merge.
+
+---
+ Directory.Build.props                                          |  2 +-
+ build/BundledRuntimes.props                                    | 10 +++++-----
+ build/CrossGen.props                                           |  2 +-
+ build/DependencyVersions.props                                 |  4 +++-
+ build/package/Installer.DEB.targets                            |  2 +-
+ build/package/Installer.PKG.targets                            |  2 +-
+ build/package/Installer.RPM.targets                            |  4 ++--
+ build/sdks/sdks.csproj                                         |  2 +-
+ .../dotnet-cli-build.Tests/dotnet-cli-build.Tests.csproj       |  2 +-
+ build_projects/dotnet-cli-build/dotnet-cli-build.csproj        |  1 +
+ .../Microsoft.DotNet.ShellShim.Tests.csproj                    |  2 +-
+ .../Microsoft.DotNet.ToolPackage.Tests.csproj                  |  2 +-
+ .../Microsoft.DotNet.Tools.Tests.Utilities.csproj              |  5 -----
+ 13 files changed, 19 insertions(+), 21 deletions(-)
+
+diff --git a/Directory.Build.props b/Directory.Build.props
+index a75ddc8..bf39e0e 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -38,6 +38,7 @@ tools\TestAssetsDependencies\TestAssetsDependencies.csproj
+   <Import Condition=" '$(GeneratePropsFile)' != 'true' " Project="$(BuildInfoProps)" />
+ 
+   <Import Project="build/BranchInfo.props" />
++  <Import Project="build/AzureInfo.props" />
+ 
+   <Import Project="build/DependencyVersions.props" />
+   <Import Project="build/Version.props" />
+@@ -62,7 +63,6 @@ tools\TestAssetsDependencies\TestAssetsDependencies.csproj
+     <Import Project="build/CrossGen.props" />
+     <Import Project="build/BackwardsCompatibilityRuntimes.props" />
+ 
+-    <Import Project="build/AzureInfo.props" />
+     <Import Project="build/InstallerInfo.props" />
+     <Import Project="build/GenerateResxSource.targets" />
+   </ImportGroup>
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index 098f8f0..afa3f6b 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -13,19 +13,19 @@
+     <DownloadedHostFxrInstallerFileName Condition=" '$(InstallerExtension)' != '' ">dotnet-hostfxr$(InstallerStartSuffix)-$(HostFxrVersion)-$(CoreSetupRid)$(InstallerExtension)</DownloadedHostFxrInstallerFileName>
+     <DownloadedHostFxrInstallerFile Condition=" '$(InstallerExtension)' != '' ">$(PackagesDirectory)/$(DownloadedHostFxrInstallerFileName)</DownloadedHostFxrInstallerFile>
+ 
+-    <DownloadedSharedFrameworkInstallerFileName Condition=" '$(InstallerExtension)' != '' ">dotnet-runtime$(InstallerStartSuffix)-$(SharedFrameworkVersion)-$(CoreSetupRid)$(InstallerExtension)</DownloadedSharedFrameworkInstallerFileName>
++    <DownloadedSharedFrameworkInstallerFileName Condition=" '$(InstallerExtension)' != '' ">dotnet-runtime$(InstallerStartSuffix)-$(MicrosoftNETCoreAppPackageVersion)-$(CoreSetupRid)$(InstallerExtension)</DownloadedSharedFrameworkInstallerFileName>
+     <DownloadedSharedFrameworkInstallerFile Condition=" '$(InstallerExtension)' != '' ">$(PackagesDirectory)/$(DownloadedSharedFrameworkInstallerFileName)</DownloadedSharedFrameworkInstallerFile>
+ 
+     <!-- Use the portable linux-x64 Rid when downloading the shared framework compressed file.
+          NOTE: There isn't a 'linux-x64' version of the installers or the additional shared framweork. -->
+     <SharedFrameworkRid>$(CoreSetupRid)</SharedFrameworkRid>
+     <SharedFrameworkRid Condition=" '$(UsePortableLinuxSharedFramework)' == 'true' ">linux-x64</SharedFrameworkRid>
+-    <CombinedFrameworkHostCompressedFileName>dotnet-runtime-$(SharedFrameworkVersion)-$(SharedFrameworkRid)$(ArchiveExtension)</CombinedFrameworkHostCompressedFileName>
++    <CombinedFrameworkHostCompressedFileName>dotnet-runtime-$(MicrosoftNETCoreAppPackageVersion)-$(SharedFrameworkRid)$(ArchiveExtension)</CombinedFrameworkHostCompressedFileName>
+   </PropertyGroup>
+ 
+   <PropertyGroup>
+     <CoreSetupRootUrl>$(CoreSetupBlobRootUrl)Runtime/</CoreSetupRootUrl>
+-    <CoreSetupDownloadDirectory>$(IntermediateDirectory)/coreSetupDownload/$(SharedFrameworkVersion)</CoreSetupDownloadDirectory>
++    <CoreSetupDownloadDirectory>$(IntermediateDirectory)/coreSetupDownload/$(MicrosoftNETCoreAppPackageVersion)</CoreSetupDownloadDirectory>
+     <CombinedSharedHostAndFrameworkArchive>$(CoreSetupDownloadDirectory)/combinedSharedHostAndFrameworkArchive$(ArchiveExtension)</CombinedSharedHostAndFrameworkArchive>
+   </PropertyGroup>
+ 
+@@ -47,14 +47,14 @@
+   <ItemGroup>
+     <_DownloadAndExtractItem Include="CombinedSharedHostAndFrameworkArchive"
+                              Condition="!Exists('$(CombinedSharedHostAndFrameworkArchive)')">
+-      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(CombinedSharedHostAndFrameworkArchive)</DownloadFileName>
+       <ExtractDestination>$(SharedFrameworkPublishDirectory)</ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedFrameworkInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedFrameworkInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(MicrosoftNETCoreAppPackageVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+diff --git a/build/CrossGen.props b/build/CrossGen.props
+index ac21404..6a59076 100644
+--- a/build/CrossGen.props
++++ b/build/CrossGen.props
+@@ -3,6 +3,6 @@
+     <RuntimeNETCoreAppPackageName>runtime.$(SharedFrameworkRid).microsoft.netcore.app</RuntimeNETCoreAppPackageName>
+     <CrossgenPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/tools/crossgen$(ExeExtension)</CrossgenPath>
+     <LibCLRJitPath>$(NuGetPackagesDir)/$(RuntimeNETCoreAppPackageName)/$(MicrosoftNETCoreAppPackageVersion)/runtimes/$(SharedFrameworkRid)/native/$(DynamicLibPrefix)clrjit$(DynamicLibExtension)</LibCLRJitPath>
+-    <SharedFrameworkNameVersionPath>$(OutputDirectory)/shared/$(SharedFrameworkName)/$(SharedFrameworkVersion)</SharedFrameworkNameVersionPath>
++    <SharedFrameworkNameVersionPath>$(OutputDirectory)/shared/$(SharedFrameworkName)/$(MicrosoftNETCoreAppPackageVersion)</SharedFrameworkNameVersionPath>
+   </PropertyGroup>
+ </Project>
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index cb38ca2..fd0179d 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -13,7 +13,7 @@
+     <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+     <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
+-    <MicrosoftNETSdkPackageVersion>15.5.0-preview-20171116-1</MicrosoftNETSdkPackageVersion>
++    <MicrosoftNETSdkPackageVersion>2.1.0-preview1-20171204-1</MicrosoftNETSdkPackageVersion>
+     <MicrosoftNETBuildExtensionsPackageVersion>$(MicrosoftNETSdkPackageVersion)</MicrosoftNETBuildExtensionsPackageVersion>
+     <MicrosoftNETSdkWebPackageVersion>2.0.0-rel-20171110-671</MicrosoftNETSdkWebPackageVersion>
+     <MicrosoftNETSdkPublishPackageVersion>$(MicrosoftNETSdkWebPackageVersion)</MicrosoftNETSdkPublishPackageVersion>
+@@ -57,6 +57,8 @@
+ 
+   <PropertyGroup>
+     <CLI_NETStandardLibraryNETFrameworkVersion>2.0.1-servicing-25908-02</CLI_NETStandardLibraryNETFrameworkVersion>
++    <SharedHostVersion>$(MicrosoftNETCoreAppPackageVersion)</SharedHostVersion>
++    <HostFxrVersion>$(MicrosoftNETCoreAppPackageVersion)</HostFxrVersion>
+ 
+     <AspNetCoreTemplatePackageVersion>2.0.3</AspNetCoreTemplatePackageVersion>
+     <AspNetCoreRuntimePackageBrandName>aspnetcore-store</AspNetCoreRuntimePackageBrandName>
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index 6e0020d..e8bcb67 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -27,7 +27,7 @@
+     <PropertyGroup>
+       <SdkDebianPackageVersion>$(SdkVersion)</SdkDebianPackageVersion>
+       <SdkDebianPackageName>dotnet-sdk-$(SdkDebianPackageVersion)</SdkDebianPackageName>
+-      <SharedFxDebianPackageVersion>$(SharedFrameworkVersion)</SharedFxDebianPackageVersion>
++      <SharedFxDebianPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</SharedFxDebianPackageVersion>
+       <SharedFxDebianPackageName>dotnet-runtime-$(SharedFxDebianPackageVersion)</SharedFxDebianPackageName>
+       <SharedFxDebianPackageName>$(SharedFxDebianPackageName.ToLower())</SharedFxDebianPackageName>
+       <HostFxrDebianPackageVersion>$(HostFxrVersion)</HostFxrDebianPackageVersion>
+diff --git a/build/package/Installer.PKG.targets b/build/package/Installer.PKG.targets
+index c2c3f8a..8d713c4 100644
+--- a/build/package/Installer.PKG.targets
++++ b/build/package/Installer.PKG.targets
+@@ -6,7 +6,7 @@
+     <!-- Properties for pkg build -->
+     <SharedHostComponentId>com.microsoft.dotnet.sharedhost.$(SharedHostVersion).component.osx.x64</SharedHostComponentId>
+     <HostFxrComponentId>com.microsoft.dotnet.hostfxr.$(HostFxrVersion).component.osx.x64</HostFxrComponentId>
+-    <SharedFrameworkComponentId>com.microsoft.dotnet.sharedframework.$(SharedFrameworkNugetName).$(SharedFrameworkVersion).component.osx.x64</SharedFrameworkComponentId>
++    <SharedFrameworkComponentId>com.microsoft.dotnet.sharedframework.$(SharedFrameworkNugetName).$(MicrosoftNETCoreAppPackageVersion).component.osx.x64</SharedFrameworkComponentId>
+     <SdkComponentId>com.microsoft.dotnet.dev.$(SdkVersion).component.osx.x64</SdkComponentId>
+     <SdkProductArchiveId>com.microsoft.dotnet.dev.$(SdkVersion).osx.x64</SdkProductArchiveId>
+ 
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index 7deaeb6..5434791 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -68,7 +68,7 @@
+     <!-- Replace config json variables -->
+     <ItemGroup>
+       <SDKTokenValue Include="%SHARED_HOST_RPM_VERSION%">
+-        <ReplacementString>$(SharedFrameworkVersion)</ReplacementString>
++        <ReplacementString>$(MicrosoftNETCoreAppPackageVersion)</ReplacementString>
+       </SDKTokenValue>
+       <SDKTokenValue Include="%ASPNETCOREPACKAGESTORE_RPM_PACKAGE_NAME%">
+         <ReplacementString>$(AspNetCoreRuntimePackageName)</ReplacementString>
+@@ -168,7 +168,7 @@
+     <PropertyGroup>
+       <SdkRpmPackageVersion>$(SdkVersion)</SdkRpmPackageVersion>
+       <SdkRpmPackageName>$(ArtifactNameCombinedHostHostFxrFrameworkSdk)-$(SdkRpmPackageVersion)</SdkRpmPackageName>
+-      <SharedFxRpmPackageVersion>$(SharedFrameworkVersion)</SharedFxRpmPackageVersion>
++      <SharedFxRpmPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</SharedFxRpmPackageVersion>
+       <SharedFxRpmPackageName>dotnet-runtime-$(SharedFxRpmPackageVersion)</SharedFxRpmPackageName>
+       <SharedFxRpmPackageName>$(SharedFxRpmPackageName.ToLower())</SharedFxRpmPackageName>
+       <HostFxrRpmPackageVersion>$(HostFxrVersion)</HostFxrRpmPackageVersion>
+diff --git a/build/sdks/sdks.csproj b/build/sdks/sdks.csproj
+index f246e1f..496599e 100755
+--- a/build/sdks/sdks.csproj
++++ b/build/sdks/sdks.csproj
+@@ -9,7 +9,7 @@
+ 
+   <ItemGroup>
+     <PackageReference Include="$(DependencyPackageName)" Version="$(DependencyPackageVersion)" />
+-    <PackageReference Condition="'$(DependencyPackageName)' == 'Microsoft.NET.Sdk.Web'" Include="Microsoft.NET.Sdk" Version="$(CLI_NETSDK_Version)" />
++    <PackageReference Condition="'$(DependencyPackageName)' == 'Microsoft.NET.Sdk.Web'" Include="Microsoft.NET.Sdk" Version="$(MicrosoftNETSdkPackageVersion)" />
+   </ItemGroup>
+ 
+   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+diff --git a/build_projects/dotnet-cli-build.Tests/dotnet-cli-build.Tests.csproj b/build_projects/dotnet-cli-build.Tests/dotnet-cli-build.Tests.csproj
+index e28340d..d424763 100644
+--- a/build_projects/dotnet-cli-build.Tests/dotnet-cli-build.Tests.csproj
++++ b/build_projects/dotnet-cli-build.Tests/dotnet-cli-build.Tests.csproj
+@@ -9,7 +9,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(CLI_TestPlatform_Version)" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftTestPlatformCLIPackageVersion)" />
+     <PackageReference Include="xunit" Version="2.2.0" />
+     <PackageReference Include="xunit.runner.visualstudio" Version="2.2.0" />
+     <PackageReference Include="FluentAssertions" Version="4.18.0" />
+diff --git a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+index 53af1d6..d047bf2 100644
+--- a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
++++ b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+@@ -14,6 +14,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
++    <PackageReference Include="Microsoft.NETCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
+     <PackageReference Include="Microsoft.Build" Version="15.4.8" />
+     <PackageReference Include="Microsoft.CSharp" Version="4.0.1" />
+     <PackageReference Include="System.Dynamic.Runtime" Version="4.0.11" />
+diff --git a/test/Microsoft.DotNet.ShellShim.Tests/Microsoft.DotNet.ShellShim.Tests.csproj b/test/Microsoft.DotNet.ShellShim.Tests/Microsoft.DotNet.ShellShim.Tests.csproj
+index 3a9912f..64fdac7 100644
+--- a/test/Microsoft.DotNet.ShellShim.Tests/Microsoft.DotNet.ShellShim.Tests.csproj
++++ b/test/Microsoft.DotNet.ShellShim.Tests/Microsoft.DotNet.ShellShim.Tests.csproj
+@@ -1,7 +1,7 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+-    <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
++    <RuntimeFrameworkVersion>$(MicrosoftNETCoreAppPackageVersion)</RuntimeFrameworkVersion>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+     <SignAssembly>true</SignAssembly>
+     <PublicSign Condition=" '$(OS)' != 'Windows_NT' ">true</PublicSign>
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj b/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj
+index 884dffc..67cf2b3 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/Microsoft.DotNet.ToolPackage.Tests.csproj
+@@ -1,7 +1,7 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <TargetFramework>$(CliTargetFramework)</TargetFramework>
+-    <RuntimeFrameworkVersion>$(CLI_SharedFrameworkVersion)</RuntimeFrameworkVersion>
++    <RuntimeFrameworkVersion>$(MicrosoftNETCoreAppPackageVersion)</RuntimeFrameworkVersion>
+     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+     <AssemblyOriginatorKeyFile>../../tools/Key.snk</AssemblyOriginatorKeyFile>
+     <SignAssembly>true</SignAssembly>
+diff --git a/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj b/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
+index 002a72f..903f127 100644
+--- a/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
++++ b/test/Microsoft.DotNet.Tools.Tests.Utilities/Microsoft.DotNet.Tools.Tests.Utilities.csproj
+@@ -18,12 +18,7 @@
+ 
+   <ItemGroup>
+     <PackageReference Include="FluentAssertions" Version="4.18.0" />
+-<<<<<<< HEAD
+-    <PackageReference Include="xunit" Version="2.2.0" />
+-    <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(PlatformAbstractionsVersion)" />
+-=======
+     <PackageReference Include="xunit" Version="2.2.0-beta4-build3444" />
+     <PackageReference Include="Microsoft.DotNet.PlatformAbstractions" Version="$(MicrosoftDotNetPlatformAbstractionsPackageVersion)" />
+->>>>>>> dotnet/release/15.5
+   </ItemGroup>
+ </Project>
+\ No newline at end of file
+-- 
+2.7.4
+

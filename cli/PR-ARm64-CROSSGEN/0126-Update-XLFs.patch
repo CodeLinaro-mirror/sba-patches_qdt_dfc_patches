@@ -1,0 +1,219 @@
+From b1fda1c367bb3ebff027192028ce7b2ab1d32a14 Mon Sep 17 00:00:00 2001
+From: Mike Lorbetske <mike.lorbetske@n3-p.com>
+Date: Fri, 29 Sep 2017 12:59:44 -0700
+Subject: [PATCH] Update XLFs
+
+---
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf   | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf | 4 ++--
+ src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf | 4 ++--
+ 13 files changed, 26 insertions(+), 26 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf
+index 60ce2ef..8ea09af 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.cs.xlf
+@@ -103,8 +103,8 @@ Aktuální {1} je {2}.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Profil spuštění není objektem JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Profil spuštění není objektem JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf
+index 2349aaf..c4888a8 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.de.xlf
+@@ -103,8 +103,8 @@ Ein ausführbares Projekt sollte ein ausführbares TFM (z.B. netcoreapp2.0) verw
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Das Startprofil ist kein JSON-Objekt.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Das Startprofil ist kein JSON-Objekt.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf
+index 4c05cc1..f22075f 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.es.xlf
+@@ -103,8 +103,8 @@ El actual {1} es "{2}".</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">El perfil de inicio no es un objeto JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">El perfil de inicio no es un objeto JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf
+index f62af58..cb25dab 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.fr.xlf
+@@ -103,8 +103,8 @@ Le {1} actuel est '{2}'.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Le profil de lancement n'est pas un objet JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Le profil de lancement n'est pas un objet JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf
+index ba75128..13ca40c 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.it.xlf
+@@ -103,8 +103,8 @@ Il valore corrente di {1} è '{2}'.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Il profilo di avvio non è un oggetto JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Il profilo di avvio non è un oggetto JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf
+index fa08955..8f52f73 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ja.xlf
+@@ -103,8 +103,8 @@ The current {1} is '{2}'.</source>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">起動プロファイルが JSON オブジェクトではありません。</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">起動プロファイルが JSON オブジェクトではありません。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf
+index 41a2ec9..86ff5d8 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ko.xlf
+@@ -103,8 +103,8 @@ The current {1} is '{2}'.</source>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">시작 프로필이 JSON 개체가 아닙니다.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">시작 프로필이 JSON 개체가 아닙니다.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf
+index aab3a49..b07a84d 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pl.xlf
+@@ -103,8 +103,8 @@ Bieżący element {1}: „{2}”.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Profil uruchamiania nie jest obiektem JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Profil uruchamiania nie jest obiektem JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf
+index 2843c82..1e19ebc 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.pt-BR.xlf
+@@ -103,8 +103,8 @@ O {1} atual é '{2}'.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">O perfil de inicialização não é um objeto JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">O perfil de inicialização não é um objeto JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf
+index 95b1e04..cf00bd4 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.ru.xlf
+@@ -103,8 +103,8 @@ The current {1} is '{2}'.</source>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Профиль запуска не является объектом JSON.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Профиль запуска не является объектом JSON.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf
+index a3a9211..9a21b7d 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.tr.xlf
+@@ -103,8 +103,8 @@ Geçerli {1}: '{2}'.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">Başlatma profili bir JSON nesnesi değil.</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">Başlatma profili bir JSON nesnesi değil.</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf
+index a4b5c43..4ac5ce3 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -103,8 +103,8 @@ The current {1} is '{2}'.</source>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">启动配置文件不是 JSON 对象。</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">启动配置文件不是 JSON 对象。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+diff --git a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf
+index b9bd6e9..05567e5 100644
+--- a/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-run/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -103,8 +103,8 @@ The current {1} is '{2}'.</source>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileIsNotAJsonObject">
+-        <source>Launch profile is not a JSON object.</source>
+-        <target state="translated">啟動設定檔並非 JSON 物件。</target>
++        <source>A profile with the specified name could not be found or is not a valid JSON object.</source>
++        <target state="needs-review-translation">啟動設定檔並非 JSON 物件。</target>
+         <note />
+       </trans-unit>
+       <trans-unit id="LaunchProfileHandlerCannotBeLocated">
+-- 
+2.7.4
+

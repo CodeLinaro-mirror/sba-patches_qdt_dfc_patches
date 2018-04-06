@@ -1,0 +1,24 @@
+From a45016573294aae05df226014d6647cffa10bcdf Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Tue, 17 Oct 2017 16:54:22 -0700
+Subject: [PATCH] Updating the branding to 2.2.0
+
+---
+ build/Branding.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/Branding.props b/build/Branding.props
+index 5e7a754..7369bea 100644
+--- a/build/Branding.props
++++ b/build/Branding.props
+@@ -1,6 +1,6 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <SdkBrandName>Microsoft .NET Core SDK 2.1.0 - Preview</SdkBrandName>
++    <SdkBrandName>Microsoft .NET Core SDK 2.2.0 - Preview</SdkBrandName>
+     <MSBuildExtensionsBrandName>.NET Standard Support for Visual Studio 2015</MSBuildExtensionsBrandName>
+     <SharedFrameworkBrandName>Microsoft .NET Core Runtime 2.1.0 - Preview</SharedFrameworkBrandName>
+     <SharedHostBrandName>Microsoft .NET Core Host 2.1.0 - Preview</SharedHostBrandName>
+-- 
+2.7.4
+

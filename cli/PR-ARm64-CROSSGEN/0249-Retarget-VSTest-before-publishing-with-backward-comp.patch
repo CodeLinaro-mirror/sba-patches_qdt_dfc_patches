@@ -1,0 +1,25 @@
+From 607907c67da7fb6466f7a325da9b4d81192e9cec Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Thu, 2 Nov 2017 15:05:24 -0700
+Subject: [PATCH] Retarget VSTest before publishing with backward compatible
+ runtimes
+
+---
+ src/redist/redist.csproj | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index ded1395..37dbadb 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -293,6 +293,7 @@
+   </Target>
+ 
+   <Target Name="RetargetVSTestConsole"
++          BeforeTargets="PublishStage2WithBackwardsCompatibleRuntimes"
+           AfterTargets="Publish">
+     <PropertyGroup>
+       <VSTestRuntimeConfigPath>$(PublishDir)/vstest.console.runtimeconfig.json</VSTestRuntimeConfigPath>
+-- 
+2.7.4
+

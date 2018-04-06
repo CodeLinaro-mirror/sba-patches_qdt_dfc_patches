@@ -1,0 +1,25 @@
+From 41d1f6ad6df7d89714029dd9cd4d8aa7670a28b4 Mon Sep 17 00:00:00 2001
+From: Harsh Jain <harjain@microsoft.com>
+Date: Fri, 13 Oct 2017 14:09:32 +0530
+Subject: [PATCH] Updated version of TPv2
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 2d8fc4a..365aa7d 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -18,7 +18,7 @@
+     <CLI_NuGet_Version>4.5.0-preview2-4529</CLI_NuGet_Version>
+     <CLI_NETStandardLibraryNETFrameworkVersion>2.0.0-preview3-25514-04</CLI_NETStandardLibraryNETFrameworkVersion>
+     <CLI_WEBSDK_Version>2.0.0-rel-20171010-665</CLI_WEBSDK_Version>
+-    <CLI_TestPlatform_Version>15.5.0-preview-20171009-10</CLI_TestPlatform_Version>
++    <CLI_TestPlatform_Version>15.5.0-preview-20171012-09</CLI_TestPlatform_Version>
+     <SharedFrameworkVersion>$(CLI_SharedFrameworkVersion)</SharedFrameworkVersion>
+     <SharedHostVersion>$(CLI_SharedFrameworkVersion)</SharedHostVersion>
+     <HostFxrVersion>$(CLI_SharedFrameworkVersion)</HostFxrVersion>
+-- 
+2.7.4
+

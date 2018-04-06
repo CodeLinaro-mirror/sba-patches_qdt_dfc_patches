@@ -1,0 +1,249 @@
+From 2ff85cdd9a8c4e9b3a25b966680dfc7f62cafbc2 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Tue, 20 Feb 2018 15:15:08 -0800
+Subject: [PATCH] Update description of uninstall command to match install
+ command.
+
+This commit updates the help text of the uninstall command to match the install
+command's help text.
+---
+ src/dotnet/commands/dotnet-help/LocalizableStrings.resx            | 2 +-
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf   | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf      | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf | 4 ++--
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf | 4 ++--
+ test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs | 2 +-
+ 15 files changed, 28 insertions(+), 28 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+index 8b0c847..77e1429 100644
+--- a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+@@ -271,6 +271,6 @@
+     <value>Installs an item into the development environment.</value>
+   </data>
+   <data name="UninstallDefinition" xml:space="preserve">
+-    <value>Uninstalls a tool from the development environment.</value>
++    <value>Uninstalls an item from the development environment.</value>
+   </data>
+ </root>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index b348a50..c7e572f 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index c564606..76a830a 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index 6752e1b..156b555 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index d1de6fd..0c7b146 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index d6b5735..c82936c 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index 056874d..676fb41 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index c3dbcdf..dacf14f 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index 304b215..3ef41ef 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index a3a00fa..b635678 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index 5a64011..392df07 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index 0654c6e..a168014 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index 78a9319..5940a42 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index 98b0bb9..2babfcb 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -258,8 +258,8 @@
+         <note />
+       </trans-unit>
+       <trans-unit id="UninstallDefinition">
+-        <source>Uninstalls a tool from the development environment.</source>
+-        <target state="new">Uninstalls a tool from the development environment.</target>
++        <source>Uninstalls an item from the development environment.</source>
++        <target state="new">Uninstalls an item from the development environment.</target>
+         <note />
+       </trans-unit>
+     </body>
+diff --git a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+index 5c34912..f1f26ec 100644
+--- a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
++++ b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+@@ -40,7 +40,7 @@ public class GivenThatIWantToShowHelpForDotnetCommand : TestBase
+   vstest           Runs Microsoft Test Execution Command Line Tool.
+   store            Stores the specified assemblies in the runtime store.
+   install          Installs an item into the development environment.
+-  uninstall        Uninstalls a tool from the development environment.
++  uninstall        Uninstalls an item from the development environment.
+   help             Show help.
+ 
+ Common options:
+-- 
+2.7.4
+

@@ -1,0 +1,63 @@
+From e329e0694f623d83b2415d25c196f5a189caf103 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Fri, 5 Jan 2018 15:36:45 -0800
+Subject: [PATCH] Fixing redist to use the new way to consume roslyn. I merged
+ it wrong before.
+
+---
+ build/DependencyVersions.props |  2 +-
+ src/redist/redist.csproj       | 11 +++++------
+ 2 files changed, 6 insertions(+), 7 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 049a081..69bc33d 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -11,7 +11,7 @@
+     <MicrosoftFSharpCompilerPackageVersion>4.2.0-rtm-171104-0</MicrosoftFSharpCompilerPackageVersion>
+     <MicrosoftCodeAnalysisCSharpPackageVersion>2.6.0-beta3-62309-01</MicrosoftCodeAnalysisCSharpPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+-    <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
++    <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+     <MicrosoftNETSdkPackageVersion>15.5.0-preview-20171116-1</MicrosoftNETSdkPackageVersion>
+     <MicrosoftNETBuildExtensionsPackageVersion>$(MicrosoftNETSdkPackageVersion)</MicrosoftNETBuildExtensionsPackageVersion>
+     <MicrosoftNETSdkWebPackageVersion>2.0.0-rel-20171110-671</MicrosoftNETSdkWebPackageVersion>
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index 183cb0f..b8349f8 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -22,10 +22,9 @@
+     <PackageReference Include="Microsoft.TestPlatform.CLI" Version="$(MicrosoftTestPlatformCLIPackageVersion)" />
+     <PackageReference Include="Microsoft.TestPlatform.Build" Version="$(MicrosoftTestPlatformBuildPackageVersion)" />
+     <PackageReference Include="NuGet.ProjectModel" Version="$(NuGetProjectModelPackageVersion)" />
+-    <!-- The project json migration commands depend on an older version of Roslyn.
+-         Lift the version here to match what tool_roslyn depends on (otherwise an older version will
+-         be added to the TPA when we crossgen and we won't be able to crossgen tool_roslyn -->
+-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(MicrosoftCodeAnalysisCSharpPackageVersion)" />
++    <PackageReference Include="Microsoft.NETCore.Compilers" Version="$(MicrosoftNETCoreCompilersPackageVersion)">
++      <ExcludeAssets>All</ExcludeAssets>
++    </PackageReference>
+   </ItemGroup>
+ 
+   <ItemGroup>
+@@ -75,7 +74,7 @@
+           BeforeTargets="Publish">
+           
+     <ItemGroup>
+-      <RoslynBits Include="$(NuGetPackagesDir)/microsoft.netcore.compilers/$(CLI_Roslyn_Version)/tools/**/*" />
++      <RoslynBits Include="$(NuGetPackagesDir)/microsoft.netcore.compilers/$(MicrosoftNETCoreCompilersPackageVersion)/tools/**/*" />
+     </ItemGroup>
+     <Copy SourceFiles="@(RoslynBits)" DestinationFiles="@(RoslynBits->'$(RoslynDirectory)/%(RecursiveDir)%(Filename)%(Extension)')" />
+     <Copy SourceFiles="@(RoslynSatelliteBits)" DestinationFiles="@(RoslynSatelliteBits->'$(RoslynDirectory)/bincore/%(RecursiveDir)%(Filename)%(Extension)')" />
+@@ -88,7 +87,7 @@
+     </ItemGroup>
+     <PropertyGroup>
+       <ReplacementPattern>"version": ".*"</ReplacementPattern>
+-      <ReplacementString>"version": "$(CLI_SharedFrameworkVersion)"</ReplacementString>
++      <ReplacementString>"version": "$(MicrosoftNETCoreAppPackageVersion)"</ReplacementString>
+     </PropertyGroup>
+     <ReplaceFileContents
+       InputFile="%(RoslynRuntimeConfigs.Identity)"
+-- 
+2.7.4
+

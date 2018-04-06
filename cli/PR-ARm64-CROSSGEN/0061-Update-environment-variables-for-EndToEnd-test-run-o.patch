@@ -1,0 +1,27 @@
+From 6e0646f7bfba739a4ef3d8bacebcbd545a324a32 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Fri, 1 Sep 2017 18:21:25 -0700
+Subject: [PATCH] Update environment variables for EndToEnd test run on Debian
+ package
+
+---
+ build/package/Installer.DEB.targets | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index cb157cc..7f6c707 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -110,6 +110,9 @@
+ 
+     <ItemGroup>
+       <TestSdkDebTaskEnvironmentVariables Include="PATH=$(DebianInstalledDirectory)$(PathListSeparator)$(PATH)" />
++      <TestSdkDebTaskEnvironmentVariables Include="TEST_ARTIFACTS=$(TestArtifactsDir)" />
++      <TestSdkDebTaskEnvironmentVariables Include="TEST_PACKAGES=$(TestPackagesDir)" />
++      <TestSdkDebTaskEnvironmentVariables Include="PreviousStageProps=$(NextStagePropsPath)" />
+ 
+       <!-- Consumed By Publish -->
+       <GeneratedInstallers Include="$(SdkInstallerFile)" />
+-- 
+2.7.4
+

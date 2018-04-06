@@ -1,0 +1,34 @@
+From 3547a1227cf8e3b79a9f3c5f4ddba0ee3e02c019 Mon Sep 17 00:00:00 2001
+From: Pranav K <prkrishn@hotmail.com>
+Date: Tue, 13 Feb 2018 17:32:52 -0800
+Subject: [PATCH] Update AspNetCore version
+
+---
+ build/DependencyVersions.props | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 1b94546..abd8ac4 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -61,13 +61,15 @@
+     <HostFxrVersion>$(MicrosoftNETCoreAppPackageVersion)</HostFxrVersion>
+ 
+     <AspNetCoreTemplatePackageVersion>2.0.6</AspNetCoreTemplatePackageVersion>
+-    <!-- This should either be timestamped or notimestamp as appropriate -->
++    <!-- This should either be timestamped or notimestamp as appropriate.
++    AspNetCoreRelease is only used if the value of this property is "timestamped" -->
+     <AspNetCoreRuntimePackageFlavor>notimestamp</AspNetCoreRuntimePackageFlavor>
++
+     <!--BranchName and AspNetCoreVersion will not always be the same-->
+     <AspNetCoreBranchName>2.0.6</AspNetCoreBranchName>
+     <AspNetCoreRelease>rtm</AspNetCoreRelease>
+     <AspNetCoreVersion>2.0.6</AspNetCoreVersion>
+-    <AspNetCoreRuntimePackageTimestamp>10008</AspNetCoreRuntimePackageTimestamp>
++    <AspNetCoreRuntimePackageTimestamp>10010</AspNetCoreRuntimePackageTimestamp>
+ 
+     <AspNetCoreRuntimePackageBrandName>aspnetcore-store</AspNetCoreRuntimePackageBrandName>
+     <AspNetCoreVersionAndRelease>$(AspNetCoreVersion)-$(AspNetCoreRelease)</AspNetCoreVersionAndRelease>
+-- 
+2.7.4
+

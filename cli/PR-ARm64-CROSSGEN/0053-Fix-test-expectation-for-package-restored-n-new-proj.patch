@@ -1,0 +1,25 @@
+From 03293f5b909d8e740bef17b1ce2a02c02e6895ee Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Thu, 31 Aug 2017 17:56:15 -0700
+Subject: [PATCH] Fix test expectation for package restored n new project
+
+---
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index a468bd7..f35781a 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -105,7 +105,7 @@ string GetFrameworkPackageVersion()
+                 var sharedFxDir = dotnetDir
+                     .GetDirectory("shared", "Microsoft.NETCore.App")
+                     .EnumerateDirectories()
+-                    .Single(d => d.Name.StartsWith("2.0.0"));
++                    .Single(d => d.Name.StartsWith("2.0.1")); // NOTE: implicit package version will be 2.0.0 again when https://github.com/dotnet/cli/pull/7489 can be merged.
+ 
+                 if (packageName == "microsoft.netcore.app")
+                 {
+-- 
+2.7.4
+

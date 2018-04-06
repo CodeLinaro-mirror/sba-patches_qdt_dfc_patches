@@ -1,0 +1,65 @@
+From 7bee59fe14f1ae5f6e3d8a733d684c76ef7e01b7 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <licavalc@microsoft.com>
+Date: Mon, 29 Jan 2018 21:20:07 -0800
+Subject: [PATCH] Fixing update dependency by using the new APIs. We broke this
+ when we updated the version of VersionTools.
+
+---
+ build/DependencyVersions.props                |  2 +-
+ build_projects/update-dependencies/Program.cs | 10 +++++++---
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 22bc3d9..5bc4fad 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -66,7 +66,7 @@
+ 
+   <!-- infrastructure and test only dependencies -->
+   <PropertyGroup>
+-    <VersionToolsVersion>2.1.0-prerelease-02411-04</VersionToolsVersion>
++    <VersionToolsVersion>2.1.0-prerelease-02430-04</VersionToolsVersion>
+     <DotnetDebToolVersion>2.0.0-preview2-25331-01</DotnetDebToolVersion>
+     <BuildTasksFeedToolVersion>2.1.0-prerelease-02411-04</BuildTasksFeedToolVersion>
+   </PropertyGroup>
+diff --git a/build_projects/update-dependencies/Program.cs b/build_projects/update-dependencies/Program.cs
+index 27926a7..ae39b89 100644
+--- a/build_projects/update-dependencies/Program.cs
++++ b/build_projects/update-dependencies/Program.cs
+@@ -4,6 +4,7 @@
+ using Microsoft.DotNet.VersionTools;
+ using Microsoft.DotNet.VersionTools.Automation;
+ using Microsoft.DotNet.VersionTools.Dependencies;
++using Microsoft.DotNet.VersionTools.Dependencies.BuildOutput;
+ using System;
+ using System.Collections.Generic;
+ using System.Diagnostics;
+@@ -29,7 +30,7 @@ public static void Main(string[] args)
+ 
+             IEnumerable<IDependencyUpdater> updaters = GetUpdaters();
+             var dependencyBuildInfos = buildInfos.Select(buildInfo =>
+-                new DependencyBuildInfo(
++                new BuildDependencyInfo(
+                     buildInfo,
+                     upgradeStableVersions: true,
+                     disabledPackages: Enumerable.Empty<string>()));
+@@ -50,11 +51,14 @@ public static void Main(string[] args)
+                     body += PullRequestCreator.NotificationString(s_config.GitHubPullRequestNotifications);
+                 }
+ 
+-                new PullRequestCreator(gitHubAuth, origin, upstreamBranch)
++                new PullRequestCreator(gitHubAuth)
+                     .CreateOrUpdateAsync(
+                         suggestedMessage,
+                         suggestedMessage + $" ({upstreamBranch.Name})",
+-                        body)
++                        body,
++                        upstreamBranch,
++                        origin,
++                        new PullRequestOptions())
+                     .Wait();
+             }
+         }
+-- 
+2.7.4
+

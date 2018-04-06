@@ -1,0 +1,25 @@
+From 659c67241167a7dda1a4f509564ea03b1c8ecf83 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Tue, 3 Oct 2017 08:58:52 -0700
+Subject: [PATCH] Missing value for 'PublishNativeInstallers'
+
+---
+ build/DerivedHostMachineInfo.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DerivedHostMachineInfo.props b/build/DerivedHostMachineInfo.props
+index 9448929..534bc21 100644
+--- a/build/DerivedHostMachineInfo.props
++++ b/build/DerivedHostMachineInfo.props
+@@ -3,7 +3,7 @@
+     <IsDebianBaseDistro Condition=" '$(HostOSName)' == 'ubuntu' OR '$(HostOSName)' == 'debian' ">true</IsDebianBaseDistro>
+     <IsRPMBasedDistro Condition=" $(HostRid.StartsWith('rhel')) AND '$(HostRid)' != 'rhel.6-x64' ">true</IsRPMBasedDistro>
+ 
+-      <PublishNativeInstallers Condition=" '$(IslinuxPortable)' != 'true' AND '$(HostRid)' != 'rhel.6-x64' "></PublishNativeInstallers>
++    <PublishNativeInstallers Condition=" '$(IslinuxPortable)' != 'true' AND '$(HostRid)' != 'rhel.6-x64' ">true</PublishNativeInstallers>
+     <PublishArchives Condition=" '$(IslinuxPortable)' == 'true' OR ('$(IsDebianBaseDistro)' != 'true' AND '$(IsRPMBasedDistro)' != 'true') ">true</PublishArchives>
+   </PropertyGroup>
+ </Project>
+-- 
+2.7.4
+

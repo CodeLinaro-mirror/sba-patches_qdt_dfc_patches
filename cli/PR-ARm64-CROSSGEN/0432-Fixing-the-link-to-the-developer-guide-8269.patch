@@ -1,0 +1,25 @@
+From 20cc8bd4e190560a50c3cf9d6c73347765ef357e Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Tue, 19 Dec 2017 11:14:58 -0800
+Subject: [PATCH] Fixing the link to the developer guide (#8269)
+
+---
+ Documentation/general/intro-to-cli.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Documentation/general/intro-to-cli.md b/Documentation/general/intro-to-cli.md
+index 0fca201..3540d6f 100644
+--- a/Documentation/general/intro-to-cli.md
++++ b/Documentation/general/intro-to-cli.md
+@@ -45,7 +45,7 @@ The way the `dotnet` driver finds the command it is instructed to run using `dot
+ Adding a new command to the .NET Core CLI 
+ =========================================
+ 
+-If you want to contribute to the actual .NET Core CLI by adding a new command that you think would be useful, please refer to the [developer guide](developer-guide.md) in this directory. It contains all of the guidance on both the process as well as the infrastructure that you need to adhere to when adding a new command to the CLI toolchain. 
++If you want to contribute to the actual .NET Core CLI by adding a new command that you think would be useful, please refer to the [developer guide](../project-docs/developer-guide.md) in this directory. It contains all of the guidance on both the process as well as the infrastructure that you need to adhere to when adding a new command to the CLI toolchain. 
+ 
+ After you familiarize yourself with the process of working with the source code in the repo, please consult the [CLI UX guidelines](cli-ux-guidelines.md) to get to know the user experience tenants the CLI has. 
+ 
+-- 
+2.7.4
+

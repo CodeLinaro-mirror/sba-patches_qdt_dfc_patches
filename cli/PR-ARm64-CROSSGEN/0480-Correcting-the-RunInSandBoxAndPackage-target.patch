@@ -1,0 +1,52 @@
+From 0a58124f4fde6fda51b58f07831c485fcd164a3d Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Tue, 9 Jan 2018 01:21:05 +0000
+Subject: [PATCH] Correcting the 'RunInSandBoxAndPackage' target
+
+---
+ Directory.Build.props                  | 2 +-
+ build/SandBoxAndPackageInParallel.proj | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/Directory.Build.props b/Directory.Build.props
+index bf39e0e..97a6154 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -42,9 +42,9 @@ tools\TestAssetsDependencies\TestAssetsDependencies.csproj
+ 
+   <Import Project="build/DependencyVersions.props" />
+   <Import Project="build/Version.props" />
++  <Import Project="build/DerivedHostMachineInfo.props" />
+   <Import Project="build/Branding.props" />
+ 
+-  <Import Project="build/DerivedHostMachineInfo.props" />
+   <Import Project="build/FileExtensions.props" />
+   <Import Project="build/InputDirectories.props" />
+   <Import Project="build/MSBuildExtensions.props" />
+diff --git a/build/SandBoxAndPackageInParallel.proj b/build/SandBoxAndPackageInParallel.proj
+index b0e6cde..d7459ac 100644
+--- a/build/SandBoxAndPackageInParallel.proj
++++ b/build/SandBoxAndPackageInParallel.proj
+@@ -3,15 +3,15 @@
+ 
+   <Import Project="$(MSBuildThisFileDirectory)/LinuxDistrosNativeInstaller.props" />
+ 
+-  <Target Name="RunInSandBoxAndPackage" Condition=" '%(LinuxDistrosNeedNativeInstaller.DockerFolder)' != '' ">
+-      <MSBuild Projects="$(MSBuildThisFileDirectory)/SandBoxAndPackage.proj"
++  <Target Name="RunInSandBoxAndPackage">
++    <MSBuild Condition=" '%(LinuxDistrosNeedNativeInstaller.DockerFolder)' != '' "
++             Projects="$(MSBuildThisFileDirectory)/SandBoxAndPackage.proj"
+              Targets="SandBoxAndPackage"
+              Properties="RepoRoot=$(RepoRoot);
+              LinuxDistrosNeedNativeInstaller=%(LinuxDistrosNeedNativeInstaller.Identity);
+              DockerFolder=%(LinuxDistrosNeedNativeInstaller.DockerFolder);
+              BuildConfiguration=$(BuildConfiguration);
+              InstallerOutputDirectory=$(InstallerOutputDirectory);
+-            BuildInParallel='true'
+-            " />
++             BuildInParallel='true'" />
+   </Target >
+ </Project>
+-- 
+2.7.4
+

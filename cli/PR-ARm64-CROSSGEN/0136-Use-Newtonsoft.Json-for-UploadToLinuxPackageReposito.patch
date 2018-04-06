@@ -1,0 +1,74 @@
+From 85ce73dfb5caae60a0d225b0fb02ce9a7c216373 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Mon, 2 Oct 2017 16:39:37 -0700
+Subject: [PATCH] Use Newtonsoft.Json for UploadToLinuxPackageRepository
+ (#7745)
+
+---
+ .../UploadToLinuxPackageRepository/AddPackageStrategy.cs          | 8 ++++----
+ .../UploadToLinuxPackageRepository/FileUploadStrategy.cs          | 4 ++--
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/AddPackageStrategy.cs b/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/AddPackageStrategy.cs
+index cb2ec81..eba259a 100644
+--- a/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/AddPackageStrategy.cs
++++ b/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/AddPackageStrategy.cs
+@@ -8,7 +8,7 @@
+ using System.Net.Http;
+ using System.Text;
+ using System.Threading.Tasks;
+-using NuGet.Protocol;
++using Newtonsoft.Json;
+ 
+ namespace Microsoft.DotNet.Cli.Build.UploadToLinuxPackageRepository
+ {
+@@ -34,13 +34,13 @@ internal class AddPackageStrategy : IAzurelinuxRepositoryServiceHttpStrategy
+ 
+         public async Task<string> Execute(HttpClient client, Uri baseAddress)
+         {
+-            var debianUploadJsonContent = new Dictionary<string, string>
++            var debianUploadJsonContent = JsonConvert.SerializeObject(new Dictionary<string, string>
+             {
+                 ["name"] = _packageName,
+                 ["version"] = AppendDebianRevisionNumber(_packageVersion),
+                 ["fileId"] = _idInRepositoryService.Id,
+                 ["repositoryId"] = _repositoryId
+-            }.ToJson();
++            });
+             var content = new StringContent(debianUploadJsonContent,
+                 Encoding.UTF8,
+                 "application/json");
+@@ -49,7 +49,7 @@ internal class AddPackageStrategy : IAzurelinuxRepositoryServiceHttpStrategy
+             {
+                 if (!response.IsSuccessStatusCode)
+                     throw new FailedToAddPackageToPackageRepositoryException(
+-                        $"request:{debianUploadJsonContent} response:{response.ToJson()}");
++                        $"request:{debianUploadJsonContent} response:{JsonConvert.SerializeObject(response)}");
+                 return response.Headers.GetValues("Location").Single();
+             }
+         }
+diff --git a/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/FileUploadStrategy.cs b/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/FileUploadStrategy.cs
+index 59be2c1..e71eca4 100644
+--- a/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/FileUploadStrategy.cs
++++ b/build_projects/dotnet-cli-build/UploadToLinuxPackageRepository/FileUploadStrategy.cs
+@@ -6,7 +6,7 @@
+ using System.IO;
+ using System.Net.Http;
+ using System.Threading.Tasks;
+-using NuGet.Protocol;
++using Newtonsoft.Json;
+ 
+ namespace Microsoft.DotNet.Cli.Build.UploadToLinuxPackageRepository
+ {
+@@ -39,7 +39,7 @@ public FileUploadStrategy(string pathToPackageToUpload)
+                     if (!message.IsSuccessStatusCode)
+                     {
+                         throw new FailedToAddPackageToPackageRepositoryException(
+-                            $"{message.ToJson()} failed to post file to {url} file name:{fileName} pathToPackageToUpload:{_pathToPackageToUpload}");
++                            $"{JsonConvert.SerializeObject(message)} failed to post file to {url} file name:{fileName} pathToPackageToUpload:{_pathToPackageToUpload}");
+                     }
+                     return await message.Content.ReadAsStringAsync();
+                 }
+-- 
+2.7.4
+

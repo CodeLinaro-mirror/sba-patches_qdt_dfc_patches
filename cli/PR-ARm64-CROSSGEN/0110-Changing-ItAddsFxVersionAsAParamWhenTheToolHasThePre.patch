@@ -1,0 +1,27 @@
+From 442011ea6430620a8b07ec7aa91df5827ed5dae7 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Mon, 25 Sep 2017 09:49:46 -0700
+Subject: [PATCH] Changing
+ ItAddsFxVersionAsAParamWhenTheToolHasThePrefercliruntimeFile to expect 2.0.0
+ as the runtime version.
+
+---
+ .../GivenAProjectToolsCommandResolver.cs                                | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+index 7fe281b..83a8771 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+@@ -309,7 +309,7 @@ public void ItAddsFxVersionAsAParamWhenTheToolHasThePrefercliruntimeFile()
+ 
+             result.Should().NotBeNull();
+ 
+-            result.Args.Should().Contain("--fx-version 2.0.1");
++            result.Args.Should().Contain("--fx-version 2.0.0");
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

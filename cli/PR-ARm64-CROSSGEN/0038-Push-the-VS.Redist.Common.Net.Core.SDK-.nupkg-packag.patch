@@ -1,0 +1,28 @@
+From 7a918997a0a22c6fc572a242aa46fe601508dc18 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 30 Aug 2017 12:35:11 -0700
+Subject: [PATCH] Push the 'VS.Redist.Common.Net.Core.SDK*.nupkg' packages to
+ blob storage.
+
+---
+ build/Publish.targets | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/build/Publish.targets b/build/Publish.targets
+index 2fb5138..4003e18 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -35,6 +35,10 @@
+                      Condition=" '$(IsLinuxDistroSpecific)' != 'true' "/>
+       <ForPublishing Include="$(PackagesDirectory)/Microsoft*.nupkg"
+                      Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(IsLinuxDistroSpecific)' != 'true'"/>
++      <ForPublishing Include="$(PackagesDirectory)/VS.Redist.Common.Net.Core.SDK.$(Architecture)*.nupkg"
++                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' "/>
++      <ForPublishing Include="$(PackagesDirectory)/VS.Redist.Common.Net.Core.SDK.MSBuildExtensions*.nupkg"
++                     Condition=" '$(PUBLISH_NUPKG_TO_AZURE_BLOB)' != '' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' "/>
+     </ItemGroup>
+ 
+     <ItemGroup>
+-- 
+2.7.4
+

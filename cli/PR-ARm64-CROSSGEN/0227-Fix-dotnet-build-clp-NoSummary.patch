@@ -1,0 +1,58 @@
+From 8fead788d77ddf4003cb271fb00787ec7959938b Mon Sep 17 00:00:00 2001
+From: Nick Guerrera <nicholg@microsoft.com>
+Date: Wed, 25 Oct 2017 10:42:08 -0700
+Subject: [PATCH] Fix `dotnet build /clp:NoSummary`
+
+---
+ src/dotnet/commands/dotnet-build/BuildCommand.cs        | 4 ++--
+ test/dotnet-msbuild.Tests/GivenDotnetBuildInvocation.cs | 5 ++---
+ 2 files changed, 4 insertions(+), 5 deletions(-)
+
+diff --git a/src/dotnet/commands/dotnet-build/BuildCommand.cs b/src/dotnet/commands/dotnet-build/BuildCommand.cs
+index c712735..3fcee09 100644
+--- a/src/dotnet/commands/dotnet-build/BuildCommand.cs
++++ b/src/dotnet/commands/dotnet-build/BuildCommand.cs
+@@ -37,6 +37,8 @@ public static BuildCommand FromArgs(string[] args, string msbuildPath = null)
+ 
+             var appliedBuildOptions = result["dotnet"]["build"];
+ 
++            msbuildArgs.Add($"/clp:Summary");
++
+             if (appliedBuildOptions.HasOption("--no-incremental"))
+             {
+                 msbuildArgs.Add("/t:Rebuild");
+@@ -50,8 +52,6 @@ public static BuildCommand FromArgs(string[] args, string msbuildPath = null)
+ 
+             msbuildArgs.AddRange(appliedBuildOptions.Arguments);
+ 
+-            msbuildArgs.Add($"/clp:Summary");
+-
+             bool noRestore = appliedBuildOptions.HasOption("--no-restore");
+ 
+             return new BuildCommand(
+diff --git a/test/dotnet-msbuild.Tests/GivenDotnetBuildInvocation.cs b/test/dotnet-msbuild.Tests/GivenDotnetBuildInvocation.cs
+index 259d5e2..e074282 100644
+--- a/test/dotnet-msbuild.Tests/GivenDotnetBuildInvocation.cs
++++ b/test/dotnet-msbuild.Tests/GivenDotnetBuildInvocation.cs
+@@ -9,8 +9,7 @@ namespace Microsoft.DotNet.Cli.MSBuild.Tests
+ {
+     public class GivenDotnetBuildInvocation
+     {
+-        const string ExpectedPrefix = "exec <msbuildpath> /m /v:m";
+-        const string ExpectedSuffix = "/clp:Summary";
++        const string ExpectedPrefix = "exec <msbuildpath> /m /v:m /clp:Summary";
+ 
+         [Theory]
+         [InlineData(new string[] { }, "/t:Build")]
+@@ -36,7 +35,7 @@ public void MsbuildInvocationIsCorrect(string[] args, string expectedAdditionalA
+ 
+             var msbuildPath = "<msbuildpath>";
+             BuildCommand.FromArgs(args, msbuildPath)
+-                .GetProcessStartInfo().Arguments.Should().Be($"{ExpectedPrefix}{expectedAdditionalArgs} {ExpectedSuffix}");
++                .GetProcessStartInfo().Arguments.Should().Be($"{ExpectedPrefix}{expectedAdditionalArgs}");
+         }
+     }
+ }
+-- 
+2.7.4
+

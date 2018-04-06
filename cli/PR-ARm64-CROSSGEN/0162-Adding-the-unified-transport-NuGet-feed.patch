@@ -1,0 +1,38 @@
+From 58bdb63c531cf06e56d1d4e39336655d59c25ecb Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Mon, 9 Oct 2017 13:34:24 -0700
+Subject: [PATCH] Adding the unified transport NuGet feed.
+
+---
+ NuGet.Config        | 1 +
+ NuGet.master.config | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/NuGet.Config b/NuGet.Config
+index 11723f1..9c645c9 100644
+--- a/NuGet.Config
++++ b/NuGet.Config
+@@ -3,6 +3,7 @@
+   <packageSources>
+     <!--To inherit the global NuGet package sources remove the <clear/> line below -->
+     <clear />
++    <add key="TransportFeed" value="https://dotnetfeed.blob.core.windows.net/dotnet-core/packages/index.json" />
+     <add key="templating" value="https://dotnet.myget.org/F/templating/api/v3/index.json" />
+     <add key="dotnet-core" value="https://dotnet.myget.org/F/dotnet-core/api/v3/index.json" />
+     <add key="aspnet" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
+diff --git a/NuGet.master.config b/NuGet.master.config
+index b004e5c..0d17ce1 100644
+--- a/NuGet.master.config
++++ b/NuGet.master.config
+@@ -2,6 +2,6 @@
+ <configuration>
+   <packageSources>
+     <clear />
+-    <add key="NuGet" value="https://api.nuget.org/v3/index.json" />
++    <add key="TransportFeed" value="https://dotnetfeed.blob.core.windows.net/dotnet-core/packages/index.json" />
+   </packageSources>
+ </configuration>
+\ No newline at end of file
+-- 
+2.7.4
+

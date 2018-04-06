@@ -1,0 +1,39 @@
+From 7f3c93cd0ca53a9c7fe518d389d6a9672cfd10bd Mon Sep 17 00:00:00 2001
+From: seancpeters <sepeters@microsoft.com>
+Date: Thu, 31 Aug 2017 16:40:28 -0700
+Subject: [PATCH] fixed the bug annotation
+
+---
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs                  | 2 +-
+ test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index a356f1e..d5f80ed 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -79,7 +79,7 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+ 
+         [Theory]
+         [InlineData("console", "RuntimeFrameworkVersion", "microsoft.netcore.app")]
+-        // re-enable when this bug is resolved: https://github.com/dotnet/cli/pull/7554
++        // re-enable when this bug is resolved: https://github.com/dotnet/cli/issues/7574
+         //[InlineData("classlib", "NetStandardImplicitPackageVersion", "netstandard.library")]
+         public void NewProjectRestoresCorrectPackageVersion(string type, string propertyName, string packageName)
+         {
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+index a8f2b93..17bed52 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+@@ -27,7 +27,7 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+         [InlineData("C#", "react", false, true)]
+         [InlineData("C#", "reactredux", false, true)]
+         [InlineData("F#", "console", false, false)]
+-        // re-enable when this bug is resolved: https://github.com/dotnet/cli/pull/7554
++        // re-enable when this bug is resolved: https://github.com/dotnet/cli/issues/7574
+         //[InlineData("F#", "classlib", false, false)]
+         [InlineData("F#", "mstest", false, false)]
+         [InlineData("F#", "xunit", false, false)]
+-- 
+2.7.4
+

@@ -1,0 +1,26 @@
+From ccbc9f73f7fe5d6ef0a591f96334ff1419ccdfbf Mon Sep 17 00:00:00 2001
+From: Mike Lorbetske <mike.lorbetske@n3-p.com>
+Date: Fri, 29 Sep 2017 10:43:01 -0700
+Subject: [PATCH] Update the string that is displayed when there's a typo in
+ the profile name or it's not a valid JSON object
+
+---
+ src/dotnet/commands/dotnet-run/LocalizableStrings.resx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/dotnet/commands/dotnet-run/LocalizableStrings.resx b/src/dotnet/commands/dotnet-run/LocalizableStrings.resx
+index 8cab194..a939d42 100644
+--- a/src/dotnet/commands/dotnet-run/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-run/LocalizableStrings.resx
+@@ -177,7 +177,7 @@ The current {1} is '{2}'.</value>
+     <value>Using launch settings from {0}...</value>
+   </data>
+   <data name="LaunchProfileIsNotAJsonObject" xml:space="preserve">
+-    <value>Launch profile is not a JSON object.</value>
++    <value>A profile with the specified name could not be found or is not a valid JSON object.</value>
+   </data>
+   <data name="LaunchProfileHandlerCannotBeLocated" xml:space="preserve">
+     <value>The launch profile type '{0}' is not supported.</value>
+-- 
+2.7.4
+

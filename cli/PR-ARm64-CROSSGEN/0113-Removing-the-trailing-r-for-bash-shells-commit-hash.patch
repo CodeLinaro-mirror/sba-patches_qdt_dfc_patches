@@ -1,0 +1,25 @@
+From 38b88c99f1221cabf945b9acfc4a417f350a4013 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Tue, 26 Sep 2017 08:32:11 -0700
+Subject: [PATCH] Removing the trailing '\r' for bash shells; commit hash.
+
+---
+ scripts/obtain/dotnet-install.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/obtain/dotnet-install.sh b/scripts/obtain/dotnet-install.sh
+index a4632bf..a3a7b6e 100755
+--- a/scripts/obtain/dotnet-install.sh
++++ b/scripts/obtain/dotnet-install.sh
+@@ -327,7 +327,7 @@ get_version_from_version_info() {
+ get_commit_hash_from_version_info() {
+     eval $invocation
+     
+-    cat | head -n 1
++    cat | head -n 1 | sed 's/\r$//'
+     return 0
+ }
+ 
+-- 
+2.7.4
+

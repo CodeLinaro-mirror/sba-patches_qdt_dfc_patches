@@ -1,0 +1,136 @@
+From 79e94eb9089428d69ae57e86148509916c63a399 Mon Sep 17 00:00:00 2001
+From: seancpeters <sepeters@microsoft.com>
+Date: Tue, 29 Aug 2017 15:21:13 -0700
+Subject: [PATCH] Updating new templates to 2.1.0 versions
+
+---
+ build/BundledTemplates.props                              |  6 +++---
+ build/DependencyVersions.props                            |  6 +++---
+ test/dotnet-new.Tests/GivenThatIWantANewApp.cs            | 15 +++++++++------
+ .../GivenThatIWantANewAppWithSpecifiedType.cs             |  9 ++++-----
+ test/dotnet-new.Tests/NuGet.tempaspnetpatch.config        |  1 +
+ 5 files changed, 20 insertions(+), 17 deletions(-)
+
+diff --git a/build/BundledTemplates.props b/build/BundledTemplates.props
+index 5495082..1f1920d 100644
+--- a/build/BundledTemplates.props
++++ b/build/BundledTemplates.props
+@@ -2,9 +2,9 @@
+   <ItemGroup>
+     <BundledTemplate Include="Microsoft.DotNet.Common.ItemTemplates" Version="$(TemplateEngineTemplateVersion)" />
+     <BundledTemplate Include="Microsoft.DotNet.Web.ItemTemplates" Version="$(TemplateEngineTemplateVersion)" />
+-    <BundledTemplate Include="Microsoft.DotNet.Common.ProjectTemplates.2.0" Version="$(TemplateEngineTemplate2_0Version)" />
+-    <BundledTemplate Include="Microsoft.DotNet.Test.ProjectTemplates.2.0" Version="$(TemplateEngineTemplateVersion)" />
+-    <BundledTemplate Include="Microsoft.DotNet.Web.ProjectTemplates.2.0" Version="$(TemplateEngineTemplateVersion)" />
++    <BundledTemplate Include="Microsoft.DotNet.Common.ProjectTemplates.2.1" Version="$(TemplateEngineTemplate2_0Version)" />
++    <BundledTemplate Include="Microsoft.DotNet.Test.ProjectTemplates.2.1" Version="$(TemplateEngineTemplateVersion)" />
++    <BundledTemplate Include="Microsoft.DotNet.Web.ProjectTemplates.2.1" Version="$(TemplateEngineTemplateVersion)" />
+     <BundledTemplate Include="Microsoft.DotNet.Web.Spa.ProjectTemplates" Version="$(SpaTemplateVersion)" />
+   </ItemGroup>
+ </Project>
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 6b89437..c3f18d0 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -22,9 +22,9 @@
+     <SharedFrameworkVersion>$(CLI_SharedFrameworkVersion)</SharedFrameworkVersion>
+     <SharedHostVersion>$(CLI_SharedFrameworkVersion)</SharedHostVersion>
+     <HostFxrVersion>$(CLI_SharedFrameworkVersion)</HostFxrVersion>
+-    <TemplateEngineVersion>1.0.0-beta2-20170810-304</TemplateEngineVersion>
+-    <TemplateEngineTemplateVersion>1.0.0-beta2-20170810-304</TemplateEngineTemplateVersion>
+-    <TemplateEngineTemplate2_0Version>1.0.0-beta2-20170810-304</TemplateEngineTemplate2_0Version>
++    <TemplateEngineVersion>1.0.0-beta2-20170828-305</TemplateEngineVersion>
++    <TemplateEngineTemplateVersion>1.0.0-beta2-20170828-305</TemplateEngineTemplateVersion>
++    <TemplateEngineTemplate2_0Version>1.0.0-beta2-20170828-305</TemplateEngineTemplate2_0Version>
+     <PlatformAbstractionsVersion>2.1.0-preview2-25616-02</PlatformAbstractionsVersion>
+     <DependencyModelVersion>2.1.0-preview2-25616-02</DependencyModelVersion>
+     <CliCommandLineParserVersion>0.1.1-alpha-167</CliCommandLineParserVersion>
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+index 7a7b377..f8cf5c3 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewApp.cs
+@@ -44,11 +44,16 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+             var rootPath = TestAssets.CreateTestDirectory().FullName;
+             var packagesDirectory = Path.Combine(rootPath, "packages");
+ 
++            // For testing the 2.1 templates - some of their packages are currently only in private feeds.
++            var configFile = Path.Combine(rootPath, "..", "..", "..", "..", "..", "NuGet.tempaspnetpatch.config");
++			// For "normal" builds, once the packages needed for 2.1 templates are in the public feeds
++            //var configFile = Path.Combine(RepoDirectoriesProvider.RepoRoot, "NuGet.Config");
++
+             foreach (string cSharpTemplate in cSharpTemplates)
+             {
+                 var projectFolder = Path.Combine(rootPath, cSharpTemplate + "1");
+                 Directory.CreateDirectory(projectFolder);
+-                CreateAndRestoreNewProject(cSharpTemplate, projectFolder, packagesDirectory);
++                CreateAndRestoreNewProject(cSharpTemplate, projectFolder, packagesDirectory, configFile);
+             }
+ 
+             Directory.EnumerateFiles(packagesDirectory, $"*.nupkg", SearchOption.AllDirectories)
+@@ -58,19 +63,17 @@ public void RestoreDoesNotUseAnyCliProducedPackagesOnItsTemplates()
+         private void CreateAndRestoreNewProject(
+             string projectType,
+             string projectFolder,
+-            string packagesDirectory)
++            string packagesDirectory,
++            string configFile)
+         {
+-            var repoRootNuGetConfig = Path.Combine(RepoDirectoriesProvider.RepoRoot, "NuGet.Config");
+-
+             new NewCommand()
+                 .WithWorkingDirectory(projectFolder)
+                 .Execute($"{projectType} --debug:ephemeral-hive --no-restore")
+                 .Should().Pass();
+ 
+-            // https://github.com/dotnet/templating/issues/946 - remove DisableImplicitAssetTargetFallback once this is fixed.
+             new RestoreCommand()
+                 .WithWorkingDirectory(projectFolder)
+-                .Execute($"--configfile {repoRootNuGetConfig} --packages {packagesDirectory} /p:DisableImplicitAssetTargetFallback=true")
++                .Execute($"--configfile {configFile} --packages {packagesDirectory}")
+                 .Should().Pass();
+         }
+ 
+diff --git a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+index fc412ed..1a51710 100644
+--- a/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
++++ b/test/dotnet-new.Tests/GivenThatIWantANewAppWithSpecifiedType.cs
+@@ -20,9 +20,9 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+         [InlineData("C#", "classlib", false, false)]
+         [InlineData("C#", "mstest", false, false)]
+         [InlineData("C#", "xunit", false, false)]
+-        [InlineData("C#", "web", false, false)]
+-        [InlineData("C#", "mvc", false, false)]
+-        [InlineData("C#", "webapi", false, false)]
++        [InlineData("C#", "web", true, false)]
++        [InlineData("C#", "mvc", true, false)]
++        [InlineData("C#", "webapi", true, false)]
+         [InlineData("C#", "angular", false, true)]
+         [InlineData("C#", "react", false, true)]
+         [InlineData("C#", "reactredux", false, true)]
+@@ -62,10 +62,9 @@ public class GivenThatIWantANewAppWithSpecifiedType : TestBase
+                 Directory.CreateDirectory(Path.Combine(rootPath, "wwwroot", "dist"));
+             }
+ 
+-            // https://github.com/dotnet/templating/issues/946 - remove DisableImplicitAssetTargetFallback once this is fixed.
+             new TestCommand("dotnet")
+                 .WithWorkingDirectory(rootPath)
+-                .Execute($"restore /p:DisableImplicitAssetTargetFallback=true")
++                .Execute($"restore")
+                 .Should().Pass();
+ 
+             var buildResult = new TestCommand("dotnet")
+diff --git a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+index 33b9693..d39d714 100644
+--- a/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
++++ b/test/dotnet-new.Tests/NuGet.tempaspnetpatch.config
+@@ -5,6 +5,7 @@
+     <clear />
+     <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
+     <add key="DotnetCore" value="https://dotnet.myget.org/F/dotnet-core/api/v3/index.json" />
++	<add key="aspnetcore-dev" value="https://dotnet.myget.org/F/aspnetcore-dev/api/v3/index.json" />
+     <add key="aspnet-final" value="https://dotnet.myget.org/F/aspnetcore-2-0-0-preview1-no-timestamp/api/v3/index.json" />
+     <add key="aspnet-release" value="https://dotnet.myget.org/F/aspnetcore-release/api/v3/index.json" />
+   </packageSources>
+-- 
+2.7.4
+

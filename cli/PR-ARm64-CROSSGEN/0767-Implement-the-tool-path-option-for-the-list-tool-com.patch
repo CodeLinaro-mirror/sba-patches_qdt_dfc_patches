@@ -1,0 +1,894 @@
+From 95c0359d26ef4045a05fbd12d17d161b2f5e358f Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Fri, 16 Mar 2018 14:56:24 -0700
+Subject: [PATCH] Implement the --tool-path option for the list tool command.
+
+This commit implements the missing `--tool-path` option for the list tool
+command.  This enables the command to list locally installed tools.
+
+Fixes #8803.
+---
+ .../dotnet-list-tool/ListToolCommand.cs            | 33 +++++++++----
+ .../dotnet-list-tool/ListToolCommandParser.cs      |  4 ++
+ .../dotnet-list-tool/LocalizableStrings.resx       | 10 +++-
+ .../dotnet-list-tool/xlf/LocalizableStrings.cs.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.de.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.es.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.fr.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.it.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.ja.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.ko.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.pl.xlf | 20 ++++++--
+ .../xlf/LocalizableStrings.pt-BR.xlf               | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.ru.xlf | 20 ++++++--
+ .../dotnet-list-tool/xlf/LocalizableStrings.tr.xlf | 20 ++++++--
+ .../xlf/LocalizableStrings.zh-Hans.xlf             | 20 ++++++--
+ .../xlf/LocalizableStrings.zh-Hant.xlf             | 20 ++++++--
+ .../dotnet-uninstall/tool/UninstallToolCommand.cs  |  8 ++--
+ .../CommandTests/ListToolCommandTests.cs           | 54 ++++++++++++++++++++--
+ .../ParserTests/InstallToolParserTests.cs          |  4 +-
+ .../ParserTests/ListToolParserTests.cs             | 42 +++++++++++++++++
+ ...lParserTests.cs => UninstallToolParserTests.cs} | 10 ++--
+ 21 files changed, 334 insertions(+), 91 deletions(-)
+ create mode 100644 test/dotnet.Tests/ParserTests/ListToolParserTests.cs
+ rename test/dotnet.Tests/ParserTests/{UninstallInstallToolParserTests.cs => UninstallToolParserTests.cs} (84%)
+
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs b/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs
+index 2c3608d..9d00b45 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommand.cs
+@@ -13,33 +13,48 @@
+ 
+ namespace Microsoft.DotNet.Tools.List.Tool
+ {
++    internal delegate IToolPackageStore CreateToolPackageStore(DirectoryPath? nonGlobalLocation = null);
++
+     internal class ListToolCommand : CommandBase
+     {
+         public const string CommandDelimiter = ", ";
+         private readonly AppliedOption _options;
+-        private readonly IToolPackageStore _toolPackageStore;
+         private readonly IReporter _reporter;
+         private readonly IReporter _errorReporter;
++        private CreateToolPackageStore _createToolPackageStore;
+ 
+         public ListToolCommand(
+             AppliedOption options,
+             ParseResult result,
+-            IToolPackageStore toolPackageStore = null,
++            CreateToolPackageStore createToolPackageStore = null,
+             IReporter reporter = null)
+             : base(result)
+         {
+             _options = options ?? throw new ArgumentNullException(nameof(options));
+-            _toolPackageStore = toolPackageStore ?? new ToolPackageStore(
+-                new DirectoryPath(new CliFolderPathCalculator().ToolsPackagePath));
+             _reporter = reporter ?? Reporter.Output;
+             _errorReporter = reporter ?? Reporter.Error;
++            _createToolPackageStore = createToolPackageStore ?? ToolPackageFactory.CreateToolPackageStore;
+         }
+ 
+         public override int Execute()
+         {
+-            if (!_options.ValueOrDefault<bool>("global"))
++            var global = _options.ValueOrDefault<bool>("global");
++            var toolPathOption = _options.ValueOrDefault<string>("tool-path");
++
++            DirectoryPath? toolPath = null;
++            if (!string.IsNullOrWhiteSpace(toolPathOption))
++            {
++                toolPath = new DirectoryPath(toolPathOption);
++            }
++
++            if (toolPath == null && !global)
++            {
++                throw new GracefulException(LocalizableStrings.NeedGlobalOrToolPath);
++            }
++
++            if (toolPath != null && global)
+             {
+-                throw new GracefulException(LocalizableStrings.ListToolCommandOnlySupportsGlobal);
++                throw new GracefulException(LocalizableStrings.GlobalAndToolPathConflict);
+             }
+ 
+             var table = new PrintableTable<IToolPackage>();
+@@ -54,13 +69,13 @@ public override int Execute()
+                 LocalizableStrings.CommandsColumn,
+                 p => string.Join(CommandDelimiter, p.Commands.Select(c => c.Name)));
+ 
+-            table.PrintRows(GetPackages(), l => _reporter.WriteLine(l));
++            table.PrintRows(GetPackages(toolPath), l => _reporter.WriteLine(l));
+             return 0;
+         }
+ 
+-        private IEnumerable<IToolPackage> GetPackages()
++        private IEnumerable<IToolPackage> GetPackages(DirectoryPath? toolPath)
+         {
+-            return _toolPackageStore.EnumeratePackages()
++            return _createToolPackageStore(toolPath).EnumeratePackages()
+                 .Where(PackageHasCommands)
+                 .OrderBy(p => p.Id)
+                 .ToArray();
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs b/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs
+index c75e2e1..b8a5084 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/ListToolCommandParser.cs
+@@ -17,6 +17,10 @@ public static Command ListTool()
+                     "-g|--global",
+                     LocalizableStrings.GlobalOptionDescription,
+                     Accept.NoArguments()),
++                Create.Option(
++                    "--tool-path",
++                    LocalizableStrings.ToolPathDescription,
++                    Accept.ExactlyOneArgument()),
+                 CommonOptions.HelpOption());
+         }
+     }
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/LocalizableStrings.resx b/src/dotnet/commands/dotnet-list/dotnet-list-tool/LocalizableStrings.resx
+index b4d21c1..852ca83 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/LocalizableStrings.resx
+@@ -123,8 +123,14 @@
+   <data name="GlobalOptionDescription" xml:space="preserve">
+     <value>List user wide tools.</value>
+   </data>
+-  <data name="ListToolCommandOnlySupportsGlobal" xml:space="preserve">
+-    <value>The --global switch (-g) is currently required because only user wide tools are supported.</value>
++  <data name="ToolPathDescription" xml:space="preserve">
++    <value>Location where the tools are installed.</value>
++  </data>
++  <data name="NeedGlobalOrToolPath" xml:space="preserve">
++    <value>Please specify either the global option (--global) or the tool path option (--tool-path).</value>
++  </data>
++  <data name="GlobalAndToolPathConflict" xml:space="preserve">
++    <value>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</value>
+   </data>
+   <data name="InvalidPackageWarning" xml:space="preserve">
+     <value>Warning: tool package '{0}' is invalid: {1}</value>
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.cs.xlf
+index 649e0ec..947520d 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.cs.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.de.xlf
+index ea32b1a..3ebb7fd 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.de.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.es.xlf
+index 6511660..debaab9 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.es.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.fr.xlf
+index 0f38359..ad6de0b 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.fr.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.it.xlf
+index 33a6f20..4859f9a 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.it.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ja.xlf
+index c9e468b..4e9d504 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ja.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ko.xlf
+index 7d5475c..75aa8d8 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ko.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pl.xlf
+index 5c81b12..76006b1 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pl.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pt-BR.xlf
+index 146703c..57dd7c6 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.pt-BR.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ru.xlf
+index dfda07a..8e3b3f7 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.ru.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.tr.xlf
+index f51db1c..f15578b 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.tr.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hans.xlf
+index 0473cd7..2a824d3 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hant.xlf
+index 34eaded..f54b593 100644
+--- a/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-list/dotnet-list-tool/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -12,11 +12,6 @@
+         <target state="new">List user wide tools.</target>
+         <note />
+       </trans-unit>
+-      <trans-unit id="ListToolCommandOnlySupportsGlobal">
+-        <source>The --global switch (-g) is currently required because only user wide tools are supported.</source>
+-        <target state="new">The --global switch (-g) is currently required because only user wide tools are supported.</target>
+-        <note />
+-      </trans-unit>
+       <trans-unit id="VersionColumn">
+         <source>Version</source>
+         <target state="new">Version</target>
+@@ -37,6 +32,21 @@
+         <target state="new">Warning: tool package '{0}' is invalid: {1}</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="ToolPathDescription">
++        <source>Location where the tools are installed.</source>
++        <target state="new">Location where the tools are installed.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="NeedGlobalOrToolPath">
++        <source>Please specify either the global option (--global) or the tool path option (--tool-path).</source>
++        <target state="new">Please specify either the global option (--global) or the tool path option (--tool-path).</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="GlobalAndToolPathConflict">
++        <source>(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</source>
++        <target state="new">(--global) conflicts with the tool path option (--tool-path). Please specify only one of the options.</target>
++        <note />
++      </trans-unit>
+     </body>
+   </file>
+ </xliff>
+\ No newline at end of file
+diff --git a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs b/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
+index 11cd9dd..87661cc 100644
+--- a/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-uninstall/tool/UninstallToolCommand.cs
+@@ -24,12 +24,12 @@ internal class UninstallToolCommand : CommandBase
+         private readonly IReporter _reporter;
+         private readonly IReporter _errorReporter;
+         private CreateShellShimRepository _createShellShimRepository;
+-        private CreateToolPackageStore _createToolPackageStoreAndInstaller;
++        private CreateToolPackageStore _createToolPackageStore;
+ 
+         public UninstallToolCommand(
+             AppliedOption options,
+             ParseResult result,
+-            CreateToolPackageStore createToolPackageStoreAndInstaller = null,
++            CreateToolPackageStore createToolPackageStore = null,
+             CreateShellShimRepository createShellShimRepository = null,
+             IReporter reporter = null)
+             : base(result)
+@@ -41,7 +41,7 @@ internal class UninstallToolCommand : CommandBase
+             _errorReporter = reporter ?? Reporter.Error;
+ 
+             _createShellShimRepository = createShellShimRepository ?? ShellShimRepositoryFactory.CreateShellShimRepository;
+-            _createToolPackageStoreAndInstaller = createToolPackageStoreAndInstaller ?? ToolPackageFactory.CreateToolPackageStore;
++            _createToolPackageStore = createToolPackageStore ?? ToolPackageFactory.CreateToolPackageStore;
+         }
+ 
+         public override int Execute()
+@@ -65,7 +65,7 @@ public override int Execute()
+                 toolDirectoryPath = new DirectoryPath(toolPath);
+             }
+ 
+-            IToolPackageStore toolPackageStore = _createToolPackageStoreAndInstaller(toolDirectoryPath);
++            IToolPackageStore toolPackageStore = _createToolPackageStore(toolDirectoryPath);
+             IShellShimRepository shellShimRepository = _createShellShimRepository(toolDirectoryPath);
+ 
+             var packageId = new PackageId(_options.Arguments.Single());
+diff --git a/test/dotnet.Tests/CommandTests/ListToolCommandTests.cs b/test/dotnet.Tests/CommandTests/ListToolCommandTests.cs
+index c378e08..879f378 100644
+--- a/test/dotnet.Tests/CommandTests/ListToolCommandTests.cs
++++ b/test/dotnet.Tests/CommandTests/ListToolCommandTests.cs
+@@ -33,7 +33,7 @@ public ListToolCommandTests()
+         }
+ 
+         [Fact]
+-        public void GivenAMissingGlobalOptionItErrors()
++        public void GivenAMissingGlobalOrToolPathOptionItErrors()
+         {
+             var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
+ 
+@@ -47,7 +47,25 @@ public void GivenAMissingGlobalOptionItErrors()
+              .And
+              .Message
+              .Should()
+-             .Be(LocalizableStrings.ListToolCommandOnlySupportsGlobal);
++             .Be(LocalizableStrings.NeedGlobalOrToolPath);
++        }
++
++        [Fact]
++        public void GivenBothGlobalAndToolPathOptionsItErrors()
++        {
++            var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
++
++            var command = CreateCommand(store.Object, "-g --tool-path /tools", "/tools");
++
++            Action a = () => {
++                command.Execute();
++            };
++
++            a.ShouldThrow<GracefulException>()
++             .And
++             .Message
++             .Should()
++             .Be(LocalizableStrings.GlobalAndToolPathConflict);
+         }
+ 
+         [Fact]
+@@ -66,6 +84,21 @@ public void GivenNoInstalledPackagesItPrintsEmptyTable()
+         }
+ 
+         [Fact]
++        public void GivenAToolPathItPassesToolPathToStoreFactory()
++        {
++            var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
++            store
++                .Setup(s => s.EnumeratePackages())
++                .Returns(new IToolPackage[0]);
++
++            var command = CreateCommand(store.Object, "--tool-path /tools", "/tools");
++
++            command.Execute().Should().Be(0);
++
++            _reporter.Lines.Should().Equal(EnumerateExpectedTableLines(store.Object));
++        }
++
++        [Fact]
+         public void GivenASingleInstalledPackageItPrintsThePackage()
+         {
+             var store = new Mock<IToolPackageStore>(MockBehavior.Strict);
+@@ -206,16 +239,29 @@ private IToolPackage CreateMockBrokenPackage(string id, string version)
+             return package.Object;
+         }
+ 
+-        private ListToolCommand CreateCommand(IToolPackageStore store, string options = "")
++        private ListToolCommand CreateCommand(IToolPackageStore store, string options = "", string expectedToolPath = null)
+         {
+             ParseResult result = Parser.Instance.Parse("dotnet list tool " + options);
+             return new ListToolCommand(
+                 result["dotnet"]["list"]["tool"],
+                 result,
+-                store,
++                toolPath => { AssertExpectedToolPath(toolPath, expectedToolPath); return store; },
+                 _reporter);
+         }
+ 
++        private void AssertExpectedToolPath(DirectoryPath? toolPath, string expectedToolPath)
++        {
++            if (expectedToolPath != null)
++            {
++                toolPath.Should().NotBeNull();
++                toolPath.Value.Value.Should().Be(expectedToolPath);
++            }
++            else
++            {
++                toolPath.Should().BeNull();
++            }
++        }
++
+         private IEnumerable<string> EnumerateExpectedTableLines(IToolPackageStore store)
+         {
+             string GetCommandsString(IToolPackage package)
+diff --git a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+index 1c9b54e..1912318 100644
+--- a/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/InstallToolParserTests.cs
+@@ -84,10 +84,10 @@ public void InstallToolParserCanParseVerbosityOption()
+         public void InstallToolParserCanParseToolPathOption()
+         {
+             var result =
+-                Parser.Instance.Parse(@"dotnet install tool --tool-path C:\TestAssetLocalNugetFeed console.test.app");
++                Parser.Instance.Parse(@"dotnet install tool --tool-path C:\Tools console.test.app");
+ 
+             var appliedOptions = result["dotnet"]["install"]["tool"];
+-            appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\TestAssetLocalNugetFeed");
++            appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\Tools");
+         }
+     }
+ }
+diff --git a/test/dotnet.Tests/ParserTests/ListToolParserTests.cs b/test/dotnet.Tests/ParserTests/ListToolParserTests.cs
+new file mode 100644
+index 0000000..b538f8e
+--- /dev/null
++++ b/test/dotnet.Tests/ParserTests/ListToolParserTests.cs
+@@ -0,0 +1,42 @@
++// Copyright (c) .NET Foundation and contributors. All rights reserved.
++// Licensed under the MIT license. See LICENSE file in the project root for full license information.
++
++using System.Linq;
++using FluentAssertions;
++using Microsoft.DotNet.Cli;
++using Microsoft.DotNet.Cli.CommandLine;
++using Xunit;
++using Xunit.Abstractions;
++using Parser = Microsoft.DotNet.Cli.Parser;
++
++namespace Microsoft.DotNet.Tests.ParserTests
++{
++    public class ListToolParserTests
++    {
++        private readonly ITestOutputHelper output;
++
++        public ListToolParserTests(ITestOutputHelper output)
++        {
++            this.output = output;
++        }
++
++        [Fact]
++        public void ListToolParserCanGetGlobalOption()
++        {
++            var result = Parser.Instance.Parse("dotnet list tool -g");
++
++            var appliedOptions = result["dotnet"]["list"]["tool"];
++            appliedOptions.ValueOrDefault<bool>("global").Should().Be(true);
++        }
++
++        [Fact]
++        public void ListToolParserCanParseToolPathOption()
++        {
++            var result =
++                Parser.Instance.Parse(@"dotnet list tool --tool-path C:\Tools ");
++
++            var appliedOptions = result["dotnet"]["list"]["tool"];
++            appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\Tools");
++        }
++    }
++}
+diff --git a/test/dotnet.Tests/ParserTests/UninstallInstallToolParserTests.cs b/test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs
+similarity index 84%
+rename from test/dotnet.Tests/ParserTests/UninstallInstallToolParserTests.cs
+rename to test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs
+index ab1581f..ace3874 100644
+--- a/test/dotnet.Tests/ParserTests/UninstallInstallToolParserTests.cs
++++ b/test/dotnet.Tests/ParserTests/UninstallToolParserTests.cs
+@@ -11,17 +11,17 @@
+ 
+ namespace Microsoft.DotNet.Tests.ParserTests
+ {
+-    public class UninstallInstallToolParserTests
++    public class UninstallToolParserTests
+     {
+         private readonly ITestOutputHelper output;
+ 
+-        public UninstallInstallToolParserTests(ITestOutputHelper output)
++        public UninstallToolParserTests(ITestOutputHelper output)
+         {
+             this.output = output;
+         }
+ 
+         [Fact]
+-        public void UninstallGlobaltoolParserCanGetPackageId()
++        public void UninstallToolParserCanGetPackageId()
+         {
+             var command = Parser.Instance;
+             var result = command.Parse("dotnet uninstall tool -g console.test.app");
+@@ -46,10 +46,10 @@ public void UninstallToolParserCanGetGlobalOption()
+         public void UninstallToolParserCanParseToolPathOption()
+         {
+             var result =
+-                Parser.Instance.Parse(@"dotnet uninstall tool --tool-path C:\TestAssetLocalNugetFeed console.test.app");
++                Parser.Instance.Parse(@"dotnet uninstall tool --tool-path C:\Tools console.test.app");
+ 
+             var appliedOptions = result["dotnet"]["uninstall"]["tool"];
+-            appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\TestAssetLocalNugetFeed");
++            appliedOptions.SingleArgumentOrDefault("tool-path").Should().Be(@"C:\Tools");
+         }
+     }
+ }
+-- 
+2.7.4
+

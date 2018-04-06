@@ -1,0 +1,365 @@
+From 01b8e0210073bca4470c9380acb9f2594df96122 Mon Sep 17 00:00:00 2001
+From: Steve Harter <steveharter@users.noreply.github.com>
+Date: Wed, 3 Jan 2018 15:49:41 -0600
+Subject: [PATCH] Add help for list-sdks and list-runtimes
+
+---
+ src/dotnet/commands/dotnet-help/HelpUsageText.cs               |  2 ++
+ src/dotnet/commands/dotnet-help/LocalizableStrings.resx        |  6 ++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf  | 10 ++++++++++
+ .../commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf      | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf  | 10 ++++++++++
+ src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.xlf     | 10 ++++++++++
+ .../commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf    | 10 ++++++++++
+ .../commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf    | 10 ++++++++++
+ .../GivenThatIWantToShowHelpForDotnetCommand.cs                |  2 ++
+ 17 files changed, 150 insertions(+)
+
+diff --git a/src/dotnet/commands/dotnet-help/HelpUsageText.cs b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+index cdf7f4e..52a5823 100644
+--- a/src/dotnet/commands/dotnet-help/HelpUsageText.cs
++++ b/src/dotnet/commands/dotnet-help/HelpUsageText.cs
+@@ -39,6 +39,8 @@ internal static class HelpUsageText
+ sdk-options:
+   --version        {LocalizableStrings.SDKVersionCommandDefinition}
+   --info           {LocalizableStrings.SDKInfoCommandDefinition}
++  --list-sdks      {LocalizableStrings.SDKListSdksCommandDefinition}
++  --list-runtimes  {LocalizableStrings.SDKListRuntimesCommandDefinition}
+   -d|--diagnostics {LocalizableStrings.SDKDiagnosticsCommandDefinition}
+ 
+ runtime-options:
+diff --git a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+index 28e1769..6491cc5 100644
+--- a/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
++++ b/src/dotnet/commands/dotnet-help/LocalizableStrings.resx
+@@ -237,6 +237,12 @@
+   <data name="SDKInfoCommandDefinition" xml:space="preserve">
+     <value>Display .NET Core information.</value>
+   </data>
++  <data name="SDKListSdksCommandDefinition" xml:space="preserve">
++    <value>Display the installed SDKs.</value>
++  </data>
++  <data name="SDKListRuntimesCommandDefinition" xml:space="preserve">
++    <value>Display the installed runtimes.</value>
++  </data>
+   <data name="SDKDiagnosticsCommandDefinition" xml:space="preserve">
+     <value>Enable diagnostic output.</value>
+   </data>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+index c97acbd..45e17ee 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.cs.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Zobrazí informace o rozhraní .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Povolí diagnostický výstup.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+index df4be99..6c49199 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.de.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">.NET Core-Informationen anzeigen.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Diagnoseausgabe aktivieren.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+index c580d01..a6bf08b 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.es.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Muestra la información de .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Habilita la salida de diagnóstico.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+index 84c6be6..a3735be 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.fr.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Affichez les informations sur .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Activez la sortie des diagnostics.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+index b28a735..b6e934e 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.it.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Visualizza le informazioni su .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Abilita l'output di diagnostica.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+index 02361a9..c67f2a6 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ja.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">.NET Core 情報を表示します。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">診断出力を有効にします。</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+index b825efe..b83e348 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ko.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">.NET Core 정보를 표시합니다.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">진단 출력을 사용합니다.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+index 46edce8..0d17200 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pl.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Wyświetl informacje o programie .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Włącz diagnostyczne dane wyjściowe.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+index a62ffb5..9c366f7 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.pt-BR.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Exibir informações do .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Habilitar saída de diagnóstico.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+index f548d96..7c0228e 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.ru.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">Отображение сведений о .NET Core.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Включение выходных данных диагностики.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+index 2f4e6d9..78b9284 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.tr.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">.NET Core bilgilerini gösterir.</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">Tanılama çıkışını etkinleştirir.</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.xlf
+index dcb4ed3..8bb895f 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.xlf
+@@ -163,6 +163,16 @@
+         <source>Display .NET Core information.</source>
+         <note></note>
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <note></note>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+index b991067..d6e5ac1 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hans.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">显示 .NET Core 信息。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">启用诊断输出。</target>
+diff --git a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+index b2eea8e..b9e6c78 100644
+--- a/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
++++ b/src/dotnet/commands/dotnet-help/xlf/LocalizableStrings.zh-Hant.xlf
+@@ -197,6 +197,16 @@
+         <target state="translated">顯示 .NET Core 資訊。</target>
+         <note />
+       </trans-unit>
++      <trans-unit id="SDKListSdksCommandDefinition">
++        <source>Display the installed SDKs.</source>
++        <target state="new">Display the installed SDKs.</target>
++        <note />
++      </trans-unit>
++      <trans-unit id="SDKListRuntimesCommandDefinition">
++        <source>Display the installed runtimes.</source>
++        <target state="new">Display the installed runtimes.</target>
++        <note />
++      </trans-unit>
+       <trans-unit id="SDKDiagnosticsCommandDefinition">
+         <source>Enable diagnostic output.</source>
+         <target state="translated">啟用診斷輸出。</target>
+diff --git a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+index a041485..67f2eda 100644
+--- a/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
++++ b/test/dotnet-help.Tests/GivenThatIWantToShowHelpForDotnetCommand.cs
+@@ -50,6 +50,8 @@ public class GivenThatIWantToShowHelpForDotnetCommand : TestBase
+ sdk-options:
+   --version        Display .NET Core SDK version.
+   --info           Display .NET Core information.
++  --list-sdks      Display the installed SDKs.
++  --list-runtimes  Display the installed runtimes.
+   -d|--diagnostics Enable diagnostic output.
+ 
+ runtime-options:
+-- 
+2.7.4
+

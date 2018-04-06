@@ -1,0 +1,36 @@
+From a5c35aeadb2614b5a2ab65adb523f92f967dd57d Mon Sep 17 00:00:00 2001
+From: dotnet-bot <dotnet-bot@microsoft.com>
+Date: Fri, 5 Jan 2018 22:45:37 +0000
+Subject: [PATCH] Update CoreSetup to preview1-26105-02
+
+---
+ build/DependencyVersions.props | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index d4770f2..6299f3e 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <MicrosoftNETCoreAppPackageVersion>2.1.0-preview1-26103-03</MicrosoftNETCoreAppPackageVersion>
++    <MicrosoftNETCoreAppPackageVersion>2.1.0-preview1-26105-02</MicrosoftNETCoreAppPackageVersion>
+     <MicrosoftNETCoreDotNetHostResolverPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</MicrosoftNETCoreDotNetHostResolverPackageVersion>
+     <MicrosoftBuildPackageVersion>15.6.0-preview-000022-1216653</MicrosoftBuildPackageVersion>
+     <MicrosoftBuildFrameworkPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildFrameworkPackageVersion>
+@@ -26,8 +26,8 @@
+     <MicrosoftTemplateEngineCliLocalizationPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineCliLocalizationPackageVersion>
+     <MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion>
+     <MicrosoftTemplateEngineUtilsPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineUtilsPackageVersion>
+-    <MicrosoftDotNetPlatformAbstractionsPackageVersion>2.1.0-preview1-26103-03</MicrosoftDotNetPlatformAbstractionsPackageVersion>
+-    <MicrosoftExtensionsDependencyModelPackageVersion>2.1.0-preview1-26103-03</MicrosoftExtensionsDependencyModelPackageVersion>
++    <MicrosoftDotNetPlatformAbstractionsPackageVersion>2.1.0-preview1-26105-02</MicrosoftDotNetPlatformAbstractionsPackageVersion>
++    <MicrosoftExtensionsDependencyModelPackageVersion>2.1.0-preview1-26105-02</MicrosoftExtensionsDependencyModelPackageVersion>
+     <MicrosoftDotNetCliCommandLinePackageVersion>0.1.1-alpha-174</MicrosoftDotNetCliCommandLinePackageVersion>
+     <MicrosoftDotNetProjectJsonMigrationPackageVersion>1.2.1-alpha-002133</MicrosoftDotNetProjectJsonMigrationPackageVersion>
+     <MicrosoftDotNetToolsMigrateCommandPackageVersion>$(MicrosoftDotNetProjectJsonMigrationPackageVersion)</MicrosoftDotNetToolsMigrateCommandPackageVersion>
+-- 
+2.7.4
+

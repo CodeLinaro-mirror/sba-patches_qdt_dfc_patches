@@ -1,0 +1,28 @@
+From 02b1cc6aa78b3b1b95d912d5878bfad6be1cffb6 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Fri, 8 Dec 2017 17:49:38 -0800
+Subject: [PATCH] 'channel' parameter is superfluous if also using a 'version'
+ parameter.
+
+---
+ run-build.ps1 | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/run-build.ps1 b/run-build.ps1
+index 4a2e484..e1f65c5 100644
+--- a/run-build.ps1
++++ b/run-build.ps1
+@@ -68,8 +68,8 @@ $env:VSTEST_TRACE_BUILD=1
+ # install a stage0
+ $dotnetInstallPath = Join-Path $RepoRoot "scripts\obtain\dotnet-install.ps1"
+ 
+-Write-Output "$dotnetInstallPath -Channel ""master"" -version ""2.1.0-preview1-007172"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
+-Invoke-Expression "$dotnetInstallPath -Channel ""master"" -version ""2.1.0-preview1-007172"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
++Write-Output "$dotnetInstallPath -version ""2.1.0-preview1-007172"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
++Invoke-Expression "$dotnetInstallPath -version ""2.1.0-preview1-007172"" -InstallDir $env:DOTNET_INSTALL_DIR -Architecture ""$Architecture"""
+ if ($LastExitCode -ne 0)
+ {
+     Write-Output "The .NET CLI installation failed with exit code $LastExitCode"
+-- 
+2.7.4
+

@@ -1,0 +1,27 @@
+From 579e84734ad5f1b873652f67328d7072c77cf9ce Mon Sep 17 00:00:00 2001
+From: jbeisner <johnbeisner@users.noreply.github.com>
+Date: Mon, 22 Jan 2018 21:39:47 -0800
+Subject: [PATCH] The orchestrated "PackageVersion" type variables should not
+ be used in any of the 'proj' files of the built build tools under:
+ "build_projects"
+
+---
+ build_projects/dotnet-cli-build/dotnet-cli-build.csproj | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+index 779806a..4a9a444 100644
+--- a/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
++++ b/build_projects/dotnet-cli-build/dotnet-cli-build.csproj
+@@ -14,7 +14,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NETCore.App" Version="$(MicrosoftNETCoreAppPackageVersion)" />
++    <PackageReference Include="Microsoft.NETCore.App" Version="2.1.0-preview1-26116-04" />
+     <PackageReference Include="Microsoft.Build" Version="15.4.8" />
+     <PackageReference Include="Microsoft.Build.Utilities.Core" Version="15.4.8" />
+     <PackageReference Include="Microsoft.CSharp" Version="4.0.1" />
+-- 
+2.7.4
+

@@ -1,0 +1,62 @@
+From ac67434ea4654cea2c7a9856e460d37d6acd0bbb Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Fri, 1 Sep 2017 12:12:10 -0700
+Subject: [PATCH] Fix debian package generation
+
+Previously, dotnet-deb-tool-consumer.csproj was copied to the out/artifacts folder before being restored.  This no longer works as it depends on repo properties, and there is a Directory.Build.props in teh out directory to stop projects inside it from getting the repo properties.  So this change restores it in-place instead.
+---
+ build/package/Installer.DEB.proj                             | 12 +-----------
+ build/package/Installer.DEB.targets                          |  3 +--
+ .../dotnet-deb-tool-consumer.csproj                          |  0
+ 3 files changed, 2 insertions(+), 13 deletions(-)
+ rename build/package/{ => dotnet-deb-tool-consumer}/dotnet-deb-tool-consumer.csproj (100%)
+
+diff --git a/build/package/Installer.DEB.proj b/build/package/Installer.DEB.proj
+index d06be6a..4b684d1 100644
+--- a/build/package/Installer.DEB.proj
++++ b/build/package/Installer.DEB.proj
+@@ -156,22 +156,12 @@
+     <MakeDir Directories="$(DotNetDebToolOutputDirectory)" />
+   </Target>
+ 
+-  <Target Name="PrepareDotnetDebTool"
+-          DependsOnTargets="WriteDotnetDebToolProject">
++  <Target Name="PrepareDotnetDebTool">
+ 
+     <DotNetRestore ToolPath="$(PreviousStageDirectory)"
+                    WorkingDirectory="$(DotnetDebToolDir)" />
+   </Target>
+ 
+-  <Target Name="WriteDotnetDebToolProject"
+-          Inputs="$(MSBuildThisFileDirectory)/$(DotnetDebToolConsumerProjectName)"
+-          Outputs="$(DotnetDebToolDir)/$(DotnetDebToolConsumerProjectName)">
+-
+-    <Copy SourceFiles="$(MSBuildThisFileDirectory)/$(DotnetDebToolConsumerProjectName)"
+-          DestinationFiles="$(DotnetDebToolDir)/$(DotnetDebToolConsumerProjectName)" />
+-
+-  </Target>
+-
+   <Target Name="TestDebuild">
+       <Message Text="Don't remove this" />
+ 
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index d25e103..cb157cc 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -8,8 +8,7 @@
+ 
+     <!-- dotnet deb-tool -->
+     <PropertyGroup>
+-      <DotnetDebToolConsumerProjectName>dotnet-deb-tool-consumer.csproj</DotnetDebToolConsumerProjectName>
+-      <DotnetDebToolDir>$(IntermediateDirectory)/$(DotnetDebToolConsumerProjectName)</DotnetDebToolDir>
++      <DotnetDebToolDir>$(MSBuildThisFileDirectory)/dotnet-deb-tool-consumer</DotnetDebToolDir>
+       <PackageTool>$(NuGetPackagesDir)/dotnet-deb-tool/$(DotnetDebToolVersion)/lib/netcoreapp2.0/tool/package_tool</PackageTool>
+     </PropertyGroup>
+ 
+diff --git a/build/package/dotnet-deb-tool-consumer.csproj b/build/package/dotnet-deb-tool-consumer/dotnet-deb-tool-consumer.csproj
+similarity index 100%
+rename from build/package/dotnet-deb-tool-consumer.csproj
+rename to build/package/dotnet-deb-tool-consumer/dotnet-deb-tool-consumer.csproj
+-- 
+2.7.4
+

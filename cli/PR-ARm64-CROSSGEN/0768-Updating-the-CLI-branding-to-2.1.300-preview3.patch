@@ -1,0 +1,25 @@
+From c5e58ee5f46487ec6968f244fcd0db519efb2061 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Mon, 19 Mar 2018 09:50:31 -0700
+Subject: [PATCH] Updating the CLI branding to 2.1.300-preview3.
+
+---
+ build/Version.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/Version.props b/build/Version.props
+index 99f4241..2f23c68 100644
+--- a/build/Version.props
++++ b/build/Version.props
+@@ -3,7 +3,7 @@
+     <VersionMajor>2</VersionMajor>
+     <VersionMinor>1</VersionMinor>
+     <VersionPatch>300</VersionPatch>
+-    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">preview2</ReleaseSuffix>
++    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">preview3</ReleaseSuffix>
+ 
+     <CliVersionPrefix>$(VersionMajor).$(VersionMinor).$(VersionPatch)-$(ReleaseSuffix)</CliVersionPrefix>
+     <SimpleVersion Condition=" '$(DropSuffix)' == '' ">$(VersionMajor).$(VersionMinor).$(VersionPatch).$(CommitCount)</SimpleVersion> 
+-- 
+2.7.4
+

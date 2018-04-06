@@ -1,0 +1,26 @@
+From 9c5c453da52083accce202e3ed758b0c8beecfcd Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 28 Feb 2018 13:20:17 -0800
+Subject: [PATCH] Fixing the expected path to the generateDeps.proj file, now
+ that the SDK moved away from the build folder.
+
+---
+ .../GivenAProjectToolsCommandResolver.cs                                | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+index 4b5a387..89d74d8 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+@@ -457,7 +457,7 @@ private string GetToolDepsJsonGeneratorProject()
+         {
+             //  When using the product, the ToolDepsJsonGeneratorProject property is used to get this path, but for testing
+             //  we'll hard code the path inside the SDK since we don't have a project to evaluate here
+-            return Path.Combine(new RepoDirectoriesProvider().Stage2Sdk, "Sdks", "Microsoft.NET.Sdk", "build", "GenerateDeps", "GenerateDeps.proj");
++            return Path.Combine(new RepoDirectoriesProvider().Stage2Sdk, "Sdks", "Microsoft.NET.Sdk", "targets", "GenerateDeps", "GenerateDeps.proj");
+         }
+     }
+ }
+-- 
+2.7.4
+

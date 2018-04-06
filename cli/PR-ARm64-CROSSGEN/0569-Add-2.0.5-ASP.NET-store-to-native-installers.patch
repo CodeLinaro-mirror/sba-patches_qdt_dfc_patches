@@ -1,0 +1,132 @@
+From 7cba11483e579e7789fab0ecd647641c93e2a030 Mon Sep 17 00:00:00 2001
+From: Peter Huene <pehuene@microsoft.com>
+Date: Mon, 22 Jan 2018 16:09:46 -0800
+Subject: [PATCH] Add 2.0.5 ASP.NET store to native installers.
+
+---
+ build/package/Installer.DEB.proj    | 4 ++++
+ build/package/Installer.DEB.targets | 6 ++++++
+ build/package/Installer.RPM.targets | 8 ++++++++
+ 3 files changed, 18 insertions(+)
+
+diff --git a/build/package/Installer.DEB.proj b/build/package/Installer.DEB.proj
+index ce2a2e2..b73ac73 100644
+--- a/build/package/Installer.DEB.proj
++++ b/build/package/Installer.DEB.proj
+@@ -27,6 +27,7 @@
+       <Exec Command="sudo dpkg -i $(DownloadedSharedFrameworkInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime200)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime203)" />
++      <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime205)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime)" />
+ 
+       <!-- Create layout: Binaries -->
+@@ -90,6 +91,7 @@
+       <!-- Remove Shared Framework and Debian Packages -->
+       <Exec Command="sudo dpkg -r $(SdkDebianPackageName)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName)" />
++      <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName205)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName203)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName200)" />
+       <Exec Command="sudo dpkg -r $(SharedFxDebianPackageName)" />
+@@ -113,6 +115,7 @@
+       <Exec Command="sudo dpkg -i $(DownloadedSharedFrameworkInstallerFile)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime200)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime203)" />
++      <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime205)" />
+       <Exec Command="sudo dpkg -i $(DownloadedSharedAspNetCoreRuntime)" />
+ 
+       <Exec Command="sudo dpkg -i $(SdkInstallerFile)" />
+@@ -128,6 +131,7 @@
+       <!-- Clean up Packages -->
+       <Exec Command="sudo dpkg -r $(SdkDebianPackageName)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName)" />
++      <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName205)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName203)" />
+       <Exec Command="sudo dpkg -r $(AspNetCoreRuntimePackageName200)" />
+       <Exec Command="sudo dpkg -r $(SharedFxDebianPackageName)" />
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index 9224596..f4cfc11 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -38,6 +38,7 @@
+       <AspNetCoreRuntimePackageName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)</AspNetCoreRuntimePackageName>
+       <AspNetCoreRuntimePackageName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0</AspNetCoreRuntimePackageName200>
+       <AspNetCoreRuntimePackageName203>$(AspNetCoreRuntimePackageBrandName)-2.0.3</AspNetCoreRuntimePackageName203>
++      <AspNetCoreRuntimePackageName205>$(AspNetCoreRuntimePackageBrandName)-2.0.5</AspNetCoreRuntimePackageName205>
+       <AspNetCoreRuntimePackageName Condition=" '$(AspNetCoreRuntimePackageFlavor)' == 'notimestamp' ">$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersion)</AspNetCoreRuntimePackageName>
+       <HostRidInAspNetCoreRuntimeDebInstallerFileName>$(HostRid)</HostRidInAspNetCoreRuntimeDebInstallerFileName>
+       <AspNetCoreRuntimeDebInstallerFileName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)-$(HostRidInAspNetCoreRuntimeDebInstallerFileName).deb</AspNetCoreRuntimeDebInstallerFileName>
+@@ -127,8 +128,10 @@
+     <PropertyGroup>
+       <AspNetCoreRuntimeDebInstallerFileName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0-$(HostRidInAspNetCoreRuntimeDebInstallerFileName).deb</AspNetCoreRuntimeDebInstallerFileName200>
+       <AspNetCoreRuntimeDebInstallerFileName203>$(AspNetCoreRuntimePackageBrandName)-2.0.3-$(HostRidInAspNetCoreRuntimeDebInstallerFileName).deb</AspNetCoreRuntimeDebInstallerFileName203>
++      <AspNetCoreRuntimeDebInstallerFileName205>$(AspNetCoreRuntimePackageBrandName)-2.0.5-$(HostRidInAspNetCoreRuntimeDebInstallerFileName).deb</AspNetCoreRuntimeDebInstallerFileName205>
+       <DownloadedSharedAspNetCoreRuntime200>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName200)</DownloadedSharedAspNetCoreRuntime200>
+       <DownloadedSharedAspNetCoreRuntime203>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName203)</DownloadedSharedAspNetCoreRuntime203>
++      <DownloadedSharedAspNetCoreRuntime205>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName205)</DownloadedSharedAspNetCoreRuntime205>
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+@@ -138,6 +141,9 @@
+                Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName203)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime203)"/>
+     <DownloadFile
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName205)$(CoreSetupBlobAccessTokenParam)"
++               DestinationPath="$(DownloadedSharedAspNetCoreRuntime205)"/>
++    <DownloadFile
+                Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index e987eb5..04d79e0 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -55,6 +55,7 @@
+       <AspNetCoreRuntimePackageName Condition="'$(AspNetCoreRuntimePackageFlavor)' == 'notimestamp'">$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersion)</AspNetCoreRuntimePackageName>
+       <AspNetCoreRuntimePackageName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0</AspNetCoreRuntimePackageName200>
+       <AspNetCoreRuntimePackageName203>$(AspNetCoreRuntimePackageBrandName)-2.0.3</AspNetCoreRuntimePackageName203>
++      <AspNetCoreRuntimePackageName205>$(AspNetCoreRuntimePackageBrandName)-2.0.5</AspNetCoreRuntimePackageName205>
+       <AspNetCoreRuntimePackageVersion>$(AspNetCoreVersion)-$(AspNetCoreRelease)-$(AspNetCoreRuntimePackageTimestamp)</AspNetCoreRuntimePackageVersion>
+       <AspNetCoreRuntimePackageVersion Condition="'$(AspNetCoreRuntimePackageFlavor)' == 'notimestamp'">$(AspNetCoreVersion)</AspNetCoreRuntimePackageVersion>
+       <AspNetCoreRuntimeRpmInstallerFileName>$(AspNetCoreRuntimePackageBrandName)-$(AspNetCoreVersionAndRelease)-$(AspNetCoreRuntimePackageTimestamp)-$(HostRidInAspNetCoreRuntimeRpmInstallerFileName).rpm</AspNetCoreRuntimeRpmInstallerFileName>
+@@ -189,8 +190,10 @@
+     <PropertyGroup>
+       <AspNetCoreRuntimeRpmInstallerFileName200>$(AspNetCoreRuntimePackageBrandName)-2.0.0-$(HostRidInAspNetCoreRuntimeRpmInstallerFileName).rpm</AspNetCoreRuntimeRpmInstallerFileName200>
+       <AspNetCoreRuntimeRpmInstallerFileName203>$(AspNetCoreRuntimePackageBrandName)-2.0.3-$(HostRidInAspNetCoreRuntimeRpmInstallerFileName).rpm</AspNetCoreRuntimeRpmInstallerFileName203>
++      <AspNetCoreRuntimeRpmInstallerFileName205>$(AspNetCoreRuntimePackageBrandName)-2.0.5-$(HostRidInAspNetCoreRuntimeRpmInstallerFileName).rpm</AspNetCoreRuntimeRpmInstallerFileName205>
+       <DownloadedSharedAspNetCoreRuntime200>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName200)</DownloadedSharedAspNetCoreRuntime200>
+       <DownloadedSharedAspNetCoreRuntime203>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName203)</DownloadedSharedAspNetCoreRuntime203>
++      <DownloadedSharedAspNetCoreRuntime205>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName205)</DownloadedSharedAspNetCoreRuntime205>
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+@@ -200,6 +203,9 @@
+                Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName203)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime203)"/>
+     <DownloadFile
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName205)$(CoreSetupBlobAccessTokenParam)"
++               DestinationPath="$(DownloadedSharedAspNetCoreRuntime205)"/>
++    <DownloadFile
+                Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+@@ -239,6 +245,7 @@
+     <Exec Command="sudo yum -y install $(DownloadedSharedFrameworkInstallerFile)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedAspNetCoreRuntime200)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedAspNetCoreRuntime203)" />
++    <Exec Command="sudo yum -y install $(DownloadedSharedAspNetCoreRuntime205)" />
+     <Exec Command="sudo yum -y install $(DownloadedSharedAspNetCoreRuntime)" />
+ 
+     <Exec Command="sudo yum -y install $(SdkInstallerFile)" />
+@@ -255,6 +262,7 @@
+     <Exec Command="sudo yum remove -y $(SdkRpmPackageName)" />
+ 
+     <Exec Command="sudo yum remove -y $(AspNetCoreRuntimePackageName)" />
++    <Exec Command="sudo yum remove -y $(AspNetCoreRuntimePackageName205)" />
+     <Exec Command="sudo yum remove -y $(AspNetCoreRuntimePackageName203)" />
+     <Exec Command="sudo yum remove -y $(AspNetCoreRuntimePackageName200)" />
+     <Exec Command="sudo yum remove -y $(SharedFxRpmPackageName)" />
+-- 
+2.7.4
+

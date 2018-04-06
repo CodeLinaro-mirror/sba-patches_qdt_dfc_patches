@@ -1,0 +1,36 @@
+From 479a3f2d71246ac3b49522a45ee3e7890f4184f8 Mon Sep 17 00:00:00 2001
+From: Eric Erhardt <eric.erhardt@microsoft.com>
+Date: Tue, 28 Nov 2017 18:25:46 -0600
+Subject: [PATCH] Crossgen the Sdks directory.
+
+---
+ src/redist/redist.csproj | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index a83671d..75bc61a 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -219,7 +219,7 @@
+ 
+   <Target Name="CrossgenPublishDir"
+           Condition=" '$(DISABLE_CROSSGEN)' == '' "
+-          AfterTargets="GenerateCliRuntimeConfigurationFiles">
++          AfterTargets="PublishSdks">
+     <ItemGroup>
+       <RoslynFiles Include="$(PublishDir)Roslyn\bincore\**\*" />
+       <FSharpFiles Include="$(PublishDir)FSharp\**\*" Exclude="$(PublishDir)FSharp\FSharp.Build.dll" />
+@@ -230,6 +230,10 @@
+       <RemainingFiles Remove="$(PublishDir)Sdks\**\*" />
+       <RemainingFiles Remove="$(PublishDir)**\Microsoft.TestPlatform.Extensions.EventLogCollector.dll" />
+ 
++      <!-- Add back the .NET Core assemblies in the Sdks folder -->
++      <RemainingFiles Include="$(PublishDir)Sdks\Microsoft.NET.Sdk\tools\netcoreapp2.0\**\*" />
++      <RemainingFiles Include="$(PublishDir)Sdks\NuGet.Build.Tasks.Pack\CoreCLR\**\*" />
++
+       <!-- Don't try to CrossGen .NET Framework support assemblies for .NET Standard -->
+       <RemainingFiles Remove="$(PublishDir)Microsoft\Microsoft.NET.Build.Extensions\net*\**\*" />
+ 
+-- 
+2.7.4
+

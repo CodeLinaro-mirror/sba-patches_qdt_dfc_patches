@@ -1,0 +1,41 @@
+From 2cd74779d193de565ab4f9103c17a87c40a3f9b5 Mon Sep 17 00:00:00 2001
+From: Livar <licavalc@microsoft.com>
+Date: Tue, 19 Dec 2017 14:06:48 -0800
+Subject: [PATCH] Updating roslyn to a version with the vbcscompiler. (#8214)
+
+---
+ build/DependencyVersions.props | 2 +-
+ src/redist/redist.csproj       | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index ce29f30..7c872ff 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -9,7 +9,7 @@
+     <MicrosoftBuildLocalizationPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildLocalizationPackageVersion>
+     <MicrosoftBuildUtilitiesCorePackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildUtilitiesCorePackageVersion>
+     <MicrosoftFSharpCompilerPackageVersion>4.2.0-rtm-171122-0</MicrosoftFSharpCompilerPackageVersion>
+-    <MicrosoftCodeAnalysisCSharpPackageVersion>2.6.0-beta3-62309-01</MicrosoftCodeAnalysisCSharpPackageVersion>
++    <MicrosoftCodeAnalysisCSharpPackageVersion>2.7.0-beta3-62419-03</MicrosoftCodeAnalysisCSharpPackageVersion>
+     <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+     <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index 8c1214d..4823a5e 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -78,8 +78,10 @@
+     <ItemGroup>
+       <RoslynRuntimeConfigs Include="$(RoslynDirectory)/bincore/csc.runtimeconfig.json" />
+       <RoslynRuntimeConfigs Include="$(RoslynDirectory)/bincore/vbc.runtimeconfig.json" />
++      <RoslynRuntimeConfigs Include="$(RoslynDirectory)/bincore/VBCSCompiler.runtimeconfig.json" />
+       <RoslynDeps Include="$(RoslynDirectory)/bincore/csc.deps.json" />
+       <RoslynDeps Include="$(RoslynDirectory)/bincore/vbc.deps.json" />
++      <RoslynDeps Include="$(RoslynDirectory)/bincore/VBCSCompiler.deps.json" />
+       <RoslynSatelliteDeps Include="$(RoslynDirectory)/bincore/tool_roslyn_satellites.deps.json" />
+     </ItemGroup>
+     <PropertyGroup>
+-- 
+2.7.4
+

@@ -1,0 +1,25 @@
+From d00060d449f4ee0b6b53ed0f7904d6cc3dd76d24 Mon Sep 17 00:00:00 2001
+From: danmosemsft <danmose@microsoft.com>
+Date: Sat, 24 Feb 2018 18:39:19 -0800
+Subject: [PATCH] Use core-setup version
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 83a296e..9c1ace8 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -2,7 +2,7 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+     <MicrosoftAspNetCoreAppPackageVersion>2.1.0-preview2-30171</MicrosoftAspNetCoreAppPackageVersion>
+-    <MicrosoftNETCoreAppPackageVersion>2.1.0-preview2-26224-02</MicrosoftNETCoreAppPackageVersion>
++    <MicrosoftNETCoreAppPackageVersion>2.1.0-preview2-26222-02</MicrosoftNETCoreAppPackageVersion>
+     <MicrosoftNETCoreDotNetHostResolverPackageVersion>$(MicrosoftNETCoreAppPackageVersion)</MicrosoftNETCoreDotNetHostResolverPackageVersion>
+     <MicrosoftBuildPackageVersion>15.7.0-preview-000063</MicrosoftBuildPackageVersion>
+     <MicrosoftBuildFrameworkPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildFrameworkPackageVersion>
+-- 
+2.7.4
+

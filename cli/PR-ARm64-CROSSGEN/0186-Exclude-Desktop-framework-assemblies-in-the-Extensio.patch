@@ -1,0 +1,30 @@
+From 484714df1bf672f412a5ff79627667421262abe0 Mon Sep 17 00:00:00 2001
+From: Eric Erhardt <eric.erhardt@microsoft.com>
+Date: Wed, 11 Oct 2017 12:52:31 -0500
+Subject: [PATCH] Exclude Desktop framework assemblies in the "Extensions"
+ folder from crossgen.
+
+Work around MSBuild globbing bug in a Target by just excluding the one assembly.
+
+See https://github.com/Microsoft/msbuild/issues/2631
+---
+ src/redist/redist.csproj | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
+index a7f7a76..a0f28a2 100644
+--- a/src/redist/redist.csproj
++++ b/src/redist/redist.csproj
+@@ -199,7 +199,8 @@
+           AfterTargets="PublishMSBuildExtensions">
+     <ItemGroup>
+       <!-- Removing Full CLR built TestHost assemblies from getting Crossgen as it is throwing error -->
+-      <SdkFiles Include="$(PublishDir)/**/*" Exclude="$(PublishDir)/TestHost*/**/*;$(PublishDir)/Sdks/**/*" />
++      <SdkFiles Include="$(PublishDir)/**/*"
++                Exclude="$(PublishDir)/TestHost*/**/*;$(PublishDir)/Sdks/**/*;$(PublishDir)/**/Microsoft.TestPlatform.Extensions.EventLogCollector.dll" />
+ 
+       <!-- Don't try to CrossGen .NET Framework support assemblies for .NET Standard -->
+       <SdkFiles Remove="$(PublishDir)/Microsoft\Microsoft.NET.Build.Extensions\net*\**\*" />
+-- 
+2.7.4
+

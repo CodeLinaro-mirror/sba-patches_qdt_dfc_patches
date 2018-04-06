@@ -1,0 +1,22 @@
+From e5ac8244c31b61f2609585813dee2a0103e7bb66 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Tue, 23 Jan 2018 07:48:14 -0800
+Subject: [PATCH] Making a document only commit to trigger another build of the
+ CLI.
+
+---
+ README.md | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index 8807bea..e6d7174 100644
+--- a/README.md
++++ b/README.md
+@@ -226,4 +226,3 @@ License
+ -------
+ 
+ By downloading the .zip you are agreeing to the terms in the project [EULA](https://aka.ms/dotnet-core-eula).
+-
+-- 
+2.7.4
+

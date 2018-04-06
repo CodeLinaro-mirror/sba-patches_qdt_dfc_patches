@@ -1,0 +1,29 @@
+From bcbbf6634ff3efd93758214b4370156d3d3d33c6 Mon Sep 17 00:00:00 2001
+From: dotnet-bot <dotnet-bot@microsoft.com>
+Date: Mon, 19 Feb 2018 19:02:30 +0000
+Subject: [PATCH] Update CoreSetup, CoreSetup, CoreSetup, Roslyn to
+ preview2-26219-02, preview2-26219-02, preview2-26219-02, beta1-62616-10,
+ respectively
+
+---
+ build/DependencyVersions.props | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 258fd2e..f3e6f0b 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -28,8 +28,8 @@
+     <MicrosoftTemplateEngineCliLocalizationPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineCliLocalizationPackageVersion>
+     <MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineOrchestratorRunnableProjectsPackageVersion>
+     <MicrosoftTemplateEngineUtilsPackageVersion>$(MicrosoftTemplateEngineCliPackageVersion)</MicrosoftTemplateEngineUtilsPackageVersion>
+-    <MicrosoftDotNetPlatformAbstractionsPackageVersion>2.1.0-preview2-26131-06</MicrosoftDotNetPlatformAbstractionsPackageVersion>
+-    <MicrosoftExtensionsDependencyModelPackageVersion>2.1.0-preview2-26131-06</MicrosoftExtensionsDependencyModelPackageVersion>
++    <MicrosoftDotNetPlatformAbstractionsPackageVersion>2.1.0-preview2-26219-02</MicrosoftDotNetPlatformAbstractionsPackageVersion>
++    <MicrosoftExtensionsDependencyModelPackageVersion>2.1.0-preview2-26219-02</MicrosoftExtensionsDependencyModelPackageVersion>
+     <MicrosoftDotNetCliCommandLinePackageVersion>0.1.1-alpha-174</MicrosoftDotNetCliCommandLinePackageVersion>
+     <MicrosoftDotNetProjectJsonMigrationPackageVersion>1.2.1-alpha-002133</MicrosoftDotNetProjectJsonMigrationPackageVersion>
+     <MicrosoftDotNetToolsMigrateCommandPackageVersion>$(MicrosoftDotNetProjectJsonMigrationPackageVersion)</MicrosoftDotNetToolsMigrateCommandPackageVersion>
+-- 
+2.7.4
+

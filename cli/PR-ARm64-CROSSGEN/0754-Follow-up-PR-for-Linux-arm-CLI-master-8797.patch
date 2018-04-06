@@ -1,0 +1,58 @@
+From 123df7f3869d429a05432f0c9da9cb4c01565d73 Mon Sep 17 00:00:00 2001
+From: John Beisner <johnbeisner@users.noreply.github.com>
+Date: Thu, 15 Mar 2018 12:30:11 -0700
+Subject: [PATCH] Follow-up PR for Linux-arm; CLI:master (#8797)
+
+* Fix the badge for Linux-arm.
+
+* Add comment for the LZMA; turn off displaying of test results for arm*
+---
+ build/BuildDefaults.props   | 2 ++
+ build/publish/Badge.targets | 2 +-
+ netci.groovy                | 3 +++
+ 3 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/build/BuildDefaults.props b/build/BuildDefaults.props
+index 87b1a3a..1c44607 100644
+--- a/build/BuildDefaults.props
++++ b/build/BuildDefaults.props
+@@ -2,6 +2,8 @@
+   <PropertyGroup>
+     <CLITargets Condition=" '$(CLITargets)' == '' ">Prepare;Compile;Test;Package;Publish</CLITargets>
+     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
++    <!-- Currently, 'arm*' SDK's do not include the LZMA for performance upon extraction of the NuGet archive. -->
++    <!-- https://github.com/dotnet/cli/issues/8800 -->
+     <IncludeNuGetPackageArchive Condition=" $(Architecture.StartsWith('arm')) ">false</IncludeNuGetPackageArchive>
+     <IncludeNuGetPackageArchive Condition=" '$(IncludeNuGetPackageArchive)' == '' ">true</IncludeNuGetPackageArchive>
+     <SkipBuildingInstallers Condition=" '$(SkipBuildingInstallers)' == '' AND ($(Rid.StartsWith('rhel.6')) OR $(Rid.StartsWith('alpine.3.6')))">true</SkipBuildingInstallers>
+diff --git a/build/publish/Badge.targets b/build/publish/Badge.targets
+index 3432446..ec3a090 100644
+--- a/build/publish/Badge.targets
++++ b/build/publish/Badge.targets
+@@ -32,7 +32,7 @@
+       <VersionBadgeMoniker>$(OSName)_$(Architecture)</VersionBadgeMoniker>
+       <VersionBadgeMoniker Condition=" '$(Rid)' == 'rhel.6-x64' ">rhel.6_x64</VersionBadgeMoniker>
+       <VersionBadgeMoniker Condition=" '$(Rid)' == 'alpine.3.6-x64' ">alpine.3.6_x64</VersionBadgeMoniker>
+-      <VersionBadgeMoniker Condition=" '$(IslinuxPortable)' == 'true' ">linux_x64</VersionBadgeMoniker>
++      <VersionBadgeMoniker Condition=" '$(IslinuxPortable)' == 'true' ">linux_$(Architecture)</VersionBadgeMoniker>
+       <VersionBadgeMoniker Condition=" '$(IsBuildingAndPublishingAllLinuxDistrosNativeInstallers)' == 'true' ">all_linux_distros_native_installer</VersionBadgeMoniker>
+ 
+       <VersionBadge>$(BaseOutputDirectory)/$(VersionBadgeMoniker)_$(Configuration)_version_badge.svg</VersionBadge>
+diff --git a/netci.groovy b/netci.groovy
+index 74da785..89de34f 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -80,7 +80,10 @@ set DOTNET_CLI_UI_LANGUAGE=es
+ 
+     Utilities.setMachineAffinity(newJob, osUsedForMachineAffinity, 'latest-or-auto')
+     Utilities.standardJobSetup(newJob, project, isPR, "*/${branch}")
++    // ARM CI runs are build only.
++    if (architecture != 'arm') {
+         Utilities.addMSTestResults(newJob, '**/*.trx')
++    }
+     Utilities.addGithubPRTriggerForBranch(newJob, branch, "${os} ${architecture} ${configuration} Build")
+ }
+ 
+-- 
+2.7.4
+

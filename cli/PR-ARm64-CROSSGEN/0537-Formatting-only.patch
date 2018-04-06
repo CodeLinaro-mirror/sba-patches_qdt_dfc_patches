@@ -1,0 +1,48 @@
+From 0c754d92fab2468975678482799b468132ba9fee Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Wed, 17 Jan 2018 02:58:01 +0000
+Subject: [PATCH] Formatting only...
+
+---
+ build/AzureInfo.props | 2 +-
+ build/Branding.props  | 2 +-
+ build/InitRepo.props  | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index de703c9..3fd6782 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -36,5 +36,5 @@
+     <BlobFeedExpectedURL Condition="'$(BlobFeedExpectedURL)' == ''">https://dotnetfeed.blob.core.windows.net/dotnet-core/index.json</BlobFeedExpectedURL>
+     <BlobFeedCloudDropAccessToken>$(PB_PublishBlobFeedKey)</BlobFeedCloudDropAccessToken>
+     <BlobFeedCloudDropAccessToken Condition="'$(BlobFeedCloudDropAccessToken)' == ''">$(BLOBFEED_STORAGE_KEY)</BlobFeedCloudDropAccessToken>
+-</PropertyGroup>
++  </PropertyGroup>
+ </Project>
+diff --git a/build/Branding.props b/build/Branding.props
+index e9716c9..30fb715 100644
+--- a/build/Branding.props
++++ b/build/Branding.props
+@@ -1,6 +1,6 @@
+ <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup>
+-    <BuildName>Cli</BuildName>
++    <BuildName>CLI</BuildName>
+     <SdkBrandName>Microsoft .NET Core SDK 2.2.0 - Preview</SdkBrandName>
+     <MSBuildExtensionsBrandName>.NET Standard Support for Visual Studio 2015</MSBuildExtensionsBrandName>
+     <SharedFrameworkBrandName>Microsoft .NET Core Runtime 2.1.0 - Preview</SharedFrameworkBrandName>
+diff --git a/build/InitRepo.props b/build/InitRepo.props
+index c760f98..077c239 100644
+--- a/build/InitRepo.props
++++ b/build/InitRepo.props
+@@ -7,5 +7,5 @@
+     <BuildInfoProps>$(GeneratedPropsDir)/BuildInfo.props</BuildInfoProps>
+     <OrchestratedPackageVersionsProps>$(GeneratedPropsDir)/OrchestratedPackageVersionsProps.props</OrchestratedPackageVersionsProps>
+     <GeneratedNuGetConfig>$(RepoRoot)/NuGet.Config</GeneratedNuGetConfig>
+-</PropertyGroup>
++  </PropertyGroup>
+ </Project>
+-- 
+2.7.4
+

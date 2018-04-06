@@ -1,0 +1,169 @@
+From 9e535a867a40011d34a0e6d3383bc4f15ca80cd1 Mon Sep 17 00:00:00 2001
+From: William Lee <wul@microsoft.com>
+Date: Wed, 24 Jan 2018 17:55:26 -0800
+Subject: [PATCH] Remove PackageToProjectFileAdder (#8468)
+
+Add reference to project with version * is doing the same thing
+---
+ .../ToolPackage/IPackageToProjectFileAdder.cs      | 12 ------
+ src/dotnet/ToolPackage/ToolPackageObtainer.cs      | 40 ++----------------
+ .../dotnet-install-tool/InstallToolCommand.cs      |  1 -
+ .../PackageToProjectFileAdder.cs                   | 47 ----------------------
+ .../ToolPackageObtainerTests.cs                    |  5 ---
+ 5 files changed, 4 insertions(+), 101 deletions(-)
+ delete mode 100644 src/dotnet/ToolPackage/IPackageToProjectFileAdder.cs
+ delete mode 100644 src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
+
+diff --git a/src/dotnet/ToolPackage/IPackageToProjectFileAdder.cs b/src/dotnet/ToolPackage/IPackageToProjectFileAdder.cs
+deleted file mode 100644
+index cdde79c..0000000
+diff --git a/src/dotnet/ToolPackage/ToolPackageObtainer.cs b/src/dotnet/ToolPackage/ToolPackageObtainer.cs
+index 3ef3597..3066c7e 100644
+--- a/src/dotnet/ToolPackage/ToolPackageObtainer.cs
++++ b/src/dotnet/ToolPackage/ToolPackageObtainer.cs
+@@ -14,7 +14,6 @@ internal class ToolPackageObtainer : IToolPackageObtainer
+     {
+         private readonly Lazy<string> _bundledTargetFrameworkMoniker;
+         private readonly Func<FilePath> _getTempProjectPath;
+-        private readonly IPackageToProjectFileAdder _packageToProjectFileAdder;
+         private readonly IProjectRestorer _projectRestorer;
+         private readonly DirectoryPath _toolsPath;
+         private readonly DirectoryPath _offlineFeedPath;
+@@ -24,15 +23,12 @@ internal class ToolPackageObtainer : IToolPackageObtainer
+             DirectoryPath offlineFeedPath,
+             Func<FilePath> getTempProjectPath,
+             Lazy<string> bundledTargetFrameworkMoniker,
+-            IPackageToProjectFileAdder packageToProjectFileAdder,
+             IProjectRestorer projectRestorer
+         )
+         {
+             _getTempProjectPath = getTempProjectPath;
+             _bundledTargetFrameworkMoniker = bundledTargetFrameworkMoniker;
+             _projectRestorer = projectRestorer ?? throw new ArgumentNullException(nameof(projectRestorer));
+-            _packageToProjectFileAdder = packageToProjectFileAdder ??
+-                                         throw new ArgumentNullException(nameof(packageToProjectFileAdder));
+             _toolsPath = toolsPath;
+             _offlineFeedPath = offlineFeedPath;
+         }
+@@ -75,14 +71,6 @@ IProjectRestorer projectRestorer
+                 targetframework,
+                 toolDirectory);
+ 
+-            if (packageVersionOrPlaceHolder.IsPlaceholder)
+-            {
+-                InvokeAddPackageRestore(
+-                    nugetconfig,
+-                    tempProjectPath,
+-                    packageId);
+-            }
+-
+             _projectRestorer.Restore(tempProjectPath, toolDirectory, nugetconfig, source);
+ 
+             if (packageVersionOrPlaceHolder.IsPlaceholder)
+@@ -187,15 +175,13 @@ IProjectRestorer projectRestorer
+                             Directory.Exists(_offlineFeedPath.Value) ? _offlineFeedPath.Value : string.Empty),
+                         new XElement("RestoreAdditionalProjectFallbackFolders", string.Empty), // block other
+                         new XElement("RestoreAdditionalProjectFallbackFoldersExcludes", string.Empty),  // block other
+-                        new XElement("DisableImplicitNuGetFallbackFolder","true")  // disable SDK side implicit NuGetFallbackFolder
+-                    ),
+-                    packageVersion.IsConcreteValue
+-                        ? new XElement("ItemGroup",
++                        new XElement("DisableImplicitNuGetFallbackFolder", "true")),  // disable SDK side implicit NuGetFallbackFolder
++                     new XElement("ItemGroup",
+                         new XElement("PackageReference",
+                             new XAttribute("Include", packageId),
+-                                new XAttribute("Version", packageVersion.Value)
++                            new XAttribute("Version", packageVersion.IsConcreteValue ? packageVersion.Value : "*") // nuget will restore * for latest
+                             ))
+-                        : null));
++                        ));
+ 
+             File.WriteAllText(tempProjectPath.Value,
+                 tempProjectContent.ToString());
+@@ -203,24 +189,6 @@ IProjectRestorer projectRestorer
+             return tempProjectPath;
+         }
+ 
+-        private void InvokeAddPackageRestore(
+-            FilePath? nugetconfig,
+-            FilePath tempProjectPath,
+-            string packageId)
+-        {
+-            if (nugetconfig != null)
+-            {
+-                File.Copy(
+-                    nugetconfig.Value.Value,
+-                    tempProjectPath
+-                        .GetDirectoryPath()
+-                        .WithFile("nuget.config")
+-                        .Value);
+-            }
+-
+-            _packageToProjectFileAdder.Add(tempProjectPath, packageId);
+-        }
+-
+         private DirectoryPath CreateIndividualToolVersionDirectory(
+             string packageId,
+             PackageVersion packageVersion)
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+index 7836669..9138239 100644
+--- a/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
++++ b/src/dotnet/commands/dotnet-install/dotnet-install-tool/InstallToolCommand.cs
+@@ -59,7 +59,6 @@ internal class InstallToolCommand : CommandBase
+                                            .WithSubDirectories(Path.GetRandomFileName())
+                                            .WithFile(Path.GetRandomFileName() + ".csproj"),
+                                        new Lazy<string>(BundledTargetFramework.GetTargetFrameworkMoniker),
+-                                       new PackageToProjectFileAdder(),
+                                        new ProjectRestorer());
+ 
+             _environmentPathInstruction = environmentPathInstruction
+diff --git a/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs b/src/dotnet/commands/dotnet-install/dotnet-install-tool/PackageToProjectFileAdder.cs
+deleted file mode 100644
+index d66061a..0000000
+diff --git a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs
+index 8b60bae..08a8d14 100644
+--- a/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs
++++ b/test/Microsoft.DotNet.ToolPackage.Tests/ToolPackageObtainerTests.cs
+@@ -29,7 +29,6 @@ public void GivenNoFeedItThrows()
+                 new DirectoryPath("no such path"),
+                 GetUniqueTempProjectPathEachTest,
+                 new Lazy<string>(),
+-                new PackageToProjectFileAdder(),
+                 new ProjectRestorer());
+ 
+             Action a = () => packageObtainer.ObtainAndReturnExecutablePath(
+@@ -51,7 +50,6 @@ public void GivenOfflineFeedWhenCallItCanDownloadThePackage()
+                     offlineFeedPath: new DirectoryPath(GetTestLocalFeedPath()),
+                     getTempProjectPath: GetUniqueTempProjectPathEachTest,
+                     bundledTargetFrameworkMoniker: new Lazy<string>(),
+-                    packageToProjectFileAdder: new PackageToProjectFileAdder(),
+                     projectRestorer: new ProjectRestorer());
+ 
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath =
+@@ -173,7 +171,6 @@ public void GivenAllButNoNugetConfigFilePathItCanDownloadThePackage(bool testMoc
+                     new DirectoryPath("no such path"),
+                     () => uniqueTempProjectPath,
+                     new Lazy<string>(),
+-                    new PackageToProjectFileAdder(),
+                     new ProjectRestorer());
+             }
+ 
+@@ -278,7 +275,6 @@ public void GivenAllButNoTargetFrameworkItCanDownloadThePackage(bool testMockBeh
+                     new DirectoryPath("no such path"),
+                     GetUniqueTempProjectPathEachTest,
+                     new Lazy<string>(() => BundledTargetFramework.GetTargetFrameworkMoniker()),
+-                    new PackageToProjectFileAdder(),
+                     new ProjectRestorer());
+             }
+             ToolConfigurationAndExecutablePath toolConfigurationAndExecutablePath =
+@@ -413,7 +409,6 @@ public void GivenASourceItCanObtainThePackageFromThatSource(bool testMockBehavio
+                 new DirectoryPath("no such path"),
+                 GetUniqueTempProjectPathEachTest,
+                 new Lazy<string>(),
+-                new PackageToProjectFileAdder(),
+                 new ProjectRestorer());
+         }
+ 
+-- 
+2.7.4
+

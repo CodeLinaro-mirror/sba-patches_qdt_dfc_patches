@@ -1,0 +1,25 @@
+From e11c66e7f08e05f5dec758f9bf115cc77c047e6e Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Mon, 9 Oct 2017 12:35:38 -0700
+Subject: [PATCH] Fixing the expected runtime version by the tool tests.
+
+---
+ .../GivenAProjectToolsCommandResolver.cs                                | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+index 83a8771..8c2cc12 100644
+--- a/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
++++ b/test/Microsoft.DotNet.Cli.Utils.Tests/GivenAProjectToolsCommandResolver.cs
+@@ -309,7 +309,7 @@ public void ItAddsFxVersionAsAParamWhenTheToolHasThePrefercliruntimeFile()
+ 
+             result.Should().NotBeNull();
+ 
+-            result.Args.Should().Contain("--fx-version 2.0.0");
++            result.Args.Should().Contain("--fx-version 2.0.3-servicing-25808-01");
+         }
+ 
+         [Fact]
+-- 
+2.7.4
+

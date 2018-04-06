@@ -1,0 +1,62 @@
+From a8e96e9d52d7038fbd4cbe1cbccb9eaefffead06 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Wed, 6 Sep 2017 16:12:31 -0700
+Subject: [PATCH] Adding a Jenkins test leg to master - Spanish.
+
+---
+ netci.groovy  | 11 +++++++++--
+ run-build.ps1 |  2 +-
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/netci.groovy b/netci.groovy
+index ca09235..378a62e 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -9,7 +9,7 @@ def project = GithubProject
+ def branch = GithubBranchName
+ def isPR = true
+ 
+-def platformList = ['Linux:x64:Release', 'Debian8.2:x64:Debug', 'Ubuntu:x64:Release', 'Ubuntu16.04:x64:Debug', 'OSX10.12:x64:Release', 'Windows_NT:x64:Release', 'Windows_NT:x86:Debug', 'RHEL7.2:x64:Release', 'CentOS7.1:x64:Debug']
++def platformList = ['Linux:x64:Release', 'Debian8.2:x64:Debug', 'Ubuntu:x64:Release', 'Ubuntu16.04:x64:Debug', 'OSX10.12:x64:Release', 'Windows_NT:x64:Release', 'Windows_NT:x86:Debug', 'Windows_NT_ES:x64:Debug', 'RHEL7.2:x64:Release', 'CentOS7.1:x64:Debug']
+ 
+ def static getBuildJobName(def configuration, def os, def architecture) {
+     return configuration.toLowerCase() + '_' + os.toLowerCase() + '_' + architecture.toLowerCase()
+@@ -32,6 +32,13 @@ platformList.each { platform ->
+     else if (os == 'Windows_2016') {
+         buildCommand = ".\\build.cmd -Configuration ${configuration} -Architecture ${architecture} -RunInstallerTestsInDocker -Targets Default"
+     }
++    else if (os == 'Windows_NT_ES') {
++        osUsedForMachineAffinity = 'Windows_NT'
++        buildCommand = """
++set DOTNET_CLI_UI_LANGUAGE=es
++.\\build.cmd -Configuration ${configuration} -Architecture ${architecture} -Targets Default
++"""
++    }
+     else if (os == 'Ubuntu') {
+         buildCommand = "./build.sh --skip-prereqs --configuration ${configuration} --docker ubuntu.14.04 --targets Default"
+     }
+@@ -47,7 +54,7 @@ platformList.each { platform ->
+     def newJob = job(Utilities.getFullJobName(project, jobName, isPR)) {
+         // Set the label.
+         steps {
+-            if (os == 'Windows_NT' || os == 'Windows_2016') {
++            if (osUsedForMachineAffinity == 'Windows_NT' || osUsedForMachineAffinity == 'Windows_2016') {
+                 // Batch
+                 batchFile(buildCommand)
+             }
+diff --git a/run-build.ps1 b/run-build.ps1
+index cd68ca5..2556148 100644
+--- a/run-build.ps1
++++ b/run-build.ps1
+@@ -16,7 +16,7 @@ param(
+ 
+ if($Help)
+ {
+-    Write-Output "Usage: .\build.ps1 [-Configuration <CONFIGURATION>] [-Architecture <ARCHITECTURE>] [-NoPackage] [-Help]"
++    Write-Output "Usage: .\run-build.ps1 [-Configuration <CONFIGURATION>] [-Architecture <ARCHITECTURE>] [-NoPackage] [-Help]"
+     Write-Output ""
+     Write-Output "Options:"
+     Write-Output "  -Configuration <CONFIGURATION>     Build the specified Configuration (Debug or Release, default: Debug)"
+-- 
+2.7.4
+

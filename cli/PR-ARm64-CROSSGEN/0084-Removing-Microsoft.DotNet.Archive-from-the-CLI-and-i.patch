@@ -1,0 +1,246 @@
+From 9cdb20b7a512bff1ef6d600c533c99c465551111 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Wed, 13 Sep 2017 14:04:09 -0700
+Subject: [PATCH] Removing Microsoft.DotNet.Archive from the CLI and instead
+ depending on a nupkg.
+
+---
+ build/DependencyVersions.props                     |    1 +
+ src/Microsoft.DotNet.Archive/CompressionUtility.cs |  107 --
+ .../ConsoleProgressReport.cs                       |   59 -
+ src/Microsoft.DotNet.Archive/IndexedArchive.cs     |  538 -------
+ src/Microsoft.DotNet.Archive/LZMA/Common/CRC.cs    |   58 -
+ .../LZMA/Common/InBuffer.cs                        |   75 -
+ .../LZMA/Common/OutBuffer.cs                       |   50 -
+ .../LZMA/Compress/LZ/IMatchFinder.cs               |   27 -
+ .../LZMA/Compress/LZ/LzBinTree.cs                  |  370 -----
+ .../LZMA/Compress/LZ/LzInWindow.cs                 |  135 --
+ .../LZMA/Compress/LZ/LzOutWindow.cs                |  113 --
+ .../LZMA/Compress/LZMA/LzmaBase.cs                 |   79 --
+ .../LZMA/Compress/LZMA/LzmaDecoder.cs              |  402 ------
+ .../LZMA/Compress/LZMA/LzmaEncoder.cs              | 1483 --------------------
+ .../LZMA/Compress/RangeCoder/RangeCoder.cs         |  237 ----
+ .../LZMA/Compress/RangeCoder/RangeCoderBit.cs      |  120 --
+ .../LZMA/Compress/RangeCoder/RangeCoderBitTree.cs  |  160 ---
+ src/Microsoft.DotNet.Archive/LZMA/ICoder.cs        |  160 ---
+ src/Microsoft.DotNet.Archive/LZMA/README.md        |   10 -
+ .../LocalizableStrings.resx                        |  126 --
+ .../Microsoft.DotNet.Archive.csproj                |   21 -
+ src/Microsoft.DotNet.Archive/ProgressReport.cs     |   29 -
+ .../Properties/AssemblyInfo.cs                     |    6 -
+ .../ThreadLocalZipArchive.cs                       |   59 -
+ .../xlf/LocalizableStrings.cs.xlf                  |   17 -
+ .../xlf/LocalizableStrings.de.xlf                  |   17 -
+ .../xlf/LocalizableStrings.es.xlf                  |   17 -
+ .../xlf/LocalizableStrings.fr.xlf                  |   17 -
+ .../xlf/LocalizableStrings.it.xlf                  |   17 -
+ .../xlf/LocalizableStrings.ja.xlf                  |   17 -
+ .../xlf/LocalizableStrings.ko.xlf                  |   17 -
+ .../xlf/LocalizableStrings.pl.xlf                  |   17 -
+ .../xlf/LocalizableStrings.pt-BR.xlf               |   17 -
+ .../xlf/LocalizableStrings.ru.xlf                  |   17 -
+ .../xlf/LocalizableStrings.tr.xlf                  |   17 -
+ .../xlf/LocalizableStrings.zh-Hans.xlf             |   17 -
+ .../xlf/LocalizableStrings.zh-Hant.xlf             |   17 -
+ .../Microsoft.DotNet.Configurer.csproj             |    2 +-
+ src/dotnet/dotnet.csproj                           |    2 +-
+ 39 files changed, 3 insertions(+), 4647 deletions(-)
+ delete mode 100644 src/Microsoft.DotNet.Archive/CompressionUtility.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/ConsoleProgressReport.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/IndexedArchive.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Common/CRC.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Common/InBuffer.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Common/OutBuffer.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/IMatchFinder.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzBinTree.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzInWindow.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzOutWindow.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaBase.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaDecoder.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaEncoder.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoder.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoderBit.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoderBitTree.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/ICoder.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/LZMA/README.md
+ delete mode 100644 src/Microsoft.DotNet.Archive/LocalizableStrings.resx
+ delete mode 100644 src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
+ delete mode 100644 src/Microsoft.DotNet.Archive/ProgressReport.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/Properties/AssemblyInfo.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/ThreadLocalZipArchive.cs
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.cs.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.de.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.es.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.fr.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.it.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ja.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ko.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.pl.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.pt-BR.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ru.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.tr.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.zh-Hans.xlf
+ delete mode 100644 src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.zh-Hant.xlf
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index 0b9ba0b..6b2b094 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -32,6 +32,7 @@
+     <MicroBuildVersion>0.2.0</MicroBuildVersion>
+     <SpaTemplateVersion>1.0.417</SpaTemplateVersion>
+     <XliffTasksVersion>0.2.0-beta-000042</XliffTasksVersion>
++    <DotNetCliArchiverVersion>0.2.0-beta-000059</DotNetCliArchiverVersion>
+     <AspNetCoreRuntimePackageBrandName>aspnetcore-store</AspNetCoreRuntimePackageBrandName>
+     <AspNetCoreRuntimePackageFolderName>dev-26623</AspNetCoreRuntimePackageFolderName>
+     <AspNetCoreRuntimePackageVersion>2.1.0-preview1-26623</AspNetCoreRuntimePackageVersion>
+diff --git a/src/Microsoft.DotNet.Archive/CompressionUtility.cs b/src/Microsoft.DotNet.Archive/CompressionUtility.cs
+deleted file mode 100644
+index 2857991..0000000
+diff --git a/src/Microsoft.DotNet.Archive/ConsoleProgressReport.cs b/src/Microsoft.DotNet.Archive/ConsoleProgressReport.cs
+deleted file mode 100644
+index e8f6cd0..0000000
+diff --git a/src/Microsoft.DotNet.Archive/IndexedArchive.cs b/src/Microsoft.DotNet.Archive/IndexedArchive.cs
+deleted file mode 100644
+index 245c2e5..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Common/CRC.cs b/src/Microsoft.DotNet.Archive/LZMA/Common/CRC.cs
+deleted file mode 100644
+index 5d38bf9..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Common/InBuffer.cs b/src/Microsoft.DotNet.Archive/LZMA/Common/InBuffer.cs
+deleted file mode 100644
+index a26bf4a..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Common/OutBuffer.cs b/src/Microsoft.DotNet.Archive/LZMA/Common/OutBuffer.cs
+deleted file mode 100644
+index 429bccf..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/IMatchFinder.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/IMatchFinder.cs
+deleted file mode 100644
+index 2916aed..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzBinTree.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzBinTree.cs
+deleted file mode 100644
+index 017cf8e..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzInWindow.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzInWindow.cs
+deleted file mode 100644
+index c5f3512..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzOutWindow.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZ/LzOutWindow.cs
+deleted file mode 100644
+index 479ae4f..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaBase.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaBase.cs
+deleted file mode 100644
+index f4a8f82..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaDecoder.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaDecoder.cs
+deleted file mode 100644
+index 95d42ee..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaEncoder.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/LZMA/LzmaEncoder.cs
+deleted file mode 100644
+index 527a67e..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoder.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoder.cs
+deleted file mode 100644
+index d9c2e30..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoderBit.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoderBit.cs
+deleted file mode 100644
+index 46d27ed..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoderBitTree.cs b/src/Microsoft.DotNet.Archive/LZMA/Compress/RangeCoder/RangeCoderBitTree.cs
+deleted file mode 100644
+index f7985c4..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/ICoder.cs b/src/Microsoft.DotNet.Archive/LZMA/ICoder.cs
+deleted file mode 100644
+index b1caad2..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LZMA/README.md b/src/Microsoft.DotNet.Archive/LZMA/README.md
+deleted file mode 100644
+index 74e2758..0000000
+diff --git a/src/Microsoft.DotNet.Archive/LocalizableStrings.resx b/src/Microsoft.DotNet.Archive/LocalizableStrings.resx
+deleted file mode 100644
+index 9f9b5a9..0000000
+diff --git a/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj b/src/Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj
+deleted file mode 100644
+index 0fec393..0000000
+diff --git a/src/Microsoft.DotNet.Archive/ProgressReport.cs b/src/Microsoft.DotNet.Archive/ProgressReport.cs
+deleted file mode 100644
+index 6eb9555..0000000
+diff --git a/src/Microsoft.DotNet.Archive/Properties/AssemblyInfo.cs b/src/Microsoft.DotNet.Archive/Properties/AssemblyInfo.cs
+deleted file mode 100644
+index 110018e..0000000
+diff --git a/src/Microsoft.DotNet.Archive/ThreadLocalZipArchive.cs b/src/Microsoft.DotNet.Archive/ThreadLocalZipArchive.cs
+deleted file mode 100644
+index 7f61207..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.cs.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.cs.xlf
+deleted file mode 100644
+index 50f4e85..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.de.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.de.xlf
+deleted file mode 100644
+index 137ac4d..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.es.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.es.xlf
+deleted file mode 100644
+index 0fd56ba..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.fr.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.fr.xlf
+deleted file mode 100644
+index c39aba9..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.it.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.it.xlf
+deleted file mode 100644
+index be414bd..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ja.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ja.xlf
+deleted file mode 100644
+index f70a955..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ko.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ko.xlf
+deleted file mode 100644
+index bf7de81..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.pl.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.pl.xlf
+deleted file mode 100644
+index 9772365..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.pt-BR.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.pt-BR.xlf
+deleted file mode 100644
+index 1b3fad0..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ru.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.ru.xlf
+deleted file mode 100644
+index 2a8c609..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.tr.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.tr.xlf
+deleted file mode 100644
+index f1fde5d..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.zh-Hans.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.zh-Hans.xlf
+deleted file mode 100644
+index 65ab99d..0000000
+diff --git a/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.zh-Hant.xlf b/src/Microsoft.DotNet.Archive/xlf/LocalizableStrings.zh-Hant.xlf
+deleted file mode 100644
+index b5c24ca..0000000
+diff --git a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+index 49f4fce..bf89d36 100644
+--- a/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
++++ b/src/Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj
+@@ -18,12 +18,12 @@
+   <ItemGroup>
+     <PackageReference Include="NuGet.Common" Version="$(CLI_NuGet_Version)" />
+     <PackageReference Include="NuGet.Configuration" Version="$(CLI_NuGet_Version)" />
++    <PackageReference Include="Microsoft.DotNet.Archive" Version="$(DotNetCliArchiverVersion)" />
+     <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+     <ProjectReference Include="..\Microsoft.DotNet.InternalAbstractions\Microsoft.DotNet.InternalAbstractions.csproj" />
+     <ProjectReference Include="..\Microsoft.DotNet.Cli.Utils\Microsoft.DotNet.Cli.Utils.csproj" />
+-    <ProjectReference Include="..\Microsoft.DotNet.Archive\Microsoft.DotNet.Archive.csproj" />
+   </ItemGroup>
+ </Project>
+\ No newline at end of file
+diff --git a/src/dotnet/dotnet.csproj b/src/dotnet/dotnet.csproj
+index 4f74cc2..f0c913b 100644
+--- a/src/dotnet/dotnet.csproj
++++ b/src/dotnet/dotnet.csproj
+@@ -43,7 +43,6 @@
+   <ItemGroup>
+     <ProjectReference Include="../Microsoft.DotNet.Configurer/Microsoft.DotNet.Configurer.csproj" />
+     <ProjectReference Include="../Microsoft.DotNet.InternalAbstractions/Microsoft.DotNet.InternalAbstractions.csproj" />
+-    <ProjectReference Include="../Microsoft.DotNet.Archive/Microsoft.DotNet.Archive.csproj" />
+     <ProjectReference Include="../Microsoft.DotNet.Cli.Utils/Microsoft.DotNet.Cli.Utils.csproj" />
+     <ProjectReference Include="../Microsoft.DotNet.Cli.Sln.Internal/Microsoft.DotNet.Cli.Sln.Internal.csproj" />
+   </ItemGroup>
+@@ -67,6 +66,7 @@
+     <PackageReference Include="Microsoft.TemplateEngine.Cli.Localization" Version="$(TemplateEngineVersion)" />
+     <PackageReference Include="Microsoft.TemplateEngine.Orchestrator.RunnableProjects" Version="$(TemplateEngineVersion)" />
+     <PackageReference Include="Microsoft.TemplateEngine.Utils" Version="$(TemplateEngineVersion)" />
++    <PackageReference Include="Microsoft.DotNet.Archive" Version="$(DotNetCliArchiverVersion)" />
+     <PackageReference Include="XliffTasks" Version="$(XliffTasksVersion)" PrivateAssets="All" />
+   </ItemGroup>
+   <ItemGroup>
+-- 
+2.7.4
+

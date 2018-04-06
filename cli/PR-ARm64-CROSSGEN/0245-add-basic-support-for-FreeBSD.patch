@@ -1,0 +1,40 @@
+From f8254778552caeb00c4862a013fd5097f93c56b1 Mon Sep 17 00:00:00 2001
+From: Tomas Weinfurt <tweinfurt@yahoo.com>
+Date: Wed, 1 Nov 2017 15:06:28 -0700
+Subject: [PATCH] add basic support for FreeBSD
+
+---
+ src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs b/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs
+index 5bb3fc7..43cdc19 100644
+--- a/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs
++++ b/src/Microsoft.DotNet.Cli.Utils/FileNameSuffixes.cs
+@@ -24,6 +24,8 @@ public static PlatformFileNameSuffixes CurrentPlatform
+                         return OSX;
+                     case Platform.Linux:
+                         return Linux;
++                    case Platform.FreeBSD:
++                        return FreeBSD;
+                     default:
+                         throw new InvalidOperationException("Unknown Platform");
+                 }
+@@ -62,6 +64,14 @@ public static PlatformFileNameSuffixes CurrentPlatform
+             StaticLib = ".a"
+         };
+ 
++        public static PlatformFileNameSuffixes FreeBSD { get; } = new PlatformFileNameSuffixes
++        {
++            DynamicLib = ".so",
++            Exe = "",
++            ProgramDatabase = ".pdb",
++            StaticLib = ".a"
++        };
++
+         public struct PlatformFileNameSuffixes
+         {
+             public string DynamicLib { get; internal set; }
+-- 
+2.7.4
+

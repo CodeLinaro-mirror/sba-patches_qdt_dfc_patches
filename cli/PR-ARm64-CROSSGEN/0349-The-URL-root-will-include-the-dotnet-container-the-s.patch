@@ -1,0 +1,206 @@
+From 3d39772fe9bc13a3c01b4d83e50a7cbb8b06f729 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Thu, 30 Nov 2017 12:09:27 -0800
+Subject: [PATCH] The URL root will include the "dotnet" container; the
+ structure will be identical after the "dotnet" container.
+
+---
+ build/AzureInfo.props                      |  8 ++++----
+ build/BackwardsCompatibilityRuntimes.props |  8 ++++----
+ build/BundledRuntimes.props                | 14 +++++++-------
+ build/compile/LzmaArchive.targets          |  2 +-
+ build/package/Installer.DEB.targets        |  4 ++--
+ build/package/Installer.MSI.targets        |  4 ++--
+ build/package/Installer.RPM.targets        |  4 ++--
+ 7 files changed, 22 insertions(+), 22 deletions(-)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index 42b762a..cee626a 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -1,10 +1,10 @@
+ <Project>
+   <PropertyGroup>
+     <Product>Sdk</Product>
+-    <AssetDownloadRootUrl>$(PB_AssetRootUrl)</AssetDownloadRootUrl>
+-    <AssetDownloadRootUrl Condition="'$(AssetDownloadRootUrl)' == ''">https://dotnetcli.azureedge.net</AssetDownloadRootUrl>
+-    <PrivateBlobAccessToken>$(PB_AssetRootAccessTokenSuffix)</PrivateBlobAccessToken>
+-    <PrivateBlobAccessTokenParam Condition="'$(PrivateBlobAccessToken)' != ''">?$(PrivateBlobAccessToken)</PrivateBlobAccessTokenParam>
++    <CoreSetupBlobRootUrl>$(PB_AssetRootUrl)</CoreSetupBlobRootUrl>
++    <CoreSetupBlobRootUrl Condition="'$(CoreSetupBlobRootUrl)' == ''">https://dotnetcli.azureedge.net/dotnet/</CoreSetupBlobRootUrl>
++    <CoreSetupBlobAccessToken>$(PB_AssetRootAccessTokenSuffix)</CoreSetupBlobAccessToken>
++    <CoreSetupBlobAccessTokenParam Condition=" '$(CoreSetupBlobAccessToken)' != '' ">?$(CoreSetupBlobAccessToken)</CoreSetupBlobAccessTokenParam>
+     <ArtifactContainerName>$(ARTIFACT_STORAGE_CONTAINER)</ArtifactContainerName>
+     <ArtifactContainerName Condition="'$(ArtifactContainerName)' == ''">dotnet</ArtifactContainerName>
+     <ArtifactCloudDropAccessToken>$(ARTIFACT_STORAGE_KEY)</ArtifactCloudDropAccessToken>
+diff --git a/build/BackwardsCompatibilityRuntimes.props b/build/BackwardsCompatibilityRuntimes.props
+index 4dd0d80..8530324 100644
+--- a/build/BackwardsCompatibilityRuntimes.props
++++ b/build/BackwardsCompatibilityRuntimes.props
+@@ -26,7 +26,7 @@
+   <ItemGroup Condition=" '$(IncludeSharedFrameworksForBackwardsCompatibilityTests)' == 'true' ">
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive"
+                              Condition="!Exists('$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)')">
+-      <Url>$(BackwardsCompatibility110SharedFrameworkArchiveBlobRootUrl)/$(BackwardsCompatibility110CombinedFrameworkHostCompressedFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110SharedFrameworkArchiveBlobRootUrl)/$(BackwardsCompatibility110CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)</DownloadFileName>
+       <ExtractDestination>$(BackwardsCompatibleSharedFrameworksPublishDirectory)</ExtractDestination>
+       <!-- don't overwrite the destination because there can be multiple shared fx's and they need to be combined -->
+@@ -35,21 +35,21 @@
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile"
+                              Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)') And '$(OSName)' != 'linux'">
+-      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedFrameworkVersion)/$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedFrameworkVersion)/$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedSharedHostInstallerFile"
+                              Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)') And '$(OSName)' != 'linux'">
+-      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedHostVersion)/$(BackwardsCompatibility110DownloadedSharedHostInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedHostVersion)/$(BackwardsCompatibility110DownloadedSharedHostInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)</DownloadFileName>
+       <ExtractDestintation></ExtractDestintation>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedHostFxrInstallerFile"
+                              Condition="!Exists('$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)') And '$(OSName)' != 'linux'">
+-      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110HostFxrVersion)/$(BackwardsCompatibility110DownloadedHostFxrInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110HostFxrVersion)/$(BackwardsCompatibility110DownloadedHostFxrInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)</DownloadFileName>
+       <ExtractDestintation></ExtractDestintation>
+     </_DownloadAndExtractItem>
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index 72b18ca..cfb5d04 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -55,49 +55,49 @@
+   <ItemGroup>
+     <_DownloadAndExtractItem Include="CombinedSharedHostAndFrameworkArchive"
+                              Condition="!Exists('$(CombinedSharedHostAndFrameworkArchive)')">
+-      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(CombinedFrameworkHostCompressedFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(CombinedSharedHostAndFrameworkArchive)</DownloadFileName>
+       <ExtractDestination>$(SharedFrameworkPublishDirectory)</ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedFrameworkInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedFrameworkInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedHostInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedHostInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(SharedHostVersion)/$(DownloadedSharedHostInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(SharedHostVersion)/$(DownloadedSharedHostInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedHostInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedHostFxrInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedHostFxrInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(HostFxrVersion)/$(DownloadedHostFxrInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(HostFxrVersion)/$(DownloadedHostFxrInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedHostFxrInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+   <_DownloadAndExtractItem Include="AspNetCoreRuntimeInstallerWixLibFile"
+                            Condition=" '$(AspNetCoreRuntimeInstallerWixLibFile)' != '' And !Exists('$(AspNetCoreRuntimeInstallerWixLibFile)')">
+-      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerWixLibFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerWixLibFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreRuntimeInstallerWixLibFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+   </_DownloadAndExtractItem>
+ 
+   <_DownloadAndExtractItem Include="AspNetCoreRuntimeInstallerArchiveFile"
+                            Condition="!Exists('$(AspNetCoreRuntimeInstallerArchiveFile)')">
+-      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerArchiveFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerArchiveFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreRuntimeInstallerArchiveFile)</DownloadFileName>
+       <ExtractDestination>$(AspNetRuntimePackageStorePublishDirectory)</ExtractDestination>
+   </_DownloadAndExtractItem>
+ 
+   <_DownloadAndExtractItem Include="AspNetCoreSharedRuntimeVersionFile"
+                            Condition="!Exists('$(AspNetCoreSharedRuntimeVersionFile)')">
+-      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreSharedRuntimeVersionFileName)$(PrivateBlobAccessTokenParam)</Url>
++      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreSharedRuntimeVersionFileName)$(CoreSetupBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreSharedRuntimeVersionFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+diff --git a/build/compile/LzmaArchive.targets b/build/compile/LzmaArchive.targets
+index 911124e..37c96d6 100644
+--- a/build/compile/LzmaArchive.targets
++++ b/build/compile/LzmaArchive.targets
+@@ -12,7 +12,7 @@
+             Inputs="$(IntermediateArchive)"
+             Outputs="$(FinalArchive)"
+             Condition=" '$(IncludeNuGetPackageArchive)' == 'true' ">
+-      <DownloadFile Uri="$(NugetPackagesArchiveBlobUrl)$(PrivateBlobAccessTokenParam)"
++      <DownloadFile Uri="$(NugetPackagesArchiveBlobUrl)$(CoreSetupBlobAccessTokenParam)"
+                     DestinationPath="$(IntermediateArchive)"
+                     ContinueOnError="WarnAndContinue" />
+ 
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index 76fc614..00afd7f 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -129,10 +129,10 @@
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName200)$(PrivateBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName200)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime200)"/>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName)$(PrivateBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+ </Project>
+diff --git a/build/package/Installer.MSI.targets b/build/package/Installer.MSI.targets
+index 32977d3..2a4e131 100644
+--- a/build/package/Installer.MSI.targets
++++ b/build/package/Installer.MSI.targets
+@@ -3,7 +3,7 @@
+     <!-- AcquireWix Properties -->
+     <PropertyGroup>
+       <WixVersion>3.10.2</WixVersion>
+-      <WixDownloadUrl>$(AssetDownloadRootUrl)/build/wix/wix.$(WixVersion).zip</WixDownloadUrl>
++      <WixDownloadUrl>https://dotnetcli.azureedge.net/build/wix/wix.$(WixVersion).zip</WixDownloadUrl>
+       <WixRoot>$(IntermediateDirectory)/WixTools/$(WixVersion)</WixRoot>
+       <WixDestinationPath>$(WixRoot)/WixTools.$(WixVersion).zip</WixDestinationPath>
+       <WixDownloadSentinel>$(WixRoot)/WixDownload.$(WixVersion).sentinel</WixDownloadSentinel>
+@@ -85,7 +85,7 @@
+           Encoding="Unicode"/>
+ 
+       <DownloadFile
+-          Uri="$(WixDownloadUrl)$(PrivateBlobAccessTokenParam)"
++          Uri="$(WixDownloadUrl)"
+           DestinationPath="$(WixDestinationPath)"
+           Overwrite="false" />
+ 
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index 5736675..a4f7853 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -191,10 +191,10 @@
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName200)$(PrivateBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName200)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime200)"/>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName)$(PrivateBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+ 
+-- 
+2.7.4
+

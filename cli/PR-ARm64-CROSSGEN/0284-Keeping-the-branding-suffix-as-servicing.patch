@@ -1,0 +1,25 @@
+From e212767253e4aaf89cb38627c923925078372396 Mon Sep 17 00:00:00 2001
+From: Livar Cunha <livar@live.com>
+Date: Tue, 14 Nov 2017 12:57:11 -0800
+Subject: [PATCH] Keeping the branding suffix as servicing.
+
+---
+ build/Version.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/Version.props b/build/Version.props
+index b8a2d49..2f7ba13 100644
+--- a/build/Version.props
++++ b/build/Version.props
+@@ -3,7 +3,7 @@
+     <VersionMajor>2</VersionMajor>
+     <VersionMinor>0</VersionMinor>
+     <VersionPatch>3</VersionPatch>
+-    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">preview</ReleaseSuffix>
++    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">servicing</ReleaseSuffix>
+ 
+     <CliVersionPrefix>$(VersionMajor).$(VersionMinor).$(VersionPatch)-$(ReleaseSuffix)</CliVersionPrefix>
+     <SimpleVersion Condition=" '$(DropSuffix)' == '' ">$(VersionMajor).$(VersionMinor).$(VersionPatch).$(CommitCount)</SimpleVersion> 
+-- 
+2.7.4
+

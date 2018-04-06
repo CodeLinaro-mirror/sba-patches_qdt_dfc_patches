@@ -1,0 +1,24 @@
+From 8b74ecd99b8d93ac5b56f59a3fb832a7f162e79a Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Tue, 28 Nov 2017 12:58:13 -0800
+Subject: [PATCH] Fixing a typo...
+
+---
+ build/InitRepo.props | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/build/InitRepo.props b/build/InitRepo.props
+index e5ce812..bc7d7e6 100644
+--- a/build/InitRepo.props
++++ b/build/InitRepo.props
+@@ -4,7 +4,6 @@
+     <GitCommitInfoProps>$(GeneratedPropsDir)/GitCommitInfo.props</GitCommitInfoProps>
+     <HostInfoProps>$(GeneratedPropsDir)/HostInfo.props</HostInfoProps>
+     <BuildInfoProps>$(GeneratedPropsDir)/BuildInfo.props</BuildInfoProps>
+-    <BuildInfoProps>$(GeneratedPropsDir)/BuildInfo.props</BuildInfoProps>
+     <GeneratedNuGetConfig>$(RepoRoot)/NuGet.Config</GeneratedNuGetConfig>
+   </PropertyGroup>
+ </Project>
+-- 
+2.7.4
+

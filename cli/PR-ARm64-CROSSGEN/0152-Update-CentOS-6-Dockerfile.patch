@@ -1,0 +1,45 @@
+From 68fed641a1cd1354be85e1484f82f6d5281141bf Mon Sep 17 00:00:00 2001
+From: Jan Vorlicek <janvorli@microsoft.com>
+Date: Fri, 6 Oct 2017 01:31:49 +0200
+Subject: [PATCH] Update CentOS 6 Dockerfile
+
+Replace the base image with an updated one that now contains
+clang 3.9 with PGO support and also the new git. So we don't
+need to build it here anymore.
+---
+ scripts/docker/rhel.6/Dockerfile | 19 +++----------------
+ 1 file changed, 3 insertions(+), 16 deletions(-)
+
+diff --git a/scripts/docker/rhel.6/Dockerfile b/scripts/docker/rhel.6/Dockerfile
+index 8c1ed18..9c2bcc6 100644
+--- a/scripts/docker/rhel.6/Dockerfile
++++ b/scripts/docker/rhel.6/Dockerfile
+@@ -4,22 +4,9 @@
+ #
+ 
+ # Dockerfile that creates a container suitable to build dotnet-cli
+-FROM microsoft/dotnet-buildtools-prereqs:centos-6-783abde-20171304101322
+-
+-# Install prerequisites for the git build below
+-RUN yum -q -y install sudo expat-devel perl-devel autoconf gcc gcc-c++ gettext-devel
+-
+-# Compile and install a version of the git that supports the features that cli build needs
+-RUN \
+-    wget https://www.kernel.org/pub/software/scm/git/git-2.9.5.tar.gz && \
+-    tar -xf git-2.9.5.tar.gz && \
+-    cd  git-2.9.5 && \
+-    make configure && \
+-    ./configure --prefix=/usr/local --without-tcltk && \
+-    make -j $(nproc --all) all && \
+-    make install && \
+-    cd .. && \
+-    rm -r git-2.9.5
++FROM microsoft/dotnet-buildtools-prereqs:centos-6-d485f41-20173404063424
++
++RUN yum -q -y install sudo
+ 
+ # Setup User to match Host User, and give superuser permissions
+ ARG USER_ID=0
+-- 
+2.7.4
+

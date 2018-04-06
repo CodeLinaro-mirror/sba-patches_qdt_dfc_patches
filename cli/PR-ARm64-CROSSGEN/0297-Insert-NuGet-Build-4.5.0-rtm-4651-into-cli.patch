@@ -1,0 +1,25 @@
+From 0cd05674acbd347530d0529aa5f49c5e8e44eb53 Mon Sep 17 00:00:00 2001
+From: NuGet Team Bot <support@nuget.org>
+Date: Thu, 16 Nov 2017 16:43:21 -0800
+Subject: [PATCH] Insert NuGet Build 4.5.0-rtm-4651 into cli
+
+---
+ build/DependencyVersions.props | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index bb7dab4..438310c 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -16,7 +16,7 @@
+     <CLI_NETSDK_Version>15.5.0-preview-20171116-1</CLI_NETSDK_Version>
+     <CLI_MSBuildExtensions_Version>$(CLI_NETSDK_Version)</CLI_MSBuildExtensions_Version>
+ 
+-    <CLI_NuGet_Version>4.5.0-preview2-4529</CLI_NuGet_Version>
++    <CLI_NuGet_Version>4.5.0-rtm-4651</CLI_NuGet_Version>
+     <CLI_NETStandardLibraryNETFrameworkVersion>2.0.1-servicing-25908-02</CLI_NETStandardLibraryNETFrameworkVersion>
+     <CLI_WEBSDK_Version>2.0.0-rel-20171010-665</CLI_WEBSDK_Version>
+     <CLI_TestPlatform_Version>15.5.0</CLI_TestPlatform_Version>
+-- 
+2.7.4
+

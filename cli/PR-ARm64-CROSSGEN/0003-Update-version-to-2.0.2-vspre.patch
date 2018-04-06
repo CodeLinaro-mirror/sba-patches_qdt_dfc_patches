@@ -1,0 +1,54 @@
+From dc88bac18fcddd0260cef3386e2c18976dfc2d19 Mon Sep 17 00:00:00 2001
+From: Daniel Plaisted <daplaist@microsoft.com>
+Date: Wed, 16 Aug 2017 14:22:25 -0700
+Subject: [PATCH] Update version to 2.0.2-vspre
+
+---
+ build/BranchInfo.props | 4 ++--
+ build/Branding.props   | 2 +-
+ build/Version.props    | 4 ++--
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/build/BranchInfo.props b/build/BranchInfo.props
+index 0d146ab..a439784 100644
+--- a/build/BranchInfo.props
++++ b/build/BranchInfo.props
+@@ -1,6 +1,6 @@
+ <Project>
+   <PropertyGroup>
+-    <Channel>release/2.0.0</Channel>
+-    <BranchName>release/2.0.0</BranchName>
++    <Channel>release/2.0.2</Channel>
++    <BranchName>release/2.0.2</BranchName>
+   </PropertyGroup>
+ </Project>
+diff --git a/build/Branding.props b/build/Branding.props
+index 6608a3e..52a37c6 100644
+--- a/build/Branding.props
++++ b/build/Branding.props
+@@ -1,6 +1,6 @@
+ <Project ToolsVersion="14.0">
+   <PropertyGroup>
+-    <SdkBrandName>Microsoft .NET Core SDK - 2.0.1</SdkBrandName>
++    <SdkBrandName>Microsoft .NET Core SDK - 2.0.2</SdkBrandName>
+     <MSBuildExtensionsBrandName>.NET Standard Support for Visual Studio 2015</MSBuildExtensionsBrandName>
+     <SharedFrameworkBrandName>Microsoft .NET Core Runtime - 2.0.0</SharedFrameworkBrandName>
+     <SharedHostBrandName>Microsoft .NET Core Host - 2.0.0</SharedHostBrandName>
+diff --git a/build/Version.props b/build/Version.props
+index 156ece6..49a4902 100644
+--- a/build/Version.props
++++ b/build/Version.props
+@@ -2,8 +2,8 @@
+   <PropertyGroup>
+     <VersionMajor>2</VersionMajor>
+     <VersionMinor>0</VersionMinor>
+-    <VersionPatch>1</VersionPatch>
+-    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">servicing</ReleaseSuffix>
++    <VersionPatch>2</VersionPatch>
++    <ReleaseSuffix Condition=" '$(ReleaseSuffix)' == '' ">vspre</ReleaseSuffix>
+ 
+     <CliVersionPrefix>$(VersionMajor).$(VersionMinor).$(VersionPatch)-$(ReleaseSuffix)</CliVersionPrefix>
+     <SimpleVersion Condition=" '$(DropSuffix)' == '' ">$(VersionMajor).$(VersionMinor).$(VersionPatch).$(CommitCount)</SimpleVersion> 
+-- 
+2.7.4
+

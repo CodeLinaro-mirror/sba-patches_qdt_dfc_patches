@@ -1,0 +1,24 @@
+From 7a55e4bbe47cc82d58d6a5beebf7fca463112746 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Tue, 5 Sep 2017 08:37:53 -0700
+Subject: [PATCH] Adding the "ubuntu_16_10_x64" moniker to the badges lookup.
+
+---
+ build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs b/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
+index 1dfb0b3..67b3ec6 100644
+--- a/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
++++ b/build_projects/dotnet-cli-build/CheckIfAllBuildsHavePublished.cs
+@@ -56,6 +56,7 @@ public override bool Execute()
+                 { "rhel_7_x64", false },
+                 { "ubuntu_14_04_x64", false },
+                 { "ubuntu_16_04_x64", false },
++                { "ubuntu_16_10_x64", false },
+                 { "linux_x64", false }
+             };
+ 
+-- 
+2.7.4
+

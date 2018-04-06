@@ -1,0 +1,321 @@
+From 5fb91f96618f6a8aa6eab991719d510c9270f9d4 Mon Sep 17 00:00:00 2001
+From: John Beisner <jbeisner@microsoft.com>
+Date: Thu, 30 Nov 2017 10:35:51 -0800
+Subject: [PATCH] Use the 'PB_AssetRootUrl' and 'PB_AssetRootAccessTokenSuffix'
+ for all asset downloads if set - "TransportFeed" should be "BlobFeed".
+
+---
+ build/AzureInfo.props                                   | 14 +++++++++-----
+ build/BackwardsCompatibilityRuntimes.props              |  9 ++++-----
+ build/BundledRuntimes.props                             | 17 ++++++++---------
+ build/Publish.targets                                   |  4 ++--
+ build/compile/LzmaArchive.targets                       |  6 ++----
+ build/package/Installer.DEB.targets                     |  4 ++--
+ build/package/Installer.MSI.targets                     |  4 ++--
+ build/package/Installer.RPM.targets                     |  4 ++--
+ ...sportFeed.targets => PublishNupkgToBlobFeed.targets} | 12 ++++++------
+ dir.props                                               |  3 +--
+ 10 files changed, 38 insertions(+), 39 deletions(-)
+ rename build/publish/{PublishNupkgToTransportFeed.targets => PublishNupkgToBlobFeed.targets} (52%)
+
+diff --git a/build/AzureInfo.props b/build/AzureInfo.props
+index 2773a81..42b762a 100644
+--- a/build/AzureInfo.props
++++ b/build/AzureInfo.props
+@@ -1,6 +1,10 @@
+ <Project>
+   <PropertyGroup>
+     <Product>Sdk</Product>
++    <AssetDownloadRootUrl>$(PB_AssetRootUrl)</AssetDownloadRootUrl>
++    <AssetDownloadRootUrl Condition="'$(AssetDownloadRootUrl)' == ''">https://dotnetcli.azureedge.net</AssetDownloadRootUrl>
++    <PrivateBlobAccessToken>$(PB_AssetRootAccessTokenSuffix)</PrivateBlobAccessToken>
++    <PrivateBlobAccessTokenParam Condition="'$(PrivateBlobAccessToken)' != ''">?$(PrivateBlobAccessToken)</PrivateBlobAccessTokenParam>
+     <ArtifactContainerName>$(ARTIFACT_STORAGE_CONTAINER)</ArtifactContainerName>
+     <ArtifactContainerName Condition="'$(ArtifactContainerName)' == ''">dotnet</ArtifactContainerName>
+     <ArtifactCloudDropAccessToken>$(ARTIFACT_STORAGE_KEY)</ArtifactCloudDropAccessToken>
+@@ -12,10 +16,10 @@
+     <ChecksumCloudDropAccessToken>$(CHECKSUM_STORAGE_KEY)</ChecksumCloudDropAccessToken>
+     <ChecksumCloudDropAccountName>$(CHECKSUM_STORAGE_ACCOUNT)</ChecksumCloudDropAccountName>
+     <ChecksumCloudDropAccountName Condition="'$(ChecksumCloudDropAccountName)' == ''">dotnetclichecksums</ChecksumCloudDropAccountName>
+-    <TransportFeedContainerName>$(TRANSPORTFEED_STORAGE_CONTAINER)</TransportFeedContainerName>
+-    <TransportFeedContainerName Condition="'$(TransportFeedContainerName)' == ''">dotnet-core</TransportFeedContainerName>
+-    <TransportFeedExpectedURL>$(TRANSPORTFEED_EXPECTED_URL)</TransportFeedExpectedURL>
+-    <TransportFeedExpectedURL Condition="'$(TransportFeedExpectedURL)' == ''">https://dotnetfeed.blob.core.windows.net/$(TransportFeedContainerName)/index.json</TransportFeedExpectedURL>
+-    <TransportFeedCloudDropAccessToken>$(TRANSPORTFEED_STORAGE_KEY)</TransportFeedCloudDropAccessToken>
++    <BlobFeedContainerName>$(BLOBFEED_STORAGE_CONTAINER)</BlobFeedContainerName>
++    <BlobFeedContainerName Condition="'$(BlobFeedContainerName)' == ''">dotnet-core</BlobFeedContainerName>
++    <BlobFeedExpectedURL>$(BLOBFEED_EXPECTED_URL)</BlobFeedExpectedURL>
++    <BlobFeedExpectedURL Condition="'$(BlobFeedExpectedURL)' == ''">https://dotnetfeed.blob.core.windows.net/$(BlobFeedContainerName)/index.json</BlobFeedExpectedURL>
++    <BlobFeedCloudDropAccessToken>$(BLOBFEED_STORAGE_KEY)</BlobFeedCloudDropAccessToken>
+   </PropertyGroup>
+ </Project>
+diff --git a/build/BackwardsCompatibilityRuntimes.props b/build/BackwardsCompatibilityRuntimes.props
+index 9664fda..4dd0d80 100644
+--- a/build/BackwardsCompatibilityRuntimes.props
++++ b/build/BackwardsCompatibilityRuntimes.props
+@@ -21,13 +21,12 @@
+     <BackwardsCompatibility110CoreSetupInstallerBlobRootUrl>$(BackwardsCompatibility110CoreSetupBlobRootUrlWithChannel)/Installers</BackwardsCompatibility110CoreSetupInstallerBlobRootUrl>
+     <BackwardsCompatibility110CoreSetupDownloadDirectory>$(IntermediateDirectory)/coreSetupDownload/$(BackwardsCompatibility110SharedFrameworkVersion)</BackwardsCompatibility110CoreSetupDownloadDirectory>
+     <BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive>$(BackwardsCompatibility110CoreSetupDownloadDirectory)/combinedSharedHostAndFrameworkArchive$(ArchiveExtension)</BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive>
+-    <CoreSetupBlobAccessTokenParam Condition=" '$(CoreSetupBlobAccessToken)' != '' ">?$(CoreSetupBlobAccessToken)</CoreSetupBlobAccessTokenParam>
+   </PropertyGroup>
+ 
+   <ItemGroup Condition=" '$(IncludeSharedFrameworksForBackwardsCompatibilityTests)' == 'true' ">
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive"
+                              Condition="!Exists('$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)')">
+-      <Url>$(BackwardsCompatibility110SharedFrameworkArchiveBlobRootUrl)/$(BackwardsCompatibility110CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110SharedFrameworkArchiveBlobRootUrl)/$(BackwardsCompatibility110CombinedFrameworkHostCompressedFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110CombinedSharedHostAndFrameworkArchive)</DownloadFileName>
+       <ExtractDestination>$(BackwardsCompatibleSharedFrameworksPublishDirectory)</ExtractDestination>
+       <!-- don't overwrite the destination because there can be multiple shared fx's and they need to be combined -->
+@@ -36,21 +35,21 @@
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile"
+                              Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)') And '$(OSName)' != 'linux'">
+-      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedFrameworkVersion)/$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedFrameworkVersion)/$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedSharedHostInstallerFile"
+                              Condition="!Exists('$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)') And '$(OSName)' != 'linux'">
+-      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedHostVersion)/$(BackwardsCompatibility110DownloadedSharedHostInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110SharedHostVersion)/$(BackwardsCompatibility110DownloadedSharedHostInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedSharedHostInstallerFile)</DownloadFileName>
+       <ExtractDestintation></ExtractDestintation>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="BackwardsCompatibility110DownloadedHostFxrInstallerFile"
+                              Condition="!Exists('$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)') And '$(OSName)' != 'linux'">
+-      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110HostFxrVersion)/$(BackwardsCompatibility110DownloadedHostFxrInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(BackwardsCompatibility110CoreSetupInstallerBlobRootUrl)/$(BackwardsCompatibility110HostFxrVersion)/$(BackwardsCompatibility110DownloadedHostFxrInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(BackwardsCompatibility110DownloadedHostFxrInstallerFile)</DownloadFileName>
+       <ExtractDestintation></ExtractDestintation>
+     </_DownloadAndExtractItem>
+diff --git a/build/BundledRuntimes.props b/build/BundledRuntimes.props
+index cbc7a67..72b18ca 100644
+--- a/build/BundledRuntimes.props
++++ b/build/BundledRuntimes.props
+@@ -27,8 +27,7 @@
+   </PropertyGroup>
+ 
+   <PropertyGroup>
+-    <CoreSetupBlobRootUrl Condition="'$(CoreSetupBlobRootUrl)' == ''">https://dotnetcli.azureedge.net/dotnet/</CoreSetupBlobRootUrl>
+-    <CoreSetupBlobAccessTokenParam Condition=" '$(CoreSetupBlobAccessToken)' != '' ">?$(CoreSetupBlobAccessToken)</CoreSetupBlobAccessTokenParam>
++    <CoreSetupBlobRootUrl Condition="'$(CoreSetupBlobRootUrl)' == ''">$(AssetDownloadRootUrl)/dotnet/</CoreSetupBlobRootUrl>
+     <CoreSetupRootUrl>$(CoreSetupBlobRootUrl)Runtime/</CoreSetupRootUrl>
+     <CoreSetupDownloadDirectory>$(IntermediateDirectory)/coreSetupDownload/$(SharedFrameworkVersion)</CoreSetupDownloadDirectory>
+     <CombinedSharedHostAndFrameworkArchive>$(CoreSetupDownloadDirectory)/combinedSharedHostAndFrameworkArchive$(ArchiveExtension)</CombinedSharedHostAndFrameworkArchive>
+@@ -56,49 +55,49 @@
+   <ItemGroup>
+     <_DownloadAndExtractItem Include="CombinedSharedHostAndFrameworkArchive"
+                              Condition="!Exists('$(CombinedSharedHostAndFrameworkArchive)')">
+-      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(CombinedFrameworkHostCompressedFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(CombinedFrameworkHostCompressedFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(CombinedSharedHostAndFrameworkArchive)</DownloadFileName>
+       <ExtractDestination>$(SharedFrameworkPublishDirectory)</ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedFrameworkInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedFrameworkInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(SharedFrameworkVersion)/$(DownloadedSharedFrameworkInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedFrameworkInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedSharedHostInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedSharedHostInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(SharedHostVersion)/$(DownloadedSharedHostInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(SharedHostVersion)/$(DownloadedSharedHostInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedSharedHostInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+     <_DownloadAndExtractItem Include="DownloadedHostFxrInstallerFile"
+                              Condition="'$(SkipBuildingInstallers)' != 'true' And !Exists('$(DownloadedHostFxrInstallerFile)') And '$(InstallerExtension)' != ''">
+-      <Url>$(CoreSetupRootUrl)$(HostFxrVersion)/$(DownloadedHostFxrInstallerFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(CoreSetupRootUrl)$(HostFxrVersion)/$(DownloadedHostFxrInstallerFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(DownloadedHostFxrInstallerFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+ 
+   <_DownloadAndExtractItem Include="AspNetCoreRuntimeInstallerWixLibFile"
+                            Condition=" '$(AspNetCoreRuntimeInstallerWixLibFile)' != '' And !Exists('$(AspNetCoreRuntimeInstallerWixLibFile)')">
+-      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerWixLibFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerWixLibFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreRuntimeInstallerWixLibFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+   </_DownloadAndExtractItem>
+ 
+   <_DownloadAndExtractItem Include="AspNetCoreRuntimeInstallerArchiveFile"
+                            Condition="!Exists('$(AspNetCoreRuntimeInstallerArchiveFile)')">
+-      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerArchiveFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeInstallerArchiveFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreRuntimeInstallerArchiveFile)</DownloadFileName>
+       <ExtractDestination>$(AspNetRuntimePackageStorePublishDirectory)</ExtractDestination>
+   </_DownloadAndExtractItem>
+ 
+   <_DownloadAndExtractItem Include="AspNetCoreSharedRuntimeVersionFile"
+                            Condition="!Exists('$(AspNetCoreSharedRuntimeVersionFile)')">
+-      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreSharedRuntimeVersionFileName)$(CoreSetupBlobAccessTokenParam)</Url>
++      <Url>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreSharedRuntimeVersionFileName)$(PrivateBlobAccessTokenParam)</Url>
+       <DownloadFileName>$(AspNetCoreSharedRuntimeVersionFile)</DownloadFileName>
+       <ExtractDestination></ExtractDestination>
+     </_DownloadAndExtractItem>
+diff --git a/build/Publish.targets b/build/Publish.targets
+index 9e91131..918ae55 100644
+--- a/build/Publish.targets
++++ b/build/Publish.targets
+@@ -3,7 +3,7 @@
+   <Import Project="$(MSBuildThisFileDirectory)/publish/FinishBuild.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/PublishContent.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/PublishDebian.targets" />
+-  <Import Project="$(MSBuildThisFileDirectory)/publish/PublishNupkgToTransportFeed.targets" />
++  <Import Project="$(MSBuildThisFileDirectory)/publish/PublishNupkgToBlobFeed.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/Badge.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/Checksum.targets" />
+   <Import Project="$(MSBuildThisFileDirectory)/publish/RuntimeCoherence.targets" />
+@@ -25,7 +25,7 @@
+                              GenerateChecksums;
+                              UploadArtifactsToAzure;
+                              UploadChecksumsToAzure;
+-                             PublishNupkgToTransportFeed;
++                             PublishNupkgToBlobFeed;
+                              PublishDebFilesToDebianRepo;
+                              PublishCliVersionBadge" />
+ 
+diff --git a/build/compile/LzmaArchive.targets b/build/compile/LzmaArchive.targets
+index 494164b..911124e 100644
+--- a/build/compile/LzmaArchive.targets
++++ b/build/compile/LzmaArchive.targets
+@@ -2,19 +2,17 @@
+ <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ 
+     <PropertyGroup>
+-      <!-- In the event of a non-anonymous storage account used for core-setup bits, support appending a SAS token to download files -->
+-      <CoreSetupBlobAccessTokenParam Condition=" '$(CoreSetupBlobAccessToken)' != '' ">?$(CoreSetupBlobAccessToken)</CoreSetupBlobAccessTokenParam>
+       <FinalArchive>$(SdkOutputDirectory)/nuGetPackagesArchive.lzma</FinalArchive>
+       <NugetPackagesArchiveName>nuGetPackagesArchive.$(AspNetCoreRuntimePackageFlavor).lzma</NugetPackagesArchiveName>
+       <IntermediateArchive>$(IntermediateDirectory)/$(NugetPackagesArchiveName)</IntermediateArchive>
+-      <NugetPackagesArchiveBlobUrl>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(NugetPackagesArchiveName)$(CoreSetupBlobAccessTokenParam)</NugetPackagesArchiveBlobUrl>
++      <NugetPackagesArchiveBlobUrl>$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(NugetPackagesArchiveName)</NugetPackagesArchiveBlobUrl>
+     </PropertyGroup>
+ 
+     <Target Name="GetNuGetPackagesArchive"
+             Inputs="$(IntermediateArchive)"
+             Outputs="$(FinalArchive)"
+             Condition=" '$(IncludeNuGetPackageArchive)' == 'true' ">
+-      <DownloadFile Uri="$(NugetPackagesArchiveBlobUrl)"
++      <DownloadFile Uri="$(NugetPackagesArchiveBlobUrl)$(PrivateBlobAccessTokenParam)"
+                     DestinationPath="$(IntermediateArchive)"
+                     ContinueOnError="WarnAndContinue" />
+ 
+diff --git a/build/package/Installer.DEB.targets b/build/package/Installer.DEB.targets
+index 00afd7f..76fc614 100644
+--- a/build/package/Installer.DEB.targets
++++ b/build/package/Installer.DEB.targets
+@@ -129,10 +129,10 @@
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeDebInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName200)$(CoreSetupBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName200)$(PrivateBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime200)"/>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeDebInstallerFileName)$(PrivateBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+ </Project>
+diff --git a/build/package/Installer.MSI.targets b/build/package/Installer.MSI.targets
+index 2a4e131..32977d3 100644
+--- a/build/package/Installer.MSI.targets
++++ b/build/package/Installer.MSI.targets
+@@ -3,7 +3,7 @@
+     <!-- AcquireWix Properties -->
+     <PropertyGroup>
+       <WixVersion>3.10.2</WixVersion>
+-      <WixDownloadUrl>https://dotnetcli.azureedge.net/build/wix/wix.$(WixVersion).zip</WixDownloadUrl>
++      <WixDownloadUrl>$(AssetDownloadRootUrl)/build/wix/wix.$(WixVersion).zip</WixDownloadUrl>
+       <WixRoot>$(IntermediateDirectory)/WixTools/$(WixVersion)</WixRoot>
+       <WixDestinationPath>$(WixRoot)/WixTools.$(WixVersion).zip</WixDestinationPath>
+       <WixDownloadSentinel>$(WixRoot)/WixDownload.$(WixVersion).sentinel</WixDownloadSentinel>
+@@ -85,7 +85,7 @@
+           Encoding="Unicode"/>
+ 
+       <DownloadFile
+-          Uri="$(WixDownloadUrl)"
++          Uri="$(WixDownloadUrl)$(PrivateBlobAccessTokenParam)"
+           DestinationPath="$(WixDestinationPath)"
+           Overwrite="false" />
+ 
+diff --git a/build/package/Installer.RPM.targets b/build/package/Installer.RPM.targets
+index a4f7853..5736675 100644
+--- a/build/package/Installer.RPM.targets
++++ b/build/package/Installer.RPM.targets
+@@ -191,10 +191,10 @@
+       <DownloadedSharedAspNetCoreRuntime>$(PackagesDirectory)/$(AspNetCoreRuntimeRpmInstallerFileName)</DownloadedSharedAspNetCoreRuntime>
+     </PropertyGroup>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName200)$(CoreSetupBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName200)$(PrivateBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime200)"/>
+     <DownloadFile
+-               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName)$(CoreSetupBlobAccessTokenParam)"
++               Uri="$(AspNetCoreRuntimeInstallerBlobRootUrl)/$(AspNetCoreRuntimeRpmInstallerFileName)$(PrivateBlobAccessTokenParam)"
+                DestinationPath="$(DownloadedSharedAspNetCoreRuntime)"/>
+   </Target>
+ 
+diff --git a/build/publish/PublishNupkgToTransportFeed.targets b/build/publish/PublishNupkgToBlobFeed.targets
+similarity index 52%
+rename from build/publish/PublishNupkgToTransportFeed.targets
+rename to build/publish/PublishNupkgToBlobFeed.targets
+index 19dd03e..eb8ba82 100644
+--- a/build/publish/PublishNupkgToTransportFeed.targets
++++ b/build/publish/PublishNupkgToBlobFeed.targets
+@@ -7,13 +7,13 @@
+     <NupkgsForPublishing Include="$(PackagesDirectory)/Microsoft.DotNet.MSBuildSdkResolver.*.nupkg" />
+   </ItemGroup>
+ 
+-  <Target Name="PublishNupkgToTransportFeed" Condition=" '$(PUBLISH_NUPKG_TO_TRANSPORT_FEED)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' " >
+-    <Error Condition="'$(TransportFeedCloudDropAccessToken)' == ''" Text="Missing property TransportFeedCloudDropAccessToken." />
+-    <Error Condition="'$(TransportFeedExpectedURL)' == ''" Text="Missing property TransportFeedExpectedURL." />
++  <Target Name="PublishNupkgToBlobFeed" Condition=" '$(PUBLISH_NUPKG_TO_BLOB_FEED)' == 'true' AND '$(OS)' == 'Windows_NT' And '$(Architecture)' == 'x64' " >
++    <Error Condition="'$(BlobFeedCloudDropAccessToken)' == ''" Text="Missing property BlobFeedCloudDropAccessToken." />
++    <Error Condition="'$(BlobFeedExpectedURL)' == ''" Text="Missing property BlobFeedExpectedURL." />
+     
+-    <Message Text="Publish NuPkgs to Transport feed started" />
+-    <PushToBlobFeed AccountKey="$(TransportFeedCloudDropAccessToken)"
+-                ExpectedFeedUrl="$(TransportFeedExpectedURL)"
++    <Message Text="Publish NuPkgs to Blob feed started" />
++    <PushToBlobFeed AccountKey="$(BlobFeedCloudDropAccessToken)"
++                ExpectedFeedUrl="$(BlobFeedExpectedURL)"
+                 ItemsToPush="@(NupkgsForPublishing)"
+                 Overwrite="false" />
+   </Target>
+diff --git a/dir.props b/dir.props
+index 756fccc..a59eba2 100644
+--- a/dir.props
++++ b/dir.props
+@@ -20,7 +20,7 @@
+   <Import Condition=" '$(GeneratePropsFile)' != 'true' " Project="$(BuildInfoProps)" />
+ 
+   <Import Project="build/BranchInfo.props" />
+-
++  <Import Project="build/AzureInfo.props" />
+   <Import Project="build/BundledTools.props" />
+   <Import Project="build/BundledSdks.props" />
+   <Import Project="build/BundledTemplates.props" />
+@@ -40,7 +40,6 @@
+   <Import Project="build/CrossGen.props" />
+   <Import Project="build/BackwardsCompatibilityRuntimes.props" />
+ 
+-  <Import Project="build/AzureInfo.props" />
+   <Import Project="build/InstallerInfo.props" />
+   <Import Project="build/GenerateResxSource.targets" />
+ </Project>
+-- 
+2.7.4
+

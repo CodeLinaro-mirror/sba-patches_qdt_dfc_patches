@@ -1,0 +1,176 @@
+From c8bae2ffda8be298f15d1f8b33712e3e768c7f5a Mon Sep 17 00:00:00 2001
+From: Nate McMaster <nate.mcmaster@microsoft.com>
+Date: Fri, 19 Jan 2018 13:28:13 -0800
+Subject: [PATCH] Simplify the tool_launcher to build for just one version of
+ .NET Framework
+
+---
+ src/dotnet/OSVersionUtil.cs                        | 36 ----------------------
+ src/dotnet/ShellShim/ShellShimMaker.cs             | 23 +++-----------
+ src/dotnet/dotnet.win.targets                      | 19 +++---------
+ src/tool_launcher/{app.net45.config => app.config} |  1 +
+ src/tool_launcher/app.net35.config                 | 18 -----------
+ src/tool_launcher/tool_launcher.csproj             | 16 +++-------
+ 6 files changed, 13 insertions(+), 100 deletions(-)
+ delete mode 100644 src/dotnet/OSVersionUtil.cs
+ rename src/tool_launcher/{app.net45.config => app.config} (92%)
+ delete mode 100644 src/tool_launcher/app.net35.config
+
+diff --git a/src/dotnet/OSVersionUtil.cs b/src/dotnet/OSVersionUtil.cs
+deleted file mode 100644
+index b110aa0..0000000
+diff --git a/src/dotnet/ShellShim/ShellShimMaker.cs b/src/dotnet/ShellShim/ShellShimMaker.cs
+index e51aa32..bf204a1 100644
+--- a/src/dotnet/ShellShim/ShellShimMaker.cs
++++ b/src/dotnet/ShellShim/ShellShimMaker.cs
+@@ -15,30 +15,15 @@ namespace Microsoft.DotNet.ShellShim
+ {
+     public class ShellShimMaker
+     {
+-        private const string LauncherExeNet45ResourceName = "Microsoft.DotNet.Tools.Launcher.Executable.Net45";
+-        private const string LauncherExeNet35ResourceName = "Microsoft.DotNet.Tools.Launcher.Executable.Net35";
+-        private const string LauncherConfigNet45ResourceName = "Microsoft.DotNet.Tools.Launcher.Config.Net45";
+-        private const string LauncherConfigNet35ResourceName = "Microsoft.DotNet.Tools.Launcher.Config.Net35";
++        private const string LauncherExeResourceName = "Microsoft.DotNet.Tools.Launcher.Executable";
++        private const string LauncherConfigResourceName = "Microsoft.DotNet.Tools.Launcher.Config";
+ 
+-        private readonly string _launcherExeResourceName;
+-        private readonly string _launcherConfigResourceName;
+         private readonly string _pathToPlaceShim;
+ 
+         public ShellShimMaker(string pathToPlaceShim)
+         {
+             _pathToPlaceShim =
+                 pathToPlaceShim ?? throw new ArgumentNullException(nameof(pathToPlaceShim));
+-
+-            if (OSVersionUtil.IsWindows8OrNewer())
+-            {
+-                _launcherExeResourceName = LauncherExeNet45ResourceName;
+-                _launcherConfigResourceName = LauncherConfigNet45ResourceName;
+-            }
+-            else
+-            {
+-                _launcherExeResourceName = LauncherExeNet35ResourceName;
+-                _launcherConfigResourceName = LauncherConfigNet35ResourceName;
+-            }
+         }
+ 
+         public void CreateShim(string packageExecutablePath, string shellCommandName)
+@@ -49,7 +34,7 @@ public void CreateShim(string packageExecutablePath, string shellCommandName)
+             {
+                 CreateConfigFile(shimPath.Value + ".config", entryPoint: packageExecutablePath, runner: "dotnet");
+                 using (var shim = File.Create(shimPath.Value))
+-                using (var exe = typeof(ShellShimMaker).Assembly.GetManifestResourceStream(_launcherExeResourceName))
++                using (var exe = typeof(ShellShimMaker).Assembly.GetManifestResourceStream(LauncherExeResourceName))
+                 {
+                     exe.CopyTo(shim);
+                 }
+@@ -81,7 +66,7 @@ public void EnsureCommandNameUniqueness(string shellCommandName)
+         internal void CreateConfigFile(string outputPath, string entryPoint, string runner)
+         {
+             XDocument config;
+-            using (var resource = typeof(ShellShimMaker).Assembly.GetManifestResourceStream(_launcherConfigResourceName))
++            using (var resource = typeof(ShellShimMaker).Assembly.GetManifestResourceStream(LauncherConfigResourceName))
+             {
+                 config = XDocument.Load(resource);
+             }
+diff --git a/src/dotnet/dotnet.win.targets b/src/dotnet/dotnet.win.targets
+index 4e4e561..d46555d 100644
+--- a/src/dotnet/dotnet.win.targets
++++ b/src/dotnet/dotnet.win.targets
+@@ -9,27 +9,16 @@
+     <ProjectReference Include="..\tool_launcher\tool_launcher.csproj"
+       ReferenceOutputAssembly="false"
+       SkipGetTargetFrameworkProperties="true"
+-      SetTargetFramework="TargetFramework=net45"
+-      PrivateAssets="All" />
+-    <ProjectReference Include="..\tool_launcher\tool_launcher.csproj"
+-      ReferenceOutputAssembly="false"
+-      SkipGetTargetFrameworkProperties="true"
+-      SetTargetFramework="TargetFramework=net35"
+       PrivateAssets="All" />
+   </ItemGroup>
+ 
+   <Target Name="EmbedDotnetLauncher" BeforeTargets="PrepareForBuild">
+-    <MSBuild Projects="..\tool_launcher\tool_launcher.csproj" Targets="GetTargetPath" Properties="TargetFramework=net45;Configuration=$(Configuration)">
+-      <Output TaskParameter="TargetOutputs" PropertyName="DotnetLauncherNet45FullPath" />
+-    </MSBuild>
+-    <MSBuild Projects="..\tool_launcher\tool_launcher.csproj" Targets="GetTargetPath" Properties="TargetFramework=net35;Configuration=$(Configuration)">
+-      <Output TaskParameter="TargetOutputs" PropertyName="DotnetLauncherNet35FullPath" />
++    <MSBuild Projects="..\tool_launcher\tool_launcher.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
++      <Output TaskParameter="TargetOutputs" PropertyName="DotnetLauncherFullPath" />
+     </MSBuild>
+     <ItemGroup>
+-      <EmbeddedResource Include="$(DotnetLauncherNet45FullPath)" LogicalName="Microsoft.DotNet.Tools.Launcher.Executable.Net45" />
+-      <EmbeddedResource Include="$(DotnetLauncherNet45FullPath).config" LogicalName="Microsoft.DotNet.Tools.Launcher.Config.Net45" />
+-      <EmbeddedResource Include="$(DotnetLauncherNet35FullPath)" LogicalName="Microsoft.DotNet.Tools.Launcher.Executable.Net35" />
+-      <EmbeddedResource Include="$(DotnetLauncherNet35FullPath).config" LogicalName="Microsoft.DotNet.Tools.Launcher.Config.Net35" />
++      <EmbeddedResource Include="$(DotnetLauncherFullPath)" LogicalName="Microsoft.DotNet.Tools.Launcher.Executable" />
++      <EmbeddedResource Include="$(DotnetLauncherFullPath).config" LogicalName="Microsoft.DotNet.Tools.Launcher.Config" />
+     </ItemGroup>
+   </Target>
+ 
+diff --git a/src/tool_launcher/app.net45.config b/src/tool_launcher/app.config
+similarity index 92%
+rename from src/tool_launcher/app.net45.config
+rename to src/tool_launcher/app.config
+index 989814a..14df074 100644
+--- a/src/tool_launcher/app.net45.config
++++ b/src/tool_launcher/app.config
+@@ -3,6 +3,7 @@ Generated by the .NET Core Command Line.
+ -->
+ <configuration>
+   <startup>
++    <supportedRuntime version="v2.0.50727" />
+     <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.5" />
+   </startup>
+   <appSettings>
+diff --git a/src/tool_launcher/app.net35.config b/src/tool_launcher/app.net35.config
+deleted file mode 100644
+index 71c90e7..0000000
+diff --git a/src/tool_launcher/tool_launcher.csproj b/src/tool_launcher/tool_launcher.csproj
+index 7adc700..26cd41b 100644
+--- a/src/tool_launcher/tool_launcher.csproj
++++ b/src/tool_launcher/tool_launcher.csproj
+@@ -1,7 +1,7 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+-    <!-- Targets .NET Framework 3.5 because .NET Framework 4 is not bundled in Windows 7. -->
+-    <TargetFrameworks>net45;net35</TargetFrameworks>
++    <!-- Targets .NET Framework 3.5 because .NET Framework 4.5 is not bundled in Windows 7. -->
++    <TargetFramework>net35</TargetFramework>
+     <PlatformTarget>AnyCPU</PlatformTarget>
+     <OutputType>exe</OutputType>
+     <IsPackable>false</IsPackable>
+@@ -10,18 +10,10 @@
+     <Description>
+       A simple Windows-only shim for launching new processes.
+     </Description>
+-    <AppConfig>app.$(TargetFramework).config</AppConfig>
+-    <!-- In other words, a workaround for issues with cmd.exe. -->
+   </PropertyGroup>
+ 
+   <!-- This project must not have any package references. It must be a standalone .exe file -->
+-  <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
+-    <Reference Include="System" />
+-    <Reference Include="System.Configuration" />
+-    <Reference Include="System.Linq" />
+-  </ItemGroup>
+-
+-  <ItemGroup Condition="'$(TargetFramework)' == 'net35'">
++  <ItemGroup>
+     <Reference Include="System" />
+     <Reference Include="System.Configuration" />
+     <Reference Include="System.Core" />
+@@ -29,7 +21,7 @@
+ 
+   <!-- Workaround https://github.com/Microsoft/msbuild/issues/1333 -->
+   <PropertyGroup>
+-    <FrameworkPathOverride Condition="'$(TargetFramework)' == 'net35'">$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v3.5\Profile\Client</FrameworkPathOverride>
++    <FrameworkPathOverride>$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v3.5\Profile\Client</FrameworkPathOverride>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-- 
+2.7.4
+

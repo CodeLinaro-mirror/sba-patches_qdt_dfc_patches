@@ -1,0 +1,26 @@
+From 338bdfb47c1ceb0805464beb4e74b22028575741 Mon Sep 17 00:00:00 2001
+From: jbeisner <jbeisner@microsoft.com>
+Date: Tue, 23 Jan 2018 17:46:09 +0000
+Subject: [PATCH] Revert "If 'OrchestratedPackageVersionsProps.props' is
+ present, do not re-download the file every time 'Run-Build' or 'Build' is
+ called."
+
+This reverts commit d3e905997ce4d522dece1edcfa2dbefdbf036641.
+---
+ build/DownloadPackageVersions.targets | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/build/DownloadPackageVersions.targets b/build/DownloadPackageVersions.targets
+index 0ba046e..dc82103 100644
+--- a/build/DownloadPackageVersions.targets
++++ b/build/DownloadPackageVersions.targets
+@@ -1,6 +1,5 @@
+ <Project ToolsVersion="15.0">
+   <Target Name="DownloadPackageVersionsProps"
+-          Condition=" !Exists('$(OrchestratedPackageVersionsProps)') "
+     DependsOnTargets="BuildDotnetCliBuildFramework">
+ 
+     <DownloadFile Uri="$(PB_PackageVersionPropsUrl)$(CoreSetupBlobAccessTokenParam)"
+-- 
+2.7.4
+
