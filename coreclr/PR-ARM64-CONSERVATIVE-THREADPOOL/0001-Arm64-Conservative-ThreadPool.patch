@@ -1,0 +1,130 @@
+From 094c69ed4013ca4a1785f7aad2aed789452ee38c Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Tue, 10 Apr 2018 21:07:51 -0400
+Subject: [PATCH] [Arm64] Conservative ThreadPool
+
+---
+ src/mscorlib/src/System/Threading/ThreadPool.cs | 50 +++++--------------------
+ 1 file changed, 10 insertions(+), 40 deletions(-)
+
+diff --git a/src/mscorlib/src/System/Threading/ThreadPool.cs b/src/mscorlib/src/System/Threading/ThreadPool.cs
+index ad70726..038bb67 100644
+--- a/src/mscorlib/src/System/Threading/ThreadPool.cs
++++ b/src/mscorlib/src/System/Threading/ThreadPool.cs
+@@ -163,8 +163,8 @@ namespace System.Threading
+                 // When there are at least 2 elements' worth of space, we can take the fast path.
+                 if (tail < m_headIndex + m_mask)
+                 {
+-                    Volatile.Write(ref m_array[tail & m_mask], obj);
+-                    m_tailIndex = tail + 1;
++                    m_array[tail & m_mask] = obj;
++                    Interlocked.Exchange(ref m_tailIndex, tail + 1);
+                 }
+                 else
+                 {
+@@ -192,8 +192,8 @@ namespace System.Threading
+                             m_mask = (m_mask << 1) | 1;
+                         }
+ 
+-                        Volatile.Write(ref m_array[tail & m_mask], obj);
+-                        m_tailIndex = tail + 1;
++                        m_array[tail & m_mask] = obj;
++                        Interlocked.Exchange(ref m_tailIndex, tail + 1);
+                     }
+                     finally
+                     {
+@@ -226,34 +226,7 @@ namespace System.Threading
+                 {
+                     if (m_array[i & m_mask] == obj)
+                     {
+-                        // If we found the element, block out steals to avoid interference.
+-                        bool lockTaken = false;
+-                        try
+-                        {
+-                            m_foreignLock.Enter(ref lockTaken);
+-
+-                            // If we encountered a race condition, bail.
+-                            if (m_array[i & m_mask] == null)
+-                                return false;
+-
+-                            // Otherwise, null out the element.
+-                            Volatile.Write(ref m_array[i & m_mask], null);
+-
+-                            // And then check to see if we can fix up the indexes (if we're at
+-                            // the edge).  If we can't, we just leave nulls in the array and they'll
+-                            // get filtered out eventually (but may lead to superfluous resizing).
+-                            if (i == m_tailIndex)
+-                                m_tailIndex -= 1;
+-                            else if (i == m_headIndex)
+-                                m_headIndex += 1;
+-
+-                            return true;
+-                        }
+-                        finally
+-                        {
+-                            if (lockTaken)
+-                                m_foreignLock.Exit(useMemoryBarrier: false);
+-                        }
++                        return obj == Interlocked.Exchange(ref m_array[i & m_mask], null);
+                     }
+                 }
+ 
+@@ -281,12 +254,11 @@ namespace System.Threading
+                     if (m_headIndex <= tail)
+                     {
+                         int idx = tail & m_mask;
+-                        IThreadPoolWorkItem obj = Volatile.Read(ref m_array[idx]);
++                        IThreadPoolWorkItem obj = Interlocked.Exchange(ref m_array[idx], null);
+ 
+                         // Check for nulls in the array.
+                         if (obj == null) continue;
+ 
+-                        m_array[idx] = null;
+                         return obj;
+                     }
+                     else
+@@ -301,18 +273,17 @@ namespace System.Threading
+                             {
+                                 // Element still available. Take it.
+                                 int idx = tail & m_mask;
+-                                IThreadPoolWorkItem obj = Volatile.Read(ref m_array[idx]);
++                                IThreadPoolWorkItem obj = Interlocked.Exchange(ref m_array[idx], null);
+ 
+                                 // Check for nulls in the array.
+                                 if (obj == null) continue;
+ 
+-                                m_array[idx] = null;
+                                 return obj;
+                             }
+                             else
+                             {
+                                 // If we encountered a race condition and element was stolen, restore the tail.
+-                                m_tailIndex = tail + 1;
++                                Interlocked.Exchange(ref m_tailIndex, tail + 1);
+                                 return null;
+                             }
+                         }
+@@ -346,18 +317,17 @@ namespace System.Threading
+                                 if (head < m_tailIndex)
+                                 {
+                                     int idx = head & m_mask;
+-                                    IThreadPoolWorkItem obj = Volatile.Read(ref m_array[idx]);
++                                    IThreadPoolWorkItem obj = Interlocked.Exchange(ref m_array[idx], null);
+ 
+                                     // Check for nulls in the array.
+                                     if (obj == null) continue;
+ 
+-                                    m_array[idx] = null;
+                                     return obj;
+                                 }
+                                 else
+                                 {
+                                     // Failed, restore head.
+-                                    m_headIndex = head;
++                                    Interlocked.Exchange(ref m_headIndex, head);
+                                 }
+                             }
+                         }
+-- 
+2.7.4
+
