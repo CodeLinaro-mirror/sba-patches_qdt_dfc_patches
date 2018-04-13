@@ -1,4 +1,4 @@
-From bbbb5c13ed4c94d7d8be5374f73bcb0b509aedd3 Mon Sep 17 00:00:00 2001
+From 7275387e6a185ba929856e4d972020dfcc7608ac Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 12 Apr 2018 19:35:32 -0400
 Subject: [PATCH] [Arm64/Linux] Use platform memset/memcpy
@@ -7,11 +7,25 @@ Fixes buggy memset implementation
 Use heavily optimized platform implementation
 Follows amd64 & arm precedent
 ---
+ src/vm/amd64/crthelpers.S |   2 +-
  src/vm/arm64/crthelpers.S | 344 ++--------------------------------------------
- 1 file changed, 15 insertions(+), 329 deletions(-)
+ 2 files changed, 16 insertions(+), 330 deletions(-)
 
+diff --git a/src/vm/amd64/crthelpers.S b/src/vm/amd64/crthelpers.S
+index 168359e..a9b54e4 100644
+--- a/src/vm/amd64/crthelpers.S
++++ b/src/vm/amd64/crthelpers.S
+@@ -8,7 +8,7 @@
+ 
+ // JIT_MemSet/JIT_MemCpy
+ //
+-// It is IMPORANT that the exception handling code is able to find these guys
++// It is IMPORTANT that the exception handling code is able to find these guys
+ // on the stack, but on non-windows platforms we can just defer to the platform
+ // implementation.
+ //
 diff --git a/src/vm/arm64/crthelpers.S b/src/vm/arm64/crthelpers.S
-index c8b108c..cc0ecba 100644
+index c8b108c..c0317ed 100644
 --- a/src/vm/arm64/crthelpers.S
 +++ b/src/vm/arm64/crthelpers.S
 @@ -2,347 +2,33 @@
@@ -84,7 +98,7 @@ index c8b108c..cc0ecba 100644
 -//            dst = (uint64_t*)dst + 1;
 -//            count-=8;
 -//        }
-+// It is IMPORANT that the exception handling code is able to find these guys
++// It is IMPORTANT that the exception handling code is able to find these guys
 +// on the stack, but on non-windows platforms we can just defer to the platform
 +// implementation.
  //
