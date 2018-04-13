@@ -1,0 +1,368 @@
+From 9ff8e8612ad4f5b0186ebbf2ebf3ca14df5c66bb Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Wed, 11 Apr 2018 18:24:36 -0400
+Subject: [PATCH] [Arm64] Fix ThreadPool races
+
+---
+ src/mscorlib/src/System/Threading/ThreadPool.cs | 210 +++++++++++-------------
+ 1 file changed, 97 insertions(+), 113 deletions(-)
+
+diff --git a/src/mscorlib/src/System/Threading/ThreadPool.cs b/src/mscorlib/src/System/Threading/ThreadPool.cs
+index ad70726..ef44fe6 100644
+--- a/src/mscorlib/src/System/Threading/ThreadPool.cs
++++ b/src/mscorlib/src/System/Threading/ThreadPool.cs
+@@ -109,8 +109,6 @@ namespace System.Threading
+         internal sealed class WorkStealingQueue
+         {
+             private const int INITIAL_SIZE = 32;
+-            internal volatile IThreadPoolWorkItem[] m_array = new IThreadPoolWorkItem[INITIAL_SIZE];
+-            private volatile int m_mask = INITIAL_SIZE - 1;
+ 
+ #if DEBUG
+             // in debug builds, start at the end so we exercise the index reset logic.
+@@ -119,25 +117,34 @@ namespace System.Threading
+             private const int START_INDEX = 0;
+ #endif
+ 
+-            private volatile int m_headIndex = START_INDEX;
+-            private volatile int m_tailIndex = START_INDEX;
+-
++            // Guard access to private member variables from foreign threads as accessed thorugh the TrySteal() interface
++            //   When m_foreignLock is held by TrySteal():
++            //      + TrySteal() may read m_mask w/o m_array them changing
++            //      + TrySteal() may write m_headIndex and m_array[i]
++            //      + TrySteal() may NEVER modify m_array, m_mask, and m_tailIndex
++            //   LocalThread must take m_foreignLock to modify: m_headIndex, m_array, or, m_mask
++            //   LocalThread does not need lock to modify m_tailIndex or m_array[i]
+             private SpinLock m_foreignLock = new SpinLock(enableThreadOwnerTracking: false);
+ 
++
++            // These member varibles are volatile in some circumstances
++            // They are not marked 'volatile' to allow/require explicit use of Volatile.Read/Write
++            private int m_headIndex = START_INDEX;
++            private int m_tailIndex = START_INDEX;
++            internal IThreadPoolWorkItem[] m_array = new IThreadPoolWorkItem[INITIAL_SIZE];
++            private int m_mask = INITIAL_SIZE - 1;
++
+             public void LocalPush(IThreadPoolWorkItem obj)
+             {
+-                int tail = m_tailIndex;
+-
+                 // We're going to increment the tail; if we'll overflow, then we need to reset our counts
+-                if (tail == int.MaxValue)
++                if (m_tailIndex == int.MaxValue)
+                 {
+                     bool lockTaken = false;
+                     try
+                     {
++                        // Must take m_foreignLock before modifying m_headIndex
+                         m_foreignLock.Enter(ref lockTaken);
+ 
+-                        if (m_tailIndex == int.MaxValue)
+-                        {
+                         //
+                         // Rather than resetting to zero, we'll just mask off the bits we don't care about.
+                         // This way we don't need to rearrange the items already in the queue; they'll be found
+@@ -148,10 +155,9 @@ namespace System.Threading
+                         // for the head to end up > than the tail, since you can't set any more bits than all of
+                         // them.
+                         //
+-                            m_headIndex = m_headIndex & m_mask;
+-                            m_tailIndex = tail = m_tailIndex & m_mask;
+-                            Debug.Assert(m_headIndex <= m_tailIndex);
+-                        }
++                        m_headIndex = Volatile.Read(ref m_headIndex) & m_mask;
++                        m_tailIndex = m_tailIndex & m_mask;
++                        Debug.Assert(Volatile.Read(ref m_headIndex) <= m_tailIndex);
+                     }
+                     finally
+                     {
+@@ -161,44 +167,49 @@ namespace System.Threading
+                 }
+ 
+                 // When there are at least 2 elements' worth of space, we can take the fast path.
+-                if (tail < m_headIndex + m_mask)
++                if (m_tailIndex < Volatile.Read(ref m_headIndex) + m_mask)
+                 {
+-                    Volatile.Write(ref m_array[tail & m_mask], obj);
+-                    m_tailIndex = tail + 1;
++                    m_array[m_tailIndex & m_mask] = obj;
++                    Volatile.Write(ref m_tailIndex, m_tailIndex + 1);
+                 }
+                 else
+                 {
++                    // We're roughly full; expand the queue by doubling its size.
+                     // We need to contend with foreign pops, so we lock.
+                     bool lockTaken = false;
+                     try
+                     {
++                        // Must take m_foreignLock before modifying m_headIndex, m_array...
+                         m_foreignLock.Enter(ref lockTaken);
+ 
+-                        int head = m_headIndex;
+-                        int count = m_tailIndex - m_headIndex;
++                        int count = 0;
++                        int head = Volatile.Read(ref m_headIndex);
+ 
+-                        // If there is still space (one left), just add the element.
+-                        if (count >= m_mask)
+-                        {
+-                            // We're full; expand the queue by doubling its size.
+                         var newArray = new IThreadPoolWorkItem[m_array.Length << 1];
+                         for (int i = 0; i < m_array.Length; i++)
+-                                newArray[i] = m_array[(i + head) & m_mask];
++                        {
++                            // Pack the new array.
++                            newArray[count] = m_array[(i + head) & m_mask];
++
++                            if (newArray[count] != null)
++                            {
++                                count++;
++                            }
++                        }
+ 
+                         // Reset the field values, incl. the mask.
+                         m_array = newArray;
+                         m_headIndex = 0;
+-                            m_tailIndex = tail = count;
++                        m_tailIndex = count;
+                         m_mask = (m_mask << 1) | 1;
+-                        }
+ 
+-                        Volatile.Write(ref m_array[tail & m_mask], obj);
+-                        m_tailIndex = tail + 1;
++                        m_array[m_tailIndex & m_mask] = obj;
++                        m_tailIndex = m_tailIndex + 1;
+                     }
+                     finally
+                     {
+                         if (lockTaken)
+-                            m_foreignLock.Exit(useMemoryBarrier: false);
++                            m_foreignLock.Exit(useMemoryBarrier: true);
+                     }
+                 }
+             }
+@@ -209,6 +220,7 @@ namespace System.Threading
+                 // Fast path: check the tail. If equal, we can skip the lock.
+                 if (m_array[(m_tailIndex - 1) & m_mask] == obj)
+                 {
++                    // If tail is claimed by TrySteal() LocalPop() still works as the queue will be empty.
+                     IThreadPoolWorkItem unused = LocalPop();
+                     Debug.Assert(unused == null || unused == obj);
+                     return unused != null;
+@@ -222,156 +234,128 @@ namespace System.Threading
+                 // problem (although degenerate cases are clearly an issue) because local work
+                 // queues tend to be somewhat shallow in length, and because if we fail to find
+                 // the work item, we are about to block anyway (which is very expensive).
+-                for (int i = m_tailIndex - 2; i >= m_headIndex; i--)
++                for (int i = m_tailIndex - 2; i >= Volatile.Read(ref m_headIndex); i--)
+                 {
+                     if (m_array[i & m_mask] == obj)
+                     {
+-                        // If we found the element, block out steals to avoid interference.
+-                        bool lockTaken = false;
+-                        try
+-                        {
+-                            m_foreignLock.Enter(ref lockTaken);
+-
+-                            // If we encountered a race condition, bail.
+-                            if (m_array[i & m_mask] == null)
+-                                return false;
++                        // Avoid complexity of cleaning up m_headIndex.  This will be cleaned
++                        // up by next TrySteal() if required
+ 
+-                            // Otherwise, null out the element.
+-                            Volatile.Write(ref m_array[i & m_mask], null);
+-
+-                            // And then check to see if we can fix up the indexes (if we're at
+-                            // the edge).  If we can't, we just leave nulls in the array and they'll
+-                            // get filtered out eventually (but may lead to superfluous resizing).
+-                            if (i == m_tailIndex)
+-                                m_tailIndex -= 1;
+-                            else if (i == m_headIndex)
+-                                m_headIndex += 1;
+-
+-                            return true;
+-                        }
+-                        finally
+-                        {
+-                            if (lockTaken)
+-                                m_foreignLock.Exit(useMemoryBarrier: false);
+-                        }
++                        // We use Interlocked.Exchange to write to m_array w/o locks
++                        return obj == Interlocked.Exchange(ref m_array[i & m_mask], null);
+                     }
+                 }
+ 
+                 return false;
+             }
+ 
+-            public IThreadPoolWorkItem LocalPop() => m_headIndex < m_tailIndex ? LocalPopCore() : null;
++            public IThreadPoolWorkItem LocalPop() => Volatile.Read(ref m_headIndex) < m_tailIndex ? LocalPopCore() : null;
+ 
+             [SuppressMessage("Microsoft.Concurrency", "CA8001", Justification = "Reviewed for thread safety")]
+             private IThreadPoolWorkItem LocalPopCore()
+             {
+-                while (true)
++                IThreadPoolWorkItem obj = null;
++                while (obj == null)
+                 {
+-                    int tail = m_tailIndex;
+-                    if (m_headIndex >= tail)
++                    if (Volatile.Read(ref m_headIndex) >= m_tailIndex)
+                     {
+                         return null;
+                     }
+ 
+-                    // Decrement the tail using a fence to ensure subsequent read doesn't come before.
+-                    tail -= 1;
+-                    Interlocked.Exchange(ref m_tailIndex, tail);
++                    m_tailIndex -= 1;
+ 
+-                    // If there is no interaction with a take, we can head down the fast path.
+-                    if (m_headIndex <= tail)
+-                    {
+-                        int idx = tail & m_mask;
+-                        IThreadPoolWorkItem obj = Volatile.Read(ref m_array[idx]);
++                    int idx = m_tailIndex & m_mask;
+ 
+-                        // Check for nulls in the array.
+-                        if (obj == null) continue;
++                    // We use Interlocked.Exchange to write to m_array w/o locks
++                    obj = Interlocked.Exchange(ref m_array[idx], null);
+ 
+-                        m_array[idx] = null;
+-                        return obj;
+-                    }
+-                    else
++                    if (Volatile.Read(ref m_headIndex) > m_tailIndex)
+                     {
+-                        // Interaction with takes: 0 or 1 elements left.
++                        // Acquire the lock to fix the queue underflow
+                         bool lockTaken = false;
+                         try
+                         {
++                            // Must take m_foreignLock to ensure TrySteal() is not repairing m_headIndex
+                             m_foreignLock.Enter(ref lockTaken);
+ 
+-                            if (m_headIndex <= tail)
++                            // If the queue underflow was not fixed in TrySteal() fix it here
++                            if (Volatile.Read(ref m_headIndex) > m_tailIndex)
+                             {
+-                                // Element still available. Take it.
+-                                int idx = tail & m_mask;
+-                                IThreadPoolWorkItem obj = Volatile.Read(ref m_array[idx]);
+-
+-                                // Check for nulls in the array.
+-                                if (obj == null) continue;
+-
+-                                m_array[idx] = null;
+-                                return obj;
+-                            }
+-                            else
+-                            {
+-                                // If we encountered a race condition and element was stolen, restore the tail.
+-                                m_tailIndex = tail + 1;
+-                                return null;
++                                m_tailIndex = m_tailIndex + 1;
+                             }
++                            Debug.Assert(Volatile.Read(ref m_headIndex) <= m_tailIndex);
+                         }
+                         finally
+                         {
+                             if (lockTaken)
+-                                m_foreignLock.Exit(useMemoryBarrier: false);
++                                m_foreignLock.Exit(useMemoryBarrier: true);
+                         }
+                     }
+                 }
++                return obj;
+             }
+ 
+-            public bool CanSteal => m_headIndex < m_tailIndex;
++            public bool CanSteal => Volatile.Read(ref m_headIndex) < Volatile.Read(ref m_tailIndex);
+ 
+             public IThreadPoolWorkItem TrySteal(ref bool missedSteal)
+             {
+-                while (true)
++                IThreadPoolWorkItem obj = null;
++                while (obj == null)
+                 {
+                     if (CanSteal)
+                     {
+                         bool taken = false;
++                        bool needBarrier = false;
+                         try
+                         {
++                            // We must take lock before
++                            // + accessing m_array from foreign thread
++                            // + modifying m_headIndex
+                             m_foreignLock.TryEnter(ref taken);
+                             if (taken)
+                             {
+-                                // Increment head, and ensure read of tail doesn't move before it (fence).
+-                                int head = m_headIndex;
+-                                Interlocked.Exchange(ref m_headIndex, head + 1);
+-
+-                                if (head < m_tailIndex)
++                                if(!CanSteal)
+                                 {
++                                    // Check for queue empty after taking lock
++                                    return null;
++                                }
++
++                                int head = Volatile.Read(ref m_headIndex);
++
++                                // All state modifications must be observable before lock release is observable
++                                // therefore request a barrier in lock release
++                                needBarrier = true;
++                                m_headIndex = head + 1;
++
+                                 int idx = head & m_mask;
+-                                    IThreadPoolWorkItem obj = Volatile.Read(ref m_array[idx]);
+ 
+-                                    // Check for nulls in the array.
+-                                    if (obj == null) continue;
++                                // We use Interlocked.Exchange even under lock to allow LocalPop() & LocalFindAndPop() to operate
++                                // w/o locks.  Interlocked.Exchange resolves m_array races.
++                                obj = Interlocked.Exchange(ref Volatile.Read(ref m_array)[idx], null);
+ 
+-                                    m_array[idx] = null;
+-                                    return obj;
+-                                }
+-                                else
++                                if (m_headIndex > Volatile.Read(ref m_tailIndex))
+                                 {
+-                                    // Failed, restore head.
++                                    // Restore head for race condition
+                                     m_headIndex = head;
+                                 }
++
++                                // We cannot assert if m_headIndex <= m_tailIndex because LocalPop is allowed to
++                                // temporarily violate this property before locking to correct.
++                            }
++                            else
++                            {
++                                missedSteal = true;
++                                return null;
+                             }
+                         }
+                         finally
+                         {
+                             if (taken)
+-                                m_foreignLock.Exit(useMemoryBarrier: false);
++                                m_foreignLock.Exit(useMemoryBarrier: needBarrier);
+                         }
+-
+-                        missedSteal = true;
+                     }
+-
+-                    return null;
+                 }
++                return obj;
+             }
+         }
+ 
+-- 
+2.7.4
+
