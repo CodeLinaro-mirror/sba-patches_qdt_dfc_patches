@@ -1,4 +1,4 @@
-From ab1d77cf8ddf1c8d52b86dcbfa07553addd965f4 Mon Sep 17 00:00:00 2001
+From 879bf9c9c7e6c7937bd464aa9085953074721b10 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 5 Apr 2018 00:53:52 -0400
 Subject: [PATCH] [Arm64] Add crosscomponent crossgen
@@ -27,7 +27,7 @@ index 6a59076..355405b 100644
    </PropertyGroup>
  </Project>
 diff --git a/src/redist/redist.csproj b/src/redist/redist.csproj
-index e3f051a..391307e 100644
+index e3f051a..b4eee05 100644
 --- a/src/redist/redist.csproj
 +++ b/src/redist/redist.csproj
 @@ -257,7 +257,7 @@
@@ -35,7 +35,7 @@ index e3f051a..391307e 100644
  
    <Target Name="CrossgenPublishDir"
 -          Condition=" '$(DISABLE_CROSSGEN)' == '' And !$(Architecture.StartsWith('arm')) "
-+          Condition=" '$(DISABLE_CROSSGEN)' == '' And !('$(Architecture)' == 'arm') "
++          Condition=" '$(DISABLE_CROSSGEN)' == '' And '$(Architecture)' != 'arm') "
            AfterTargets="PublishSdks">
      <ItemGroup>
        <RoslynFiles Include="$(PublishDir)Roslyn\bincore\**\*" />
