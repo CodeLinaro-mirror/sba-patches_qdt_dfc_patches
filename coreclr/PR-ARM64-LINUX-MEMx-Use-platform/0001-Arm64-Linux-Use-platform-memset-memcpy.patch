@@ -1,4 +1,4 @@
-From ceca3789d463c5eb9cfec4db67f5bba0a22bbd1d Mon Sep 17 00:00:00 2001
+From bbbb5c13ed4c94d7d8be5374f73bcb0b509aedd3 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 12 Apr 2018 19:35:32 -0400
 Subject: [PATCH] [Arm64/Linux] Use platform memset/memcpy
