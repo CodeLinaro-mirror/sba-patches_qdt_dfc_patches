@@ -1,4 +1,4 @@
-From 00b9b61f1dfb44047b505e1c403e2a60aba05712 Mon Sep 17 00:00:00 2001
+From 9e04d389c21c3f62745aa71e05d611d37003cd37 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Fri, 13 Apr 2018 13:49:39 -0400
 Subject: [PATCH] [Arm64/Linux] #17521 for linux
@@ -8,7 +8,7 @@ Subject: [PATCH] [Arm64/Linux] #17521 for linux
  1 file changed, 6 insertions(+)
 
 diff --git a/src/vm/arm64/pinvokestubs.S b/src/vm/arm64/pinvokestubs.S
-index c87e800..cae87fb 100644
+index c87e800..00d64b4 100644
 --- a/src/vm/arm64/pinvokestubs.S
 +++ b/src/vm/arm64/pinvokestubs.S
 @@ -60,8 +60,14 @@ LOCAL_LABEL(\__PInvokeStubFuncName\()_0):
@@ -16,12 +16,12 @@ index c87e800..cae87fb 100644
          mov                 x19, \HiddenArg 
  
 +        // save VASigCookieReg
-+        mov                 x20, $VASigCookieReg
++        mov                 x20, \VASigCookieReg
 +
          bl                  \__PInvokeStubWorkerName
  
 +        // restore VASigCookieReg
-+        mov                 $VASigCookieReg, x20
++        mov                 \VASigCookieReg, x20
 +
          // restore hidden arg (method desc or unmanaged target)
          mov                 \HiddenArg , x19
