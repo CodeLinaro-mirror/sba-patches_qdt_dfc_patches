@@ -1,0 +1,68 @@
+From 1ace49e11b8b5f73a1f7752d874f02203af81c83 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Sat, 14 Apr 2018 05:38:00 -0400
+Subject: [PATCH] [Arm64] Add full barrier after locking operations
+
+---
+ src/jit/codegenarm64.cpp | 13 +++++--------
+ 1 file changed, 5 insertions(+), 8 deletions(-)
+
+diff --git a/src/jit/codegenarm64.cpp b/src/jit/codegenarm64.cpp
+index ade7328..2c5e043 100644
+--- a/src/jit/codegenarm64.cpp
++++ b/src/jit/codegenarm64.cpp
+@@ -2712,9 +2712,8 @@ void CodeGen::genLockedInstructions(GenTreeOp* treeNode)
+     genDefineTempLabel(labelRetry);
+ 
+     emitAttr dataSize = emitActualTypeSize(data);
++
+     // The following instruction includes a acquire half barrier
+-    // TODO-ARM64-CQ Evaluate whether this is necessary
+-    // https://github.com/dotnet/coreclr/issues/14346
+     getEmitter()->emitIns_R_R(INS_ldaxr, dataSize, loadReg, addrReg);
+ 
+     switch (treeNode->OperGet())
+@@ -2742,12 +2741,12 @@ void CodeGen::genLockedInstructions(GenTreeOp* treeNode)
+     }
+ 
+     // The following instruction includes a release half barrier
+-    // TODO-ARM64-CQ Evaluate whether this is necessary
+-    // https://github.com/dotnet/coreclr/issues/14346
+     getEmitter()->emitIns_R_R_R(INS_stlxr, dataSize, exResultReg, storeDataReg, addrReg);
+ 
+     getEmitter()->emitIns_J_R(INS_cbnz, EA_4BYTE, labelRetry, exResultReg);
+ 
++    instGen_MemoryBarrier(INS_BARRIER_ISH);
++
+     gcInfo.gcMarkRegSetNpt(addr->gtGetRegMask());
+ 
+     if (treeNode->gtRegNum != REG_NA)
+@@ -2824,8 +2823,6 @@ void CodeGen::genCodeForCmpXchg(GenTreeCmpXchg* treeNode)
+     genDefineTempLabel(labelRetry);
+ 
+     // The following instruction includes a acquire half barrier
+-    // TODO-ARM64-CQ Evaluate whether this is necessary
+-    // https://github.com/dotnet/coreclr/issues/14346
+     getEmitter()->emitIns_R_R(INS_ldaxr, emitTypeSize(treeNode), targetReg, addrReg);
+ 
+     if (comparand->isContainedIntOrIImmed())
+@@ -2848,14 +2845,14 @@ void CodeGen::genCodeForCmpXchg(GenTreeCmpXchg* treeNode)
+     }
+ 
+     // The following instruction includes a release half barrier
+-    // TODO-ARM64-CQ Evaluate whether this is necessary
+-    // https://github.com/dotnet/coreclr/issues/14346
+     getEmitter()->emitIns_R_R_R(INS_stlxr, emitTypeSize(treeNode), exResultReg, dataReg, addrReg);
+ 
+     getEmitter()->emitIns_J_R(INS_cbnz, EA_4BYTE, labelRetry, exResultReg);
+ 
+     genDefineTempLabel(labelCompareFail);
+ 
++    instGen_MemoryBarrier(INS_BARRIER_ISH);
++
+     gcInfo.gcMarkRegSetNpt(addr->gtGetRegMask());
+ 
+     genProduceReg(treeNode);
+-- 
+2.7.4
+
