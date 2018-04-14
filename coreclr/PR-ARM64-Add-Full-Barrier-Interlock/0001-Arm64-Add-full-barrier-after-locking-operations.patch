@@ -1,17 +1,23 @@
-From 1ace49e11b8b5f73a1f7752d874f02203af81c83 Mon Sep 17 00:00:00 2001
+From 242a56819ca29785a4261a0ea8e0449ba6a375e1 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Sat, 14 Apr 2018 05:38:00 -0400
 Subject: [PATCH] [Arm64] Add full barrier after locking operations
 
 ---
- src/jit/codegenarm64.cpp | 13 +++++--------
- 1 file changed, 5 insertions(+), 8 deletions(-)
+ src/jit/codegenarm64.cpp | 15 +++++++--------
+ 1 file changed, 7 insertions(+), 8 deletions(-)
 
 diff --git a/src/jit/codegenarm64.cpp b/src/jit/codegenarm64.cpp
-index ade7328..2c5e043 100644
+index ade7328..94277d6 100644
 --- a/src/jit/codegenarm64.cpp
 +++ b/src/jit/codegenarm64.cpp
-@@ -2712,9 +2712,8 @@ void CodeGen::genLockedInstructions(GenTreeOp* treeNode)
+@@ -2707,14 +2707,14 @@ void CodeGen::genLockedInstructions(GenTreeOp* treeNode)
+     //                                                # GT_XCHG storeDataReg === dataReg
+     //     stxr exResult, storeDataReg, [addrReg]
+     //     cbnz exResult, retry
++    //     dmb ish
+ 
+     BasicBlock* labelRetry = genCreateTempLabel();
      genDefineTempLabel(labelRetry);
  
      emitAttr dataSize = emitActualTypeSize(data);
@@ -22,7 +28,7 @@ index ade7328..2c5e043 100644
      getEmitter()->emitIns_R_R(INS_ldaxr, dataSize, loadReg, addrReg);
  
      switch (treeNode->OperGet())
-@@ -2742,12 +2741,12 @@ void CodeGen::genLockedInstructions(GenTreeOp* treeNode)
+@@ -2742,12 +2742,12 @@ void CodeGen::genLockedInstructions(GenTreeOp* treeNode)
      }
  
      // The following instruction includes a release half barrier
@@ -37,7 +43,14 @@ index ade7328..2c5e043 100644
      gcInfo.gcMarkRegSetNpt(addr->gtGetRegMask());
  
      if (treeNode->gtRegNum != REG_NA)
-@@ -2824,8 +2823,6 @@ void CodeGen::genCodeForCmpXchg(GenTreeCmpXchg* treeNode)
+@@ -2818,14 +2818,13 @@ void CodeGen::genCodeForCmpXchg(GenTreeCmpXchg* treeNode)
+     //     stxr exResult, dataReg, [addrReg]
+     //     cbnz exResult, retry
+     //   compareFail:
++    //     dmb ish
+ 
+     BasicBlock* labelRetry       = genCreateTempLabel();
+     BasicBlock* labelCompareFail = genCreateTempLabel();
      genDefineTempLabel(labelRetry);
  
      // The following instruction includes a acquire half barrier
@@ -46,7 +59,7 @@ index ade7328..2c5e043 100644
      getEmitter()->emitIns_R_R(INS_ldaxr, emitTypeSize(treeNode), targetReg, addrReg);
  
      if (comparand->isContainedIntOrIImmed())
-@@ -2848,14 +2845,14 @@ void CodeGen::genCodeForCmpXchg(GenTreeCmpXchg* treeNode)
+@@ -2848,14 +2847,14 @@ void CodeGen::genCodeForCmpXchg(GenTreeCmpXchg* treeNode)
      }
  
      // The following instruction includes a release half barrier
