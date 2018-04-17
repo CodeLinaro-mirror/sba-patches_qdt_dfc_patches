@@ -1,0 +1,12 @@
+From de1570341c7976f9472a219a528f6845fe114ee8 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Tue, 17 Apr 2018 07:50:14 -0400
+Subject: [PATCH] Fix line endings
+
+---
+ tests/src/Interop/DllImportAttribute/FileExtensionProbe.cs | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+-- 
+2.7.4
+
