@@ -1,0 +1,31 @@
+From a0aa144d93571fee13d5975d44a020b4e958e9c9 Mon Sep 17 00:00:00 2001
+From: dotnet-maestro-bot <dotnet-maestro-bot@microsoft.com>
+Date: Fri, 13 Apr 2018 22:16:45 +0000
+Subject: [PATCH] Update roslyn, sdk to beta4-62811-05, preview2-62812-07,
+ respectively
+
+---
+ build/DependencyVersions.props | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build/DependencyVersions.props b/build/DependencyVersions.props
+index f1868a1..723a825 100644
+--- a/build/DependencyVersions.props
++++ b/build/DependencyVersions.props
+@@ -10,11 +10,11 @@
+     <MicrosoftBuildLocalizationPackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildLocalizationPackageVersion>
+     <MicrosoftBuildUtilitiesCorePackageVersion>$(MicrosoftBuildPackageVersion)</MicrosoftBuildUtilitiesCorePackageVersion>
+     <MicrosoftFSharpCompilerPackageVersion>10.1.4-rtm-180406-0</MicrosoftFSharpCompilerPackageVersion>
+-    <MicrosoftCodeAnalysisCSharpPackageVersion>2.8.0-beta4-62806-08</MicrosoftCodeAnalysisCSharpPackageVersion>
++    <MicrosoftCodeAnalysisCSharpPackageVersion>2.8.0-beta4-62811-05</MicrosoftCodeAnalysisCSharpPackageVersion>
+     <MicrosoftNETCoreCompilersPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNETCoreCompilersPackageVersion>
+     <MicrosoftCodeAnalysisBuildTasksPackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftCodeAnalysisBuildTasksPackageVersion>
+     <MicrosoftNetCompilersNetcorePackageVersion>$(MicrosoftCodeAnalysisCSharpPackageVersion)</MicrosoftNetCompilersNetcorePackageVersion>
+-    <MicrosoftNETSdkPackageVersion>2.1.300-preview2-62811-10</MicrosoftNETSdkPackageVersion>
++    <MicrosoftNETSdkPackageVersion>2.1.300-preview2-62812-07</MicrosoftNETSdkPackageVersion>
+     <MicrosoftNETBuildExtensionsPackageVersion>$(MicrosoftNETSdkPackageVersion)</MicrosoftNETBuildExtensionsPackageVersion>
+     <MicrosoftNETSdkRazorPackageVersion>$(MicrosoftAspNetCoreAppPackageVersion)</MicrosoftNETSdkRazorPackageVersion>
+     <MicrosoftNETSdkWebPackageVersion>2.1.300-preview2-20180406-1563552</MicrosoftNETSdkWebPackageVersion>
+-- 
+2.7.4
+
