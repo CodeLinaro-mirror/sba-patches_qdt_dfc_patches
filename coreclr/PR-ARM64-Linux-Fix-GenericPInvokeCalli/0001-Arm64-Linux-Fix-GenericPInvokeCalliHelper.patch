@@ -1,14 +1,14 @@
-From 497fc029dfab6ce8049d70ba704b9698f8e535c7 Mon Sep 17 00:00:00 2001
+From 72001b8f28511985f90b285c579475e0836ad8ca Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 17 Apr 2018 07:52:33 -0400
 Subject: [PATCH] [Arm64/Linux] Fix GenericPInvokeCalliHelper
 
 ---
  src/jit/target.h                       |  4 ++--
- src/vm/arm64/PInvokeStubs.asm          |  2 +-
- src/vm/arm64/pinvokestubs.S            | 13 +++++++++++--
+ src/vm/arm64/PInvokeStubs.asm          |  4 ++--
+ src/vm/arm64/pinvokestubs.S            | 15 ++++++++++++---
  tests/arm64/corefx_test_exclusions.txt |  1 -
- 4 files changed, 14 insertions(+), 6 deletions(-)
+ 4 files changed, 16 insertions(+), 8 deletions(-)
 
 diff --git a/src/jit/target.h b/src/jit/target.h
 index 09d1cb9..1bf8ba7 100644
@@ -26,12 +26,15 @@ index 09d1cb9..1bf8ba7 100644
    // IL stub's secret MethodDesc parameter (JitFlags::JIT_FLAG_PUBLISH_SECRET_PARAM)
    #define REG_SECRET_STUB_PARAM     REG_R12
 diff --git a/src/vm/arm64/PInvokeStubs.asm b/src/vm/arm64/PInvokeStubs.asm
-index afe2fb4..2d79cd5 100644
+index afe2fb4..e21151e 100644
 --- a/src/vm/arm64/PInvokeStubs.asm
 +++ b/src/vm/arm64/PInvokeStubs.asm
-@@ -126,7 +126,7 @@ __PInvokeGenStubFuncName SETS "$__PInvokeGenStubFuncName":CC:"_RetBuffArg"
+@@ -124,9 +124,9 @@ __PInvokeGenStubFuncName SETS "$__PInvokeGenStubFuncName":CC:"_RetBuffArg"
+ ;
+ ; in:
  ; x15 = VASigCookie*
- ; x14 = Unmanaged target
+-; x14 = Unmanaged target
++; x12 = Unmanaged target
  ;
 -        PINVOKE_STUB GenericPInvokeCalli, x15, x14, {true}
 +        PINVOKE_STUB GenericPInvokeCalli, x15, x12, {true}
@@ -39,7 +42,7 @@ index afe2fb4..2d79cd5 100644
  ; ------------------------------------------------------------------
  ; VarargPInvokeStub_RetBuffArg & VarargPInvokeGenILStub_RetBuffArg
 diff --git a/src/vm/arm64/pinvokestubs.S b/src/vm/arm64/pinvokestubs.S
-index 00d64b4..fb11fc0 100644
+index 00d64b4..9fe479a 100644
 --- a/src/vm/arm64/pinvokestubs.S
 +++ b/src/vm/arm64/pinvokestubs.S
 @@ -21,7 +21,7 @@
@@ -67,9 +70,12 @@ index 00d64b4..fb11fc0 100644
  
          EPILOG_BRANCH_REG   x9 
  
-@@ -98,7 +107,7 @@ PINVOKE_STUB VarargPInvokeStub, VarargPInvokeGenILStub, VarargPInvokeStubWorker,
+@@ -96,9 +105,9 @@ PINVOKE_STUB VarargPInvokeStub, VarargPInvokeGenILStub, VarargPInvokeStubWorker,
+ //
+ // in:
  // x15 = VASigCookie*
- // x14 = Unmanaged target
+-// x14 = Unmanaged target
++// x12 = Unmanaged target
  //
 -PINVOKE_STUB GenericPInvokeCalliHelper, GenericPInvokeCalliGenILStub, GenericPInvokeCalliStubWorker, x15, x14, 1
 +PINVOKE_STUB GenericPInvokeCalliHelper, GenericPInvokeCalliGenILStub, GenericPInvokeCalliStubWorker, x15, x12, 1, 1
