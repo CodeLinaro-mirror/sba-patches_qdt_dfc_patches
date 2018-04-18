@@ -1,0 +1,90 @@
+From 497fc029dfab6ce8049d70ba704b9698f8e535c7 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Tue, 17 Apr 2018 07:52:33 -0400
+Subject: [PATCH] [Arm64/Linux] Fix GenericPInvokeCalliHelper
+
+---
+ src/jit/target.h                       |  4 ++--
+ src/vm/arm64/PInvokeStubs.asm          |  2 +-
+ src/vm/arm64/pinvokestubs.S            | 13 +++++++++++--
+ tests/arm64/corefx_test_exclusions.txt |  1 -
+ 4 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/src/jit/target.h b/src/jit/target.h
+index 09d1cb9..1bf8ba7 100644
+--- a/src/jit/target.h
++++ b/src/jit/target.h
+@@ -1746,8 +1746,8 @@ typedef unsigned short regPairNoSmall; // arm: need 12 bits
+   #define RBM_PINVOKE_COOKIE_PARAM          RBM_R15
+ 
+   // GenericPInvokeCalliHelper unmanaged target Parameter 
+-  #define REG_PINVOKE_TARGET_PARAM          REG_R14
+-  #define RBM_PINVOKE_TARGET_PARAM          RBM_R14
++  #define REG_PINVOKE_TARGET_PARAM          REG_R12
++  #define RBM_PINVOKE_TARGET_PARAM          RBM_R12
+ 
+   // IL stub's secret MethodDesc parameter (JitFlags::JIT_FLAG_PUBLISH_SECRET_PARAM)
+   #define REG_SECRET_STUB_PARAM     REG_R12
+diff --git a/src/vm/arm64/PInvokeStubs.asm b/src/vm/arm64/PInvokeStubs.asm
+index afe2fb4..2d79cd5 100644
+--- a/src/vm/arm64/PInvokeStubs.asm
++++ b/src/vm/arm64/PInvokeStubs.asm
+@@ -126,7 +126,7 @@ __PInvokeGenStubFuncName SETS "$__PInvokeGenStubFuncName":CC:"_RetBuffArg"
+ ; x15 = VASigCookie*
+ ; x14 = Unmanaged target
+ ;
+-        PINVOKE_STUB GenericPInvokeCalli, x15, x14, {true}
++        PINVOKE_STUB GenericPInvokeCalli, x15, x12, {true}
+ 
+ ; ------------------------------------------------------------------
+ ; VarargPInvokeStub_RetBuffArg & VarargPInvokeGenILStub_RetBuffArg
+diff --git a/src/vm/arm64/pinvokestubs.S b/src/vm/arm64/pinvokestubs.S
+index 00d64b4..fb11fc0 100644
+--- a/src/vm/arm64/pinvokestubs.S
++++ b/src/vm/arm64/pinvokestubs.S
+@@ -21,7 +21,7 @@
+ // $VASigCookieReg : register which contains the VASigCookie
+ // $SaveFPArgs : "Yes" or "No" . For varidic functions FP Args are not present in FP regs 
+ //                        So need not save FP Args registers for vararg Pinvoke
+-.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs
++.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs,CalliHelper=0
+ 
+ 
+         NESTED_ENTRY \__PInvokeStubFuncName, _TEXT, NoHandler
+@@ -32,6 +32,15 @@
+         // if null goto stub generation
+         cbz                 x9, LOCAL_LABEL(\__PInvokeStubFuncName\()_0)
+ 
++        .if (\CalliHelper == 1)
++                //
++                // We need to distinguish between a MethodDesc* and an unmanaged target for the CalliHelper.
++                // The way we do this is to shift the managed target to the left by one bit and then set the
++                // least significant bit to 1.  This works because MethodDesc* are always 8-byte aligned.
++                //
++                lsl         \HiddenArg, \HiddenArg, #1
++                orr         \HiddenArg, \HiddenArg, #1
++        .endif
+ 
+         EPILOG_BRANCH_REG   x9 
+ 
+@@ -98,7 +107,7 @@ PINVOKE_STUB VarargPInvokeStub, VarargPInvokeGenILStub, VarargPInvokeStubWorker,
+ // x15 = VASigCookie*
+ // x14 = Unmanaged target
+ //
+-PINVOKE_STUB GenericPInvokeCalliHelper, GenericPInvokeCalliGenILStub, GenericPInvokeCalliStubWorker, x15, x14, 1
++PINVOKE_STUB GenericPInvokeCalliHelper, GenericPInvokeCalliGenILStub, GenericPInvokeCalliStubWorker, x15, x12, 1, 1
+ 
+ // ------------------------------------------------------------------
+ // VarargPInvokeStub_RetBuffArg & VarargPInvokeGenILStub_RetBuffArg
+diff --git a/tests/arm64/corefx_test_exclusions.txt b/tests/arm64/corefx_test_exclusions.txt
+index 1d5f55f..6b00a58 100644
+--- a/tests/arm64/corefx_test_exclusions.txt
++++ b/tests/arm64/corefx_test_exclusions.txt
+@@ -1,4 +1,3 @@
+ Invariant.Tests
+ System.Diagnostics.Process.Tests
+-System.Reflection.Emit.ILGeneration.Tests
+ System.ValueTuple.Tests
+-- 
+2.7.4
+
