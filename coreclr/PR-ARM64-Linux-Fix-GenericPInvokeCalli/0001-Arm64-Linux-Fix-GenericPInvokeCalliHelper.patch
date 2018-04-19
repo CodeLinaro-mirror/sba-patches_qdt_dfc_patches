@@ -1,4 +1,4 @@
-From 091720a37182d89a27008945b76493b53107ca65 Mon Sep 17 00:00:00 2001
+From 7ec08b63447f6607601437a1d3593b95e4b8cdfc Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 17 Apr 2018 07:52:33 -0400
 Subject: [PATCH] [Arm64/Linux] Fix GenericPInvokeCalliHelper
@@ -9,9 +9,9 @@ Subject: [PATCH] [Arm64/Linux] Fix GenericPInvokeCalliHelper
  src/vm/amd64/pinvokestubs.S            |  8 --------
  src/vm/arm64/PInvokeStubs.asm          |  4 ++--
  src/vm/arm64/pinvokestubs.S            |  5 ++---
- src/vm/dllimport.cpp                   | 19 -------------------
+ src/vm/dllimport.cpp                   | 22 ----------------------
  tests/arm64/corefx_test_exclusions.txt |  1 -
- 7 files changed, 6 insertions(+), 43 deletions(-)
+ 7 files changed, 6 insertions(+), 46 deletions(-)
 
 diff --git a/src/jit/target.h b/src/jit/target.h
 index 09d1cb9..1bf8ba7 100644
@@ -107,20 +107,22 @@ index 00d64b4..f13d2da 100644
  // ------------------------------------------------------------------
  // VarargPInvokeStub_RetBuffArg & VarargPInvokeGenILStub_RetBuffArg
 diff --git a/src/vm/dllimport.cpp b/src/vm/dllimport.cpp
-index 5b51ee3..196fc04 100644
+index 5b51ee3..c0f7d1f 100644
 --- a/src/vm/dllimport.cpp
 +++ b/src/vm/dllimport.cpp
-@@ -2255,28 +2255,9 @@ void NDirectStubLinker::DoNDirect(ILCodeStream *pcsEmit, DWORD dwStubFlags, Meth
+@@ -2253,32 +2253,10 @@ void NDirectStubLinker::DoNDirect(ILCodeStream *pcsEmit, DWORD dwStubFlags, Meth
+                 // if we ever NGEN CALLI stubs, this would have to be done differently
+                 _ASSERTE(!SF_IsNGENedStub(dwStubFlags));
  
- #ifndef CROSSGEN_COMPILE
- 
+-#ifndef CROSSGEN_COMPILE
+-
 -#ifdef _TARGET_X86_
 -
 -                {
                  // for managed-to-unmanaged CALLI that requires marshaling, the target is passed
                  // as the secret argument to the stub by GenericPInvokeCalliHelper (asmhelpers.asm)
                  EmitLoadStubContext(pcsEmit, dwStubFlags);
--                }
+             }
 -
 -
 -#else // _TARGET_X86_
@@ -136,9 +138,11 @@ index 5b51ee3..196fc04 100644
 -
 -#endif // _TARGET_X86_
 -
- #endif // CROSSGEN_COMPILE
-             }
+-#endif // CROSSGEN_COMPILE
+-            }
              else
+ #ifdef FEATURE_COMINTEROP
+             if (!SF_IsCOMStub(dwStubFlags)) // forward P/Invoke
 diff --git a/tests/arm64/corefx_test_exclusions.txt b/tests/arm64/corefx_test_exclusions.txt
 index 1d5f55f..6b00a58 100644
 --- a/tests/arm64/corefx_test_exclusions.txt
