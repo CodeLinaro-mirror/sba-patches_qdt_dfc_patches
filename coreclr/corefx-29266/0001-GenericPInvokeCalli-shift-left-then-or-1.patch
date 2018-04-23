@@ -1,4 +1,4 @@
-From 33bf9f82d189c3d0180619bcecdeff9330a778f2 Mon Sep 17 00:00:00 2001
+From d372c2d302835e66ce9282d93ffae0937b3a9508 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Mon, 23 Apr 2018 11:02:59 -0400
 Subject: [PATCH] GenericPInvokeCalli shift left then or 1
@@ -78,7 +78,7 @@ index e21151e..69d8a91 100644
          EPILOG_BRANCH_REG   x9 
  
 diff --git a/src/vm/arm64/pinvokestubs.S b/src/vm/arm64/pinvokestubs.S
-index f13d2da..223e824 100644
+index f13d2da..38f4665 100644
 --- a/src/vm/arm64/pinvokestubs.S
 +++ b/src/vm/arm64/pinvokestubs.S
 @@ -21,7 +21,7 @@
@@ -86,7 +86,7 @@ index f13d2da..223e824 100644
  // $SaveFPArgs : "Yes" or "No" . For varidic functions FP Args are not present in FP regs 
  //                        So need not save FP Args registers for vararg Pinvoke
 -.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs
-+.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs,ShiftLeftAndOrSecret
++.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs,ShiftLeftAndOrSecret=0
  
  
          NESTED_ENTRY \__PInvokeStubFuncName, _TEXT, NoHandler
