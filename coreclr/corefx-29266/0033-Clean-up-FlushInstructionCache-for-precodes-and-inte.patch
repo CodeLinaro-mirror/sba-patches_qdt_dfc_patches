@@ -1,0 +1,85 @@
+From 348f177d8c424365b882f23afaf04ce6c1f4c4ea Mon Sep 17 00:00:00 2001
+From: Koundinya Veluri <kouvel@users.noreply.github.com>
+Date: Tue, 17 Apr 2018 18:39:25 -0700
+Subject: [PATCH] Clean up FlushInstructionCache for precodes and interlocked
+ target change operations (#17602)
+
+---
+ src/vm/i386/stublinkerx86.cpp |  4 +++-
+ src/vm/i386/stublinkerx86.h   |  2 +-
+ src/vm/precode.cpp            | 16 ++++++----------
+ 3 files changed, 10 insertions(+), 12 deletions(-)
+
+diff --git a/src/vm/i386/stublinkerx86.cpp b/src/vm/i386/stublinkerx86.cpp
+index d5461a7..02f3a61 100644
+--- a/src/vm/i386/stublinkerx86.cpp
++++ b/src/vm/i386/stublinkerx86.cpp
+@@ -6828,8 +6828,10 @@ BOOL ThisPtrRetBufPrecode::SetTargetInterlocked(TADDR target, TADDR expected)
+     _ASSERTE(m_rel32 == REL32_JMP_SELF);
+ 
+     // Use pMD == NULL to allocate the jump stub in non-dynamic heap that has the same lifetime as the precode itself
+-    m_rel32 = rel32UsingJumpStub(&m_rel32, target, NULL /* pMD */, ((MethodDesc *)GetMethodDesc())->GetLoaderAllocatorForCode());
++    INT32 newRel32 = rel32UsingJumpStub(&m_rel32, target, NULL /* pMD */, ((MethodDesc *)GetMethodDesc())->GetLoaderAllocatorForCode());
+ 
++    _ASSERTE(IS_ALIGNED(&m_rel32, sizeof(INT32)));
++    FastInterlockExchange((LONG *)&m_rel32, (LONG)newRel32);
+     return TRUE;
+ }
+ #endif // !DACCESS_COMPILE
+diff --git a/src/vm/i386/stublinkerx86.h b/src/vm/i386/stublinkerx86.h
+index c537842..55ba942 100644
+--- a/src/vm/i386/stublinkerx86.h
++++ b/src/vm/i386/stublinkerx86.h
+@@ -546,7 +546,7 @@ struct StubPrecode {
+         CONTRACTL_END;
+ 
+         EnsureWritableExecutablePages(&m_rel32);
+-        return rel32SetInterlocked(&m_rel32, GetPreStubEntryPoint(), (MethodDesc*)GetMethodDesc());
++        rel32SetInterlocked(&m_rel32, GetPreStubEntryPoint(), (MethodDesc*)GetMethodDesc());
+     }
+ 
+     BOOL SetTargetInterlocked(TADDR target, TADDR expected)
+diff --git a/src/vm/precode.cpp b/src/vm/precode.cpp
+index 444b4dd..e47e7a7 100644
+--- a/src/vm/precode.cpp
++++ b/src/vm/precode.cpp
+@@ -448,6 +448,9 @@ void Precode::ResetTargetInterlocked()
+             UnexpectedPrecodeType("Precode::ResetTargetInterlocked", precodeType);
+             break;
+     }
++
++    // Although executable code is modified on x86/x64, a FlushInstructionCache() is not necessary on those platforms due to the
++    // interlocked operation above (see ClrFlushInstructionCache())
+ }
+ 
+ BOOL Precode::SetTargetInterlocked(PCODE target, BOOL fOnlyRedirectFromPrestub)
+@@ -492,15 +495,8 @@ BOOL Precode::SetTargetInterlocked(PCODE target, BOOL fOnlyRedirectFromPrestub)
+         break;
+     }
+ 
+-    //
+-    // SetTargetInterlocked does not modify code on ARM so the flush instruction cache is
+-    // not necessary.
+-    //
+-#if !defined(_TARGET_ARM_) && !defined(_TARGET_ARM64_)
+-    if (ret) {
+-        FlushInstructionCache(GetCurrentProcess(),this,SizeOf());
+-    }
+-#endif
++    // Although executable code is modified on x86/x64, a FlushInstructionCache() is not necessary on those platforms due to the
++    // interlocked operation above (see ClrFlushInstructionCache())
+ 
+     _ASSERTE(!IsPointingToPrestub());
+     return ret;
+@@ -512,7 +508,7 @@ void Precode::Reset()
+ 
+     MethodDesc* pMD = GetMethodDesc();
+     Init(GetType(), pMD, pMD->GetLoaderAllocatorForCode());
+-    FlushInstructionCache(GetCurrentProcess(),this,SizeOf());
++    ClrFlushInstructionCache(this, SizeOf());
+ }
+ 
+ /* static */ 
+-- 
+2.7.4
+

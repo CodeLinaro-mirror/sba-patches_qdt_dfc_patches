@@ -1,0 +1,51 @@
+From 1a72254e9ad95181daa420547991ebeebab41f91 Mon Sep 17 00:00:00 2001
+From: dotnet-maestro-bot <dotnet-maestro-bot@microsoft.com>
+Date: Mon, 16 Apr 2018 14:32:52 -0500
+Subject: [PATCH] Update CoreClr, CoreFx, PgoData to preview3-26416-06,
+ preview3-26416-06, master-20180416-0039, respectively (#17580)
+
+---
+ ILAsmVersion.txt   |  2 +-
+ dependencies.props | 14 +++++++-------
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/ILAsmVersion.txt b/ILAsmVersion.txt
+index 31f4c92..94ff8ab 100644
+--- a/ILAsmVersion.txt
++++ b/ILAsmVersion.txt
+@@ -1 +1 @@
+-2.1.0-preview3-26416-01
++2.1.0-preview3-26416-06
+diff --git a/dependencies.props b/dependencies.props
+index 27cf125..e2917b1 100644
+--- a/dependencies.props
++++ b/dependencies.props
+@@ -23,18 +23,18 @@
+ 
+   <!-- Source of truth for dependency tooling: the commit hash of the dotnet/versions master branch as of the last auto-upgrade. -->
+   <PropertyGroup>
+-    <CoreFxCurrentRef>2778a3f80ae6065542891322dcaec2eff236eb28</CoreFxCurrentRef>
+-    <CoreClrCurrentRef>2778a3f80ae6065542891322dcaec2eff236eb28</CoreClrCurrentRef>
++    <CoreFxCurrentRef>28e6a95680fae0b4cdc9e3afe78896099f242d1e</CoreFxCurrentRef>
++    <CoreClrCurrentRef>28e6a95680fae0b4cdc9e3afe78896099f242d1e</CoreClrCurrentRef>
+     <BuildToolsCurrentRef>0f54e00a0a736fcb4bde59d1d29651b1bf5d4ab0</BuildToolsCurrentRef>
+-    <PgoDataCurrentRef>2778a3f80ae6065542891322dcaec2eff236eb28</PgoDataCurrentRef>
++    <PgoDataCurrentRef>28e6a95680fae0b4cdc9e3afe78896099f242d1e</PgoDataCurrentRef>
+   </PropertyGroup>
+ 
+   <!-- Tests/infrastructure dependency versions. -->
+   <PropertyGroup>
+-    <MicrosoftPrivateCoreFxNETCoreAppPackageVersion>4.5.0-preview3-26416-01</MicrosoftPrivateCoreFxNETCoreAppPackageVersion>
+-    <MicrosoftNETCorePlatformsPackageVersion>2.1.0-preview3-26416-01</MicrosoftNETCorePlatformsPackageVersion>
+-    <PgoDataPackageVersion>99.99.99-master-20180415-0051</PgoDataPackageVersion>
+-    <MicrosoftNETCoreRuntimeCoreCLRPackageVersion>2.1.0-preview3-26416-01</MicrosoftNETCoreRuntimeCoreCLRPackageVersion>
++    <MicrosoftPrivateCoreFxNETCoreAppPackageVersion>4.5.0-preview3-26416-06</MicrosoftPrivateCoreFxNETCoreAppPackageVersion>
++    <MicrosoftNETCorePlatformsPackageVersion>2.1.0-preview3-26416-06</MicrosoftNETCorePlatformsPackageVersion>
++    <PgoDataPackageVersion>99.99.99-master-20180416-0039</PgoDataPackageVersion>
++    <MicrosoftNETCoreRuntimeCoreCLRPackageVersion>2.1.0-preview3-26416-06</MicrosoftNETCoreRuntimeCoreCLRPackageVersion>
+     <XunitPackageVersion>2.2.0-beta2-build3300</XunitPackageVersion>
+     <XunitConsoleNetcorePackageVersion>1.0.2-prerelease-00177</XunitConsoleNetcorePackageVersion>
+     <XunitPerformanceApiPackageVersion>1.0.0-beta-build0015</XunitPerformanceApiPackageVersion>
+-- 
+2.7.4
+

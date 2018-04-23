@@ -1,0 +1,32 @@
+From b92a05399001ad1fc7a301dcbc73b9389516248c Mon Sep 17 00:00:00 2001
+From: Russ Keldorph <russ.keldorph@microsoft.com>
+Date: Mon, 16 Apr 2018 18:12:47 -0700
+Subject: [PATCH] Move master to 2.2-preview1 (#17589)
+
+---
+ dependencies.props | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/dependencies.props b/dependencies.props
+index e2917b1..0963432 100644
+--- a/dependencies.props
++++ b/dependencies.props
+@@ -12,13 +12,13 @@
+ 
+   <PropertyGroup>
+     <!-- Central place to set the versions of all nuget packages produced in the repo -->
+-    <PackageVersion Condition="'$(PackageVersion)' == ''">2.1.0</PackageVersion>
++    <PackageVersion Condition="'$(PackageVersion)' == ''">2.2.0</PackageVersion>
+ 
+     <!-- Set the boolean below to true to generate packages with stabilized versions -->
+     <StabilizePackageVersion Condition="'$(StabilizePackageVersion)' == ''">false</StabilizePackageVersion>
+     <StableVersion Condition="'$(StabilizePackageVersion)' == 'true' and '$(StableVersion)' == ''">$(PackageVersion)</StableVersion>
+ 
+-    <PreReleaseLabel>preview3</PreReleaseLabel>
++    <PreReleaseLabel>preview1</PreReleaseLabel>
+   </PropertyGroup>
+ 
+   <!-- Source of truth for dependency tooling: the commit hash of the dotnet/versions master branch as of the last auto-upgrade. -->
+-- 
+2.7.4
+

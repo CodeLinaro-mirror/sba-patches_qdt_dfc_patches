@@ -1,0 +1,52 @@
+From 568a1fe9c38342adfcb37d3889c761a1d6f403d9 Mon Sep 17 00:00:00 2001
+From: Bruce Forstall <brucefo@microsoft.com>
+Date: Tue, 17 Apr 2018 22:38:12 -0700
+Subject: [PATCH] Disallow Ubuntu arm32 non-PR jobs in non-master branches
+
+---
+ netci.groovy | 13 +++++--------
+ 1 file changed, 5 insertions(+), 8 deletions(-)
+
+diff --git a/netci.groovy b/netci.groovy
+index 424ecbe..852d152 100755
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -36,7 +36,7 @@ def static getOSGroup(def os) {
+ class Constants {
+ 
+     // We have very limited ARM64 hardware (used for ARM/ARMLB/ARM64 testing). So only allow certain branches to use it.
+-    def static WindowsArm64Branches = [
++    def static LimitedHardwareBranches = [
+                'master']
+ 
+     // Innerloop build OS's
+@@ -993,7 +993,8 @@ def static getDockerImageName(def architecture, def os, def isBuild) {
+ }
+ 
+ 
+-// We have a limited amount of some hardware. For these, scale back the periodic testing we do.
++// We have a limited amount of some hardware. For these, scale back the periodic testing we do,
++// and only allowing using this hardware in some specific branches.
+ def static jobRequiresLimitedHardware(def architecture, def os) {
+     if (((architecture == 'arm64') || (architecture == 'arm') || (architecture == 'armlb')) && (os == 'Windows_NT')) {
+         // These test jobs require ARM64 hardware
+@@ -1074,14 +1075,10 @@ def static getJobName(def configuration, def architecture, def os, def scenario,
+ 
+ def static addNonPRTriggers(def job, def branch, def isPR, def architecture, def os, def configuration, def scenario, def isFlowJob, def isWindowsBuildOnlyJob, def bidailyCrossList) {
+ 
+-    // Limited Windows ARM64 hardware is restricted for non-PR triggers to certain branches.
+-    if (os == 'Windows_NT') {
+-        if ((architecture == 'arm64') || (architecture == 'arm') || (architecture == 'armlb')) {
+-            if (!(branch in Constants.WindowsArm64Branches)) {
++    // Limited hardware is restricted for non-PR triggers to certain branches.
++    if (jobRequiresLimitedHardware(architecture, os) && (!(branch in Constants.LimitedHardwareBranches))) {
+         return
+     }
+-        }
+-    }
+ 
+     if ((architecture == 'arm') && (os != 'Windows_NT') && isGCStressRelatedTesting(scenario)) {
+         // Non-Windows Arm GCStress jobs currently don't get cron or push triggers (until they are functional).
+-- 
+2.7.4
+

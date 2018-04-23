@@ -1,0 +1,81 @@
+From 2ac1fa8f0aeef166070c136d1bed35eae8367706 Mon Sep 17 00:00:00 2001
+From: dotnet bot <dotnet-bot@dotnetfoundation.org>
+Date: Fri, 20 Apr 2018 16:13:31 -0700
+Subject: [PATCH] Update xml comment for {ReadOnly}Memory.Pin method
+ (dotnet/corefx#29137) (#17709)
+
+Signed-off-by: dotnet-bot-corefx-mirror <dotnet-bot@microsoft.com>
+---
+ src/mscorlib/shared/System/Memory.cs         | 15 ++++++++++++++-
+ src/mscorlib/shared/System/ReadOnlyMemory.cs | 15 ++++++++++++++-
+ 2 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/src/mscorlib/shared/System/Memory.cs b/src/mscorlib/shared/System/Memory.cs
+index 98ec23f..c06b1b4 100644
+--- a/src/mscorlib/shared/System/Memory.cs
++++ b/src/mscorlib/shared/System/Memory.cs
+@@ -348,7 +348,19 @@ namespace System
+             }
+             else if (_object is T[] array)
+             {
+-                GCHandle handle = _length < 0 ? default : GCHandle.Alloc(array, GCHandleType.Pinned);
++                // Array is already pre-pinned
++                if (_length < 0)
++                {
++#if FEATURE_PORTABLE_SPAN
++                    void* pointer = Unsafe.Add<T>(Unsafe.AsPointer(ref MemoryMarshal.GetReference<T>(array)), _index);
++#else
++                    void* pointer = Unsafe.Add<T>(Unsafe.AsPointer(ref array.GetRawSzArrayData()), _index);
++#endif // FEATURE_PORTABLE_SPAN
++                    return new MemoryHandle(pointer);
++                }
++                else
++                {
++                    GCHandle handle = GCHandle.Alloc(array, GCHandleType.Pinned);
+ #if FEATURE_PORTABLE_SPAN
+                     void* pointer = Unsafe.Add<T>((void*)handle.AddrOfPinnedObject(), _index);
+ #else
+@@ -356,6 +368,7 @@ namespace System
+ #endif // FEATURE_PORTABLE_SPAN
+                     return new MemoryHandle(pointer, handle);
+                 }
++            }
+             return default;
+         }
+ 
+diff --git a/src/mscorlib/shared/System/ReadOnlyMemory.cs b/src/mscorlib/shared/System/ReadOnlyMemory.cs
+index ae8a7c3..91a3522 100644
+--- a/src/mscorlib/shared/System/ReadOnlyMemory.cs
++++ b/src/mscorlib/shared/System/ReadOnlyMemory.cs
+@@ -260,7 +260,19 @@ namespace System
+             }
+             else if (_object is T[] array)
+             {
+-                GCHandle handle = _length < 0 ? default : GCHandle.Alloc(array, GCHandleType.Pinned);
++                // Array is already pre-pinned
++                if (_length < 0)
++                {
++#if FEATURE_PORTABLE_SPAN
++                    void* pointer = Unsafe.Add<T>(Unsafe.AsPointer(ref MemoryMarshal.GetReference<T>(array)), _index);
++#else
++                    void* pointer = Unsafe.Add<T>(Unsafe.AsPointer(ref array.GetRawSzArrayData()), _index);
++#endif // FEATURE_PORTABLE_SPAN
++                    return new MemoryHandle(pointer);
++                }
++                else
++                {
++                    GCHandle handle = GCHandle.Alloc(array, GCHandleType.Pinned);
+ #if FEATURE_PORTABLE_SPAN
+                     void* pointer = Unsafe.Add<T>((void*)handle.AddrOfPinnedObject(), _index);
+ #else
+@@ -268,6 +280,7 @@ namespace System
+ #endif // FEATURE_PORTABLE_SPAN
+                     return new MemoryHandle(pointer, handle);
+                 }
++            }
+             return default;
+         }
+ 
+-- 
+2.7.4
+

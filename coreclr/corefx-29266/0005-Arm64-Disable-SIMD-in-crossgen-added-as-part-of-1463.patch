@@ -1,0 +1,31 @@
+From 5b2f9a69558bc1a1d99781fba488ba6dd33e43db Mon Sep 17 00:00:00 2001
+From: Debayan Ghosh <debayang.qdt@qualcommdatacenter.com>
+Date: Sun, 15 Apr 2018 10:04:44 +0530
+Subject: [PATCH] [Arm64] Disable SIMD in crossgen (added as part of #14633)
+
+---
+ src/zap/zapper.cpp | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/src/zap/zapper.cpp b/src/zap/zapper.cpp
+index 1b30ceb..683805e 100644
+--- a/src/zap/zapper.cpp
++++ b/src/zap/zapper.cpp
+@@ -1308,14 +1308,6 @@ void Zapper::InitializeCompilerFlags(CORCOMPILE_VERSION_INFO * pVersionInfo)
+ 
+ #endif // _TARGET_X86_
+ 
+-#if defined(_TARGET_ARM64_)
+-    static ConfigDWORD fFeatureSIMD;
+-    if (fFeatureSIMD.val(CLRConfig::EXTERNAL_FeatureSIMD) != 0)
+-    {
+-        m_pOpt->m_compilerFlags.Set(CORJIT_FLAGS::CORJIT_FLAG_FEATURE_SIMD);
+-    }
+-#endif
+-
+     if (   m_pOpt->m_compilerFlags.IsSet(CORJIT_FLAGS::CORJIT_FLAG_DEBUG_INFO)
+         && m_pOpt->m_compilerFlags.IsSet(CORJIT_FLAGS::CORJIT_FLAG_DEBUG_CODE)
+         && m_pOpt->m_compilerFlags.IsSet(CORJIT_FLAGS::CORJIT_FLAG_PROF_ENTERLEAVE))
+-- 
+2.7.4
+

@@ -1,0 +1,26 @@
+From c8ec5afb79bbdff509eb56c34e86a02049962096 Mon Sep 17 00:00:00 2001
+From: Jan Kotas <jkotas@microsoft.com>
+Date: Wed, 18 Apr 2018 20:02:04 -0700
+Subject: [PATCH] Tweak order of interface declarations on string (#17660)
+
+Fixes https://github.com/dotnet/corefx/issues/29158
+---
+ src/mscorlib/shared/System/String.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/mscorlib/shared/System/String.cs b/src/mscorlib/shared/System/String.cs
+index 9d230fe..8c095ab 100644
+--- a/src/mscorlib/shared/System/String.cs
++++ b/src/mscorlib/shared/System/String.cs
+@@ -21,7 +21,7 @@ namespace System
+ 
+     [Serializable]
+     [System.Runtime.CompilerServices.TypeForwardedFrom("mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089")]
+-    public sealed partial class String : IComparable, IEnumerable, IEnumerable<char>, IComparable<String>, IEquatable<String>, IConvertible, ICloneable
++    public sealed partial class String : IComparable, IEnumerable, IConvertible, IEnumerable<char>, IComparable<String>, IEquatable<String>, ICloneable
+     {
+         // String constructors
+         // These are special. The implementation methods for these have a different signature from the
+-- 
+2.7.4
+

@@ -1,0 +1,24 @@
+From 06c03ac57b71f53c49c540820804aad740ff3025 Mon Sep 17 00:00:00 2001
+From: Bruce Forstall <brucefo@microsoft.com>
+Date: Fri, 20 Apr 2018 11:17:38 -0700
+Subject: [PATCH] Add adityamandaleeka to arm64 users
+
+---
+ netci.groovy | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/netci.groovy b/netci.groovy
+index 9f6ce5e..100c5d9 100755
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -1430,6 +1430,7 @@ def static addTriggers(def job, def branch, def isPR, def architecture, def os,
+     }
+ 
+      def arm64Users = [
++        'adityamandaleeka',
+         'AndyAyersMS',
+         'briansull',
+         'BruceForstall',
+-- 
+2.7.4
+

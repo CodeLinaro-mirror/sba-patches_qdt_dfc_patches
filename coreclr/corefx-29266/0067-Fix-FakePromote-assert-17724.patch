@@ -1,0 +1,37 @@
+From aa66c1887069494c1eb8f6465a6cda3f6a1a3d87 Mon Sep 17 00:00:00 2001
+From: Jan Vorlicek <janvorli@microsoft.com>
+Date: Sat, 21 Apr 2018 18:53:08 -0700
+Subject: [PATCH] Fix FakePromote assert (#17724)
+
+This assert was firing when there was a struct with explicit layout and
+two byref fields overlapping each other. The assert was checking that
+the respective location on the stack was not reported yet.
+To fix that, I have changed the assert to fire only if the already
+reported kind of reference was different from the current one. That
+enables overlapping of two byref fields or two ref fields, but not a
+byref and ref fields.
+---
+ src/vm/compile.cpp | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/vm/compile.cpp b/src/vm/compile.cpp
+index 28283b6..de9363c 100644
+--- a/src/vm/compile.cpp
++++ b/src/vm/compile.cpp
+@@ -924,8 +924,11 @@ void FakePromote(PTR_PTR_Object ppObj, ScanContext *pSC, uint32_t dwFlags)
+         MODE_ANY;
+     } CONTRACTL_END;
+ 
+-    _ASSERTE(*ppObj == NULL);
+-    *(CORCOMPILE_GCREFMAP_TOKENS *)ppObj = (dwFlags & GC_CALL_INTERIOR) ? GCREFMAP_INTERIOR : GCREFMAP_REF;
++    CORCOMPILE_GCREFMAP_TOKENS newToken = (dwFlags & GC_CALL_INTERIOR) ? GCREFMAP_INTERIOR : GCREFMAP_REF;
++
++    _ASSERTE((*ppObj == NULL) || (*(CORCOMPILE_GCREFMAP_TOKENS *)ppObj == newToken));
++
++    *(CORCOMPILE_GCREFMAP_TOKENS *)ppObj = newToken;
+ }
+ 
+ //=================================================================================
+-- 
+2.7.4
+

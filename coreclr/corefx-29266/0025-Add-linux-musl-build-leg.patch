@@ -1,0 +1,115 @@
+From ca45f3afdd44744453aeb599375d42ffa220ff71 Mon Sep 17 00:00:00 2001
+From: Wes Haggard <Wes.Haggard@microsoft.com>
+Date: Tue, 17 Apr 2018 13:06:33 -0700
+Subject: [PATCH] Add linux-musl build leg
+
+---
+ buildpipeline/DotNet-CoreClr-Trusted-Linux.json | 11 +++++++----
+ buildpipeline/pipelines.json                    | 15 +++++++++++++++
+ src/.nuget/dir.props                            |  7 +++++++
+ 3 files changed, 29 insertions(+), 4 deletions(-)
+
+diff --git a/buildpipeline/DotNet-CoreClr-Trusted-Linux.json b/buildpipeline/DotNet-CoreClr-Trusted-Linux.json
+index 54065c0..e602157 100644
+--- a/buildpipeline/DotNet-CoreClr-Trusted-Linux.json
++++ b/buildpipeline/DotNet-CoreClr-Trusted-Linux.json
+@@ -179,7 +179,7 @@
+       },
+       "inputs": {
+         "filename": "docker",
+-        "arguments": "run --rm $(DockerCommonRunArgs) ./build-packages.sh -BuildType=$(PB_BuildType) -BuildArch=$(Architecture) $(PB_AdditionalBuildArgs) -- /p:OfficialBuildId=$(OfficialBuildId)",
++        "arguments": "run --rm $(DockerCommonRunArgs) ./build-packages.sh -BuildType=$(PB_BuildType) -BuildArch=$(Architecture) $(PB_AdditionalBuildArgs) -- /p:OutputRID=$(PB_OutputRID) /p:OfficialBuildId=$(OfficialBuildId)",
+         "workingFolder": "",
+         "failOnStandardError": "false"
+       }
+@@ -199,7 +199,7 @@
+       },
+       "inputs": {
+         "filename": "docker",
+-        "arguments": "run --rm $(DockerCommonRunArgs) ./publish-packages.sh -AzureAccount=$(CloudDropAccountName) -AzureToken=$(CloudDropAccessToken) -BuildType=$(PB_BuildType) -BuildArch=$(Platform) -Container=$(PB_ContainerName) -distroRid=$(Rid) -PublishPackages -- /p:RelativePath=$(PB_BlobNamePrefix)$(PB_BuildType)/pkg /p:PublishFlatContainer=$(PublishFlat) /p:OverwriteOnPublish=true",
++        "arguments": "run --rm $(DockerCommonRunArgs) ./publish-packages.sh -AzureAccount=$(CloudDropAccountName) -AzureToken=$(CloudDropAccessToken) -BuildType=$(PB_BuildType) -BuildArch=$(Platform) -Container=$(PB_ContainerName) -PublishPackages -- /p:RelativePath=$(PB_BlobNamePrefix)$(PB_BuildType)/pkg /p:PublishFlatContainer=$(PublishFlat) /p:OverwriteOnPublish=true",
+         "workingFolder": "",
+         "failOnStandardError": "false"
+       }
+@@ -219,7 +219,7 @@
+       },
+       "inputs": {
+         "filename": "docker",
+-        "arguments": "run --rm $(DockerCommonRunArgs) ./publish-packages.sh -AzureAccount=$(CloudDropAccountName) -AzureToken=$(CloudDropAccessToken) -BuildType=$(PB_BuildType) -BuildArch=$(Platform) -Container=$(PB_ContainerName) -distroRid=$(Rid) -PublishSymbols -- /p:RelativePath=$(PB_BlobNamePrefix)$(PB_BuildType)/symbolpkg /p:OverwriteOnPublish=true",
++        "arguments": "run --rm $(DockerCommonRunArgs) ./publish-packages.sh -AzureAccount=$(CloudDropAccountName) -AzureToken=$(CloudDropAccessToken) -BuildType=$(PB_BuildType) -BuildArch=$(Platform) -Container=$(PB_ContainerName) -PublishSymbols -- /p:RelativePath=$(PB_BlobNamePrefix)$(PB_BuildType)/symbolpkg /p:OverwriteOnPublish=true",
+         "workingFolder": "",
+         "failOnStandardError": "false"
+       }
+@@ -239,7 +239,7 @@
+       },
+       "inputs": {
+         "filename": "docker",
+-        "arguments": "run --rm $(DockerCommonRunArgs) ./publish-packages.sh -AzureAccount=$(CloudDropAccountName) -AzureToken=$(CloudDropAccessToken) -BuildType=$(PB_BuildType) -BuildArch=$(Platform) -Container=$(PB_ContainerName) -distroRid=$(Rid) -PublishTestNativeBins -- /p:RelativePath=$(PB_BlobNamePrefix)$(PB_BuildType)/TestNativeBins/$(Rid)-$(Architecture) /p:OverwriteOnPublish=true",
++        "arguments": "run --rm $(DockerCommonRunArgs) ./publish-packages.sh -AzureAccount=$(CloudDropAccountName) -AzureToken=$(CloudDropAccessToken) -BuildType=$(PB_BuildType) -BuildArch=$(Platform) -Container=$(PB_ContainerName) -PublishTestNativeBins -- /p:RelativePath=$(PB_BlobNamePrefix)$(PB_BuildType)/TestNativeBins/$(Rid)-$(Architecture) /p:OverwriteOnPublish=true",
+         "workingFolder": "",
+         "failOnStandardError": "false"
+       }
+@@ -497,6 +497,9 @@
+     },
+     "VsoRepositoryName": {
+       "value": "DotNet-CoreCLR-Trusted"
++    },
++    "PB_OutputRID": {
++      "value": ""
+     }
+   },
+   "demands": [
+diff --git a/buildpipeline/pipelines.json b/buildpipeline/pipelines.json
+index 49e3763..ebf36e5 100644
+--- a/buildpipeline/pipelines.json
++++ b/buildpipeline/pipelines.json
+@@ -57,6 +57,21 @@
+           }
+         },
+         {
++          "Name": "DotNet-CoreClr-Trusted-Linux",
++          "Parameters": {
++            "DockerTag": "alpine-3.6-3148f11-20171119021156",
++            "Rid": "linux-musl",
++            "PB_OutputRID": "linux-musl",
++            "PB_AdditionalBuildArgs": "-portablebuild=false"
++          },
++          "ReportingParameters": {
++            "OperatingSystem": "Linux-musl",
++            "Type": "build/product/",
++            "Architecture": "x64",
++            "PB_BuildType": null
++          }
++        },
++        {
+           "Name": "DotNet-CoreClr-Trusted-Mac",
+           "Parameters": {
+             "Rid": "osx"
+diff --git a/src/.nuget/dir.props b/src/.nuget/dir.props
+index 224c6bf..253adeb 100644
+--- a/src/.nuget/dir.props
++++ b/src/.nuget/dir.props
+@@ -65,6 +65,12 @@
+ 
+   <Choose>
+     <When Condition="'$(PackageRID)' != ''" />
++    <When Condition="'$(OutputRID)' != ''">
++      <PropertyGroup>
++        <!-- If OutputRID is explicitly set use that as the PackageRID -->
++        <PackageRID>$(OutputRID)</PackageRID>
++      </PropertyGroup>
++    </When>
+     <When Condition="'$(_runtimeOSFamily)' == 'win'">
+       <PropertyGroup>
+         <!-- Note: Windows builds are always portable (-PortableBuild=false is ignored) -->
+@@ -127,6 +133,7 @@
+ 
+   <ItemGroup Condition="$(SupportedPackageOSGroups.Contains(';Linux;'))">
+     <OfficialBuildRID Include="linux-x64" />
++    <OfficialBuildRID Include="linux-musl-x64" />
+     <OfficialBuildRID Include="rhel.6-x64" />
+     <OfficialBuildRID Include="alpine.3.6-x64" />
+     <OfficialBuildRID Include="linux-arm">
+-- 
+2.7.4
+
