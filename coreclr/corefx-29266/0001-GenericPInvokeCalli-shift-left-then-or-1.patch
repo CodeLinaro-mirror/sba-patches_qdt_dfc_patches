@@ -1,0 +1,137 @@
+From 33bf9f82d189c3d0180619bcecdeff9330a778f2 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Mon, 23 Apr 2018 11:02:59 -0400
+Subject: [PATCH] GenericPInvokeCalli shift left then or 1
+
+When _WIN64 is defined vm relies on the secret arg being
+shifted left and orred with #1.
+
+Revert part of changes from #17659 to fix dotnet/corefx#29266
+
+Fix arm64 to match amd64
+
+Simplify dllimport.cpp
+---
+ src/vm/amd64/PInvokeStubs.asm |  8 ++++++++
+ src/vm/amd64/pinvokestubs.S   |  8 ++++++++
+ src/vm/arm64/PInvokeStubs.asm |  9 +++++++++
+ src/vm/arm64/pinvokestubs.S   | 14 ++++++++++++--
+ src/vm/dllimport.cpp          |  5 +++++
+ 5 files changed, 42 insertions(+), 2 deletions(-)
+
+diff --git a/src/vm/amd64/PInvokeStubs.asm b/src/vm/amd64/PInvokeStubs.asm
+index 7255fa2..82e33ac 100644
+--- a/src/vm/amd64/PInvokeStubs.asm
++++ b/src/vm/amd64/PInvokeStubs.asm
+@@ -32,6 +32,14 @@ LEAF_ENTRY GenericPInvokeCalliHelper, _TEXT
+         jz              GenericPInvokeCalliGenILStub
+ 
+         ;
++        ; We need to distinguish between a MethodDesc* and an unmanaged target.
++        ; The way we do this is to shift the managed target to the left by one bit and then set the
++        ; least significant bit to 1.  This works because MethodDesc* are always 8-byte aligned.
++        ;
++        shl             PINVOKE_CALLI_TARGET_REGISTER, 1
++        or              PINVOKE_CALLI_TARGET_REGISTER, 1
++
++        ;
+         ; jump to existing IL stub
+         ;
+         jmp             rax
+diff --git a/src/vm/amd64/pinvokestubs.S b/src/vm/amd64/pinvokestubs.S
+index dad668a..1952164 100644
+--- a/src/vm/amd64/pinvokestubs.S
++++ b/src/vm/amd64/pinvokestubs.S
+@@ -25,6 +25,14 @@ LEAF_ENTRY GenericPInvokeCalliHelper, _TEXT
+         jz              C_FUNC(GenericPInvokeCalliGenILStub)
+ 
+         //
++        // We need to distinguish between a MethodDesc* and an unmanaged target.
++        // The way we do this is to shift the managed target to the left by one bit and then set the
++        // least significant bit to 1.  This works because MethodDesc* are always 8-byte aligned.
++        //
++        shl             PINVOKE_CALLI_TARGET_REGISTER, 1
++        or              PINVOKE_CALLI_TARGET_REGISTER, 1
++
++        //
+         // jump to existing IL stub
+         //
+         jmp             rax
+diff --git a/src/vm/arm64/PInvokeStubs.asm b/src/vm/arm64/PInvokeStubs.asm
+index e21151e..69d8a91 100644
+--- a/src/vm/arm64/PInvokeStubs.asm
++++ b/src/vm/arm64/PInvokeStubs.asm
+@@ -58,6 +58,15 @@ __PInvokeGenStubFuncName SETS "$__PInvokeGenStubFuncName":CC:"_RetBuffArg"
+         ; if null goto stub generation
+         cbz                 x9, %0
+ 
++        IF "$FuncPrefix" == "GenericPInvokeCalli"
++            ;
++            ; We need to distinguish between a MethodDesc* and an unmanaged target.
++            ; The way we do this is to shift the managed target to the left by one bit and then set the
++            ; least significant bit to 1.  This works because MethodDesc* are always 8-byte aligned.
++            ;
++            lsl             x9, x9, #1
++            orr             x9, x9, #1
++        ENDIF
+ 
+         EPILOG_BRANCH_REG   x9 
+ 
+diff --git a/src/vm/arm64/pinvokestubs.S b/src/vm/arm64/pinvokestubs.S
+index f13d2da..223e824 100644
+--- a/src/vm/arm64/pinvokestubs.S
++++ b/src/vm/arm64/pinvokestubs.S
+@@ -21,7 +21,7 @@
+ // $VASigCookieReg : register which contains the VASigCookie
+ // $SaveFPArgs : "Yes" or "No" . For varidic functions FP Args are not present in FP regs 
+ //                        So need not save FP Args registers for vararg Pinvoke
+-.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs
++.macro PINVOKE_STUB __PInvokeStubFuncName,__PInvokeGenStubFuncName,__PInvokeStubWorkerName,VASigCookieReg,HiddenArg,SaveFPArgs,ShiftLeftAndOrSecret
+ 
+ 
+         NESTED_ENTRY \__PInvokeStubFuncName, _TEXT, NoHandler
+@@ -32,6 +32,16 @@
+         // if null goto stub generation
+         cbz                 x9, LOCAL_LABEL(\__PInvokeStubFuncName\()_0)
+ 
++        .if (\ShiftLeftAndOrSecret == 1)
++            //
++            // We need to distinguish between a MethodDesc* and an unmanaged target.
++            // The way we do this is to shift the managed target to the left by one bit and then set the
++            // least significant bit to 1.  This works because MethodDesc* are always 8-byte aligned.
++            //
++            lsl             x9, x9, #1
++            orr             x9, x9, #1
++        .endif
++
+         EPILOG_BRANCH_REG   x9 
+ 
+ LOCAL_LABEL(\__PInvokeStubFuncName\()_0):
+@@ -97,7 +107,7 @@ PINVOKE_STUB VarargPInvokeStub, VarargPInvokeGenILStub, VarargPInvokeStubWorker,
+ // x15 = VASigCookie*
+ // x12 = Unmanaged target
+ //
+-PINVOKE_STUB GenericPInvokeCalliHelper, GenericPInvokeCalliGenILStub, GenericPInvokeCalliStubWorker, x15, x12, 1
++PINVOKE_STUB GenericPInvokeCalliHelper, GenericPInvokeCalliGenILStub, GenericPInvokeCalliStubWorker, x15, x12, 1, 1
+ 
+ // ------------------------------------------------------------------
+ // VarargPInvokeStub_RetBuffArg & VarargPInvokeGenILStub_RetBuffArg
+diff --git a/src/vm/dllimport.cpp b/src/vm/dllimport.cpp
+index c0f7d1f..7636a90 100644
+--- a/src/vm/dllimport.cpp
++++ b/src/vm/dllimport.cpp
+@@ -2256,6 +2256,11 @@ void NDirectStubLinker::DoNDirect(ILCodeStream *pcsEmit, DWORD dwStubFlags, Meth
+                 // for managed-to-unmanaged CALLI that requires marshaling, the target is passed
+                 // as the secret argument to the stub by GenericPInvokeCalliHelper (asmhelpers.asm)
+                 EmitLoadStubContext(pcsEmit, dwStubFlags);
++#if defined(_TARGET_AMD64_) || defined(_TARGET_ARM64_)
++                // the secret arg has been shifted to left and ORed with 1 (see code:GenericPInvokeCalliHelper)
++                pcsEmit->EmitLDC(1);
++                pcsEmit->EmitSHR_UN();
++#endif
+             }
+             else
+ #ifdef FEATURE_COMINTEROP
+-- 
+2.7.4
+
