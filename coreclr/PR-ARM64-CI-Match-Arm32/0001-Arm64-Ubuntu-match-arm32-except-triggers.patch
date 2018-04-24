@@ -1,15 +1,15 @@
-From 9a063585ed854dc74f74b1344735eefce85ff2c8 Mon Sep 17 00:00:00 2001
+From 9292d9b2a988c26eeb9335a3ef851c9d266cf405 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 24 Apr 2018 17:47:35 -0400
 Subject: [PATCH] [Arm64/Ubuntu] match arm32 except triggers
 
 ---
- netci.groovy                      | 69 ++++++++++++++++++---------------------
- tests/scripts/run-corefx-tests.py | 29 +++-------------
- 2 files changed, 37 insertions(+), 61 deletions(-)
+ netci.groovy                      | 74 +++++++++++++++++++--------------------
+ tests/scripts/run-corefx-tests.py | 29 +++------------
+ 2 files changed, 42 insertions(+), 61 deletions(-)
 
 diff --git a/netci.groovy b/netci.groovy
-index 0e78449..d049d5f 100755
+index 0e78449..21b0486 100755
 --- a/netci.groovy
 +++ b/netci.groovy
 @@ -323,14 +323,6 @@ class Constants {
@@ -123,16 +123,28 @@ index 0e78449..d049d5f 100755
                  case 'arm':
                      // Non-Windows ARM cross builds on hardware run on Ubuntu only
                      assert (os == 'Ubuntu')
-@@ -2486,7 +2486,7 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2479,6 +2479,11 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+                     // Add some useful information to the log file. Ignore return codes.
+                     buildCommands += "uname -a || true"
+ 
++                    def additionalOpts = ""
++                    if (architecture == 'arm') {
++                        additionalOpts = "-e CAC_ROOTFS_DIR=/crossrootfs/x86"
++                    }
++
+                     // Cross build the Ubuntu/arm product using docker with a docker image that contains the correct
+                     // Ubuntu cross-compilation toolset (running on a Ubuntu x64 host).
+                     // For CoreFX testing, we only need the product build; we don't need to generate the layouts. The product
+@@ -2486,7 +2491,7 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                      // ZIP up the generated CoreFX runtime and tests.
  
                      def dockerImage = getDockerImageName(architecture, os, true)
 -                    def dockerCmd = "docker run -i --rm -v \${WORKSPACE}:\${WORKSPACE} -w \${WORKSPACE} -e ROOTFS_DIR=/crossrootfs/arm -e CAC_ROOTFS_DIR=/crossrootfs/x86 ${dockerImage} "
-+                    def dockerCmd = "docker run -i --rm -v \${WORKSPACE}:\${WORKSPACE} -w \${WORKSPACE} -e ROOTFS_DIR=/crossrootfs/${architecture} -e CAC_ROOTFS_DIR=/crossrootfs/x86 ${dockerImage} "
++                    def dockerCmd = "docker run -i --rm -v \${WORKSPACE}:\${WORKSPACE} -w \${WORKSPACE} -e ROOTFS_DIR=/crossrootfs/${architecture} ${additionalOpts} ${dockerImage} "
  
                      buildCommands += "${dockerCmd}\${WORKSPACE}/build.sh ${lowerConfiguration} ${architecture} cross crosscomponent"
  
-@@ -2528,8 +2528,8 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2528,8 +2533,8 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                          //     used by runtest.sh as the "--testNativeBinDir" argument.
  
                          // These commands are assumed to be run from the root of the workspace.
@@ -143,7 +155,7 @@ index 0e78449..d049d5f 100755
  
                          Utilities.addArchival(newJob, "coreroot.${lowerConfiguration}.zip,testnativebin.${lowerConfiguration}.zip", "")
                      }
-@@ -3095,7 +3095,7 @@ def static CreateWindowsArmTestJob(def dslFactory, def project, def architecture
+@@ -3095,7 +3100,7 @@ def static CreateWindowsArmTestJob(def dslFactory, def project, def architecture
  // Returns the newly created job.
  def static CreateOtherTestJob(def dslFactory, def project, def branch, def architecture, def os, def configuration, def scenario, def isPR, def inputCoreCLRBuildName, def inputTestsBuildName)
  {
@@ -152,7 +164,7 @@ index 0e78449..d049d5f 100755
      def doCoreFxTesting = isCoreFxScenario(scenario)
  
      def workspaceRelativeFxRootLinux = "_/fx" // only used for CoreFX testing
-@@ -3241,12 +3241,7 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
+@@ -3241,12 +3246,7 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
                  shell("uname -a || true")
              }
  
@@ -166,7 +178,7 @@ index 0e78449..d049d5f 100755
                  shell("mkdir ./bin/CoreFxNative")
  
                  def fxBranch = getFxBranch(branch)
-@@ -3282,8 +3277,8 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
+@@ -3282,8 +3282,8 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
              if (!doCoreFxTesting) {
                  if (isUbuntuArmJob) {
                      def lowerConfiguration = configuration.toLowerCase()
@@ -177,7 +189,7 @@ index 0e78449..d049d5f 100755
                  }
                  else {
                      shell("./build-test.sh ${architecture} ${configuration} generatelayoutonly")
-@@ -3518,7 +3513,7 @@ def static shouldGenerateFlowJob(def scenario, def isPR, def architecture, def c
+@@ -3518,7 +3518,7 @@ def static shouldGenerateFlowJob(def scenario, def isPR, def architecture, def c
      else {
          // Non-Windows
          if (architecture == 'arm64') {
