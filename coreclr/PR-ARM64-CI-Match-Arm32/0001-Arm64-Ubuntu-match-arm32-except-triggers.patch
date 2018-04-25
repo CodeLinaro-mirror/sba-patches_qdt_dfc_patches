@@ -1,4 +1,4 @@
-From fb6f93e9ecf42f387c778f1cf009eccdf6c03889 Mon Sep 17 00:00:00 2001
+From 4090995a0e665d72a93faa35ce50158fcabb7ee7 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 24 Apr 2018 17:47:35 -0400
 Subject: [PATCH] [Arm64/Ubuntu] match arm32 except triggers
