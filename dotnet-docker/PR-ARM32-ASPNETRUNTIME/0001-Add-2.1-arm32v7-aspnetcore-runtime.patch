@@ -1,16 +1,16 @@
-From 90eb9666ac11ab3b96f0a7984d389a288aae4c94 Mon Sep 17 00:00:00 2001
+From b36abf2704fdef4ea030acdb8e009605eba227de Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 13:21:41 -0400
 Subject: [PATCH] Add 2.1 arm32v7 aspnetcore-runtime
 
 ---
- 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile   | 18 ++++++++++++++++++
- .../stretch-slim/arm32v7/Dockerfile                | 17 +++++++++++++++++
+ 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile   | 18 +++++++++++++++++
+ .../stretch-slim/arm32v7/Dockerfile                | 17 ++++++++++++++++
  README.md                                          |  2 ++
- manifest.json                                      | 22 ++++++++++++++++++++++
+ manifest.json                                      | 23 ++++++++++++++++++++++
  scripts/TagsDocumentationTemplate.md               |  2 ++
  test/Microsoft.DotNet.Docker.Tests/ImageTests.cs   |  2 ++
- 6 files changed, 63 insertions(+)
+ 6 files changed, 64 insertions(+)
  create mode 100644 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
  create mode 100644 2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 
@@ -75,13 +75,14 @@ index 80e81fc..de8228b 100644
  - [`2.1.0-rc1-runtime-bionic-arm32v7`, `2.1-runtime-bionic-arm32v7` (*2.1/runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/arm32v7/Dockerfile)
  - [`2.1.0-rc1-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-rc1-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
 diff --git a/manifest.json b/manifest.json
-index 8daff26..c28ae2c 100644
+index 8daff26..917b2e4 100644
 --- a/manifest.json
 +++ b/manifest.json
-@@ -398,6 +398,15 @@
+@@ -398,6 +398,16 @@
                }
              },
              {
++              "architecture": "arm",
 +              "dockerfile": "2.1/aspnetcore-runtime/stretch-slim/arm32v7",
 +              "os": "linux",
 +              "tags": {
@@ -94,26 +95,26 @@ index 8daff26..c28ae2c 100644
                "dockerfile": "2.1/aspnetcore-runtime/nanoserver-sac2016/amd64",
                "os": "windows",
                "tags": {
-@@ -580,6 +589,19 @@
-         {
+@@ -581,6 +591,19 @@
            "platforms": [
              {
+               "architecture": "arm",
 +              "dockerfile": "2.1/aspnetcore-runtime/bionic/arm32v7",
 +              "os": "linux",
 +              "tags": {
 +                "2.1.0-rc1-aspnetcore-runtime-bionic-arm32v7": {},
 +                "2.1-aspnetcore-runtime-bionic-arm32v7": {}
-+              },
-+              "variant": "armv7"
++              }
 +            }
 +          ]
 +        },
 +        {
 +          "platforms": [
 +            {
-               "architecture": "arm",
++              "architecture": "arm",
                "dockerfile": "2.1/runtime/bionic/arm32v7",
                "os": "linux",
+               "tags": {
 diff --git a/scripts/TagsDocumentationTemplate.md b/scripts/TagsDocumentationTemplate.md
 index e41df8d..bc6fdda 100644
 --- a/scripts/TagsDocumentationTemplate.md
