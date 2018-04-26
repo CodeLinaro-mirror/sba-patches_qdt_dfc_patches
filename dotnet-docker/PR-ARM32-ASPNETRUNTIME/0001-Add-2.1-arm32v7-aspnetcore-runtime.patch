@@ -1,4 +1,4 @@
-From c1947da6d0b19536f58ccb82f04f0e2cdd80de9e Mon Sep 17 00:00:00 2001
+From 90eb9666ac11ab3b96f0a7984d389a288aae4c94 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 13:21:41 -0400
 Subject: [PATCH] Add 2.1 arm32v7 aspnetcore-runtime
@@ -16,11 +16,11 @@ Subject: [PATCH] Add 2.1 arm32v7 aspnetcore-runtime
 
 diff --git a/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
 new file mode 100644
-index 0000000..f98bee1
+index 0000000..d23be86
 --- /dev/null
 +++ b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
 @@ -0,0 +1,18 @@
-+FROM microsoft/dotnet:2.1-runtime-deps-bionic-arm32v7
++FROM microsoft/dotnet-nightly:2.1-runtime-deps-bionic-arm32v7
 +
 +RUN apt-get update \
 +    && apt-get install -y --no-install-recommends \
@@ -40,11 +40,11 @@ index 0000000..f98bee1
 +
 diff --git a/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 new file mode 100644
-index 0000000..cb84afb
+index 0000000..26c2d7b
 --- /dev/null
 +++ b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 @@ -0,0 +1,17 @@
-+FROM microsoft/dotnet:2.1-runtime-deps-stretch-slim-arm32v7
++FROM microsoft/dotnet-nightly:2.1-runtime-deps-stretch-slim-arm32v7
 +
 +RUN apt-get update \
 +    && apt-get install -y --no-install-recommends \
