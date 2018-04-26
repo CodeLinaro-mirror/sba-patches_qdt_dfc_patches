@@ -1,0 +1,288 @@
+From 6e1d6a2183ca23a5245baba2d2592bc7102ada3f Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 26 Apr 2018 17:31:13 -0400
+Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
+
+---
+ 2.1/runtime-deps/bionic/arm64v8/Dockerfile       | 21 +++++++++++
+ 2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile | 21 +++++++++++
+ 2.1/runtime/bionic/arm64v8/Dockerfile            | 17 +++++++++
+ 2.1/runtime/stretch-slim/arm64v8/Dockerfile      | 17 +++++++++
+ README.md                                        |  9 +++++
+ manifest.json                                    | 48 ++++++++++++++++++++++++
+ scripts/TagsDocumentationTemplate.md             |  8 ++++
+ test/Microsoft.DotNet.Docker.Tests/ImageData.cs  |  1 +
+ test/Microsoft.DotNet.Docker.Tests/ImageTests.cs | 11 ++++++
+ 9 files changed, 153 insertions(+)
+ create mode 100644 2.1/runtime-deps/bionic/arm64v8/Dockerfile
+ create mode 100644 2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile
+ create mode 100644 2.1/runtime/bionic/arm64v8/Dockerfile
+ create mode 100644 2.1/runtime/stretch-slim/arm64v8/Dockerfile
+
+diff --git a/2.1/runtime-deps/bionic/arm64v8/Dockerfile b/2.1/runtime-deps/bionic/arm64v8/Dockerfile
+new file mode 100644
+index 0000000..fe99215
+--- /dev/null
++++ b/2.1/runtime-deps/bionic/arm64v8/Dockerfile
+@@ -0,0 +1,21 @@
++FROM arm64v8/ubuntu:bionic
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends \
++        ca-certificates \
++        \
++# .NET Core dependencies
++        libc6 \
++        libgcc1 \
++        libgssapi-krb5-2 \
++        libicu60 \
++        liblttng-ust0 \
++        libssl1.0.0 \
++        libstdc++6 \
++        zlib1g \
++    && rm -rf /var/lib/apt/lists/*
++
++# Configure Kestrel web server to bind to port 80 when present
++ENV ASPNETCORE_URLS=http://+:80 \
++    # Enable detection of running in a container
++    DOTNET_RUNNING_IN_CONTAINER=true
+diff --git a/2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile b/2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile
+new file mode 100644
+index 0000000..fc8a6ea
+--- /dev/null
++++ b/2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile
+@@ -0,0 +1,21 @@
++FROM arm64v8/debian:stretch-slim
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends \
++        ca-certificates \
++        \
++# .NET Core dependencies
++        libc6 \
++        libgcc1 \
++        libgssapi-krb5-2 \
++        libicu57 \
++        liblttng-ust0 \
++        libssl1.0.2 \
++        libstdc++6 \
++        zlib1g \
++    && rm -rf /var/lib/apt/lists/*
++
++# Configure Kestrel web server to bind to port 80 when present
++ENV ASPNETCORE_URLS=http://+:80 \
++    # Enable detection of running in a container
++    DOTNET_RUNNING_IN_CONTAINER=true
+diff --git a/2.1/runtime/bionic/arm64v8/Dockerfile b/2.1/runtime/bionic/arm64v8/Dockerfile
+new file mode 100644
+index 0000000..3384f7b
+--- /dev/null
++++ b/2.1/runtime/bionic/arm64v8/Dockerfile
+@@ -0,0 +1,17 @@
++FROM microsoft/dotnet-nightly:2.1-runtime-deps-bionic-arm64v8
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends \
++        curl \
++    && rm -rf /var/lib/apt/lists/*
++
++# Install .NET Core
++ENV DOTNET_VERSION 2.1.0-rc1-26424-03
++
++RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-arm64.tar.gz \
++    && dotnet_sha512='745f1a91d55e0733968de042890acc5308160291b567ecf7c9293a304571fb58bcd1ce9239661b67a866b476d658ac6104611aaf47431358b0c1a773efbe4e6a' \
++    && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
++    && mkdir -p /usr/share/dotnet \
++    && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
++    && rm dotnet.tar.gz \
++    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
+diff --git a/2.1/runtime/stretch-slim/arm64v8/Dockerfile b/2.1/runtime/stretch-slim/arm64v8/Dockerfile
+new file mode 100644
+index 0000000..b84e110
+--- /dev/null
++++ b/2.1/runtime/stretch-slim/arm64v8/Dockerfile
+@@ -0,0 +1,17 @@
++FROM microsoft/dotnet-nightly:2.1-runtime-deps-stretch-slim-arm32v7
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends \
++        curl \
++    && rm -rf /var/lib/apt/lists/*
++
++# Install .NET Core
++ENV DOTNET_VERSION 2.1.0-rc1-26424-03
++
++RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-arm.tar.gz \
++    && dotnet_sha512='de200133b45023002844f42ae9ae99c8481beabb2f8c9a4d0d3b7a1a79fa9bb3e5102b487296ab8102519c3e9111299d32e5e2525917482366c04ef5a11794fc' \
++    && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
++    && mkdir -p /usr/share/dotnet \
++    && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
++    && rm dotnet.tar.gz \
++    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
+diff --git a/README.md b/README.md
+index 80e81fc..9760c3c 100644
+--- a/README.md
++++ b/README.md
+@@ -100,6 +100,15 @@ After the application starts, navigate to `http://localhost:8000` in your web br
+ - [`2.1.0-rc1-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-rc1-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
+ - [`2.1.0-rc1-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
+ 
++# Linux arm64 tags
++
++**.NET Core 2.1 RC1 tags**
++
++- [`2.1.0-rc1-runtime-stretch-slim-arm64v8`, `2.1-runtime-stretch-slim-arm64v8`, `2.1.0-rc1-runtime`, `2.1-runtime` (*2.1/runtime/stretch-slim/arm64v8/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/stretch-slim/arm64v8/Dockerfile)
++- [`2.1.0-rc1-runtime-bionic-arm64v8`, `2.1-runtime-bionic-arm64v8` (*2.1/runtime/bionic/arm64v8/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/arm64v8/Dockerfile)
++- [`2.1.0-rc1-runtime-deps-stretch-slim-arm64v8`, `2.1-runtime-deps-stretch-slim-arm64v8`, `2.1.0-rc1-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm64v8/Dockerfile)
++- [`2.1.0-rc1-runtime-deps-bionic-arm64v8`, `2.1-runtime-deps-bionic-arm64v8` (*2.1/runtime-deps/bionic/arm64v8/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/arm64v8/Dockerfile)
++
+ For more information about these images and their history, please see [the relevant Dockerfile](https://github.com/dotnet/dotnet-docker/search?utf8=%E2%9C%93&q=FROM&type=Code). These images are updated via [pull requests to the `dotnet/dotnet-docker` GitHub repo](https://github.com/dotnet/dotnet-docker/pulls?utf8=%E2%9C%93&q=).
+ 
+ ## What is .NET Core?
+diff --git a/manifest.json b/manifest.json
+index 8daff26..755c2b4 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -337,6 +337,16 @@
+                 "2.1-runtime-deps-stretch-slim-arm32v7": {}
+               },
+               "variant": "armv7"
++            },
++            {
++              "architecture": "arm64",
++              "dockerfile": "2.1/runtime-deps/stretch-slim/arm64v8",
++              "os": "linux",
++              "tags": {
++                "2.1.0-rc1-runtime-deps-stretch-slim-arm64v8": {},
++                "2.1-runtime-deps-stretch-slim-arm64v8": {}
++              },
++              "variant": "arm64"
+             }
+           ]
+         },
+@@ -365,6 +375,16 @@
+               "variant": "armv7"
+             },
+             {
++              "architecture": "arm64",
++              "dockerfile": "2.1/runtime/stretch-slim/arm64v8",
++              "os": "linux",
++              "tags": {
++                "2.1.0-rc1-runtime-stretch-slim-arm64v8": {},
++                "2.1-runtime-stretch-slim-arm64v8": {}
++              },
++              "variant": "arm64"
++            },
++            {
+               "dockerfile": "2.1/runtime/nanoserver-sac2016/amd64",
+               "os": "windows",
+               "tags": {
+@@ -580,6 +600,20 @@
+         {
+           "platforms": [
+             {
++              "architecture": "arm64",
++              "dockerfile": "2.1/runtime-deps/bionic/arm64v8",
++              "os": "linux",
++              "tags": {
++                "2.1.0-rc1-runtime-deps-bionic-arm64v8": {},
++                "2.1-runtime-deps-bionic-arm64v8": {}
++              },
++              "variant": "arm64"
++            }
++          ]
++        },
++        {
++          "platforms": [
++            {
+               "architecture": "arm",
+               "dockerfile": "2.1/runtime/bionic/arm32v7",
+               "os": "linux",
+@@ -594,6 +628,20 @@
+         {
+           "platforms": [
+             {
++              "architecture": "arm64",
++              "dockerfile": "2.1/runtime/bionic/arm64v8",
++              "os": "linux",
++              "tags": {
++                "2.1.0-rc1-runtime-bionic-arm64v8": {},
++                "2.1-runtime-bionic-arm64v8": {}
++              },
++              "variant": "arm64"
++            }
++          ]
++        },
++        {
++          "platforms": [
++            {
+               "architecture": "arm",
+               "dockerfile": "2.1/sdk/bionic/arm32v7",
+               "os": "linux",
+diff --git a/scripts/TagsDocumentationTemplate.md b/scripts/TagsDocumentationTemplate.md
+index e41df8d..592fecd 100644
+--- a/scripts/TagsDocumentationTemplate.md
++++ b/scripts/TagsDocumentationTemplate.md
+@@ -65,3 +65,11 @@ $(TagDoc:2.1.0-rc1-runtime-bionic-arm32v7)
+ $(TagDoc:2.1.0-rc1-runtime-deps-stretch-slim-arm32v7)
+ $(TagDoc:2.1.0-rc1-runtime-deps-bionic-arm32v7)
+ 
++# Linux arm64 tags
++
++**.NET Core 2.1 RC1 tags**
++
++$(TagDoc:2.1.0-rc1-runtime-stretch-slim-arm64v8)
++$(TagDoc:2.1.0-rc1-runtime-bionic-arm64v8)
++$(TagDoc:2.1.0-rc1-runtime-deps-stretch-slim-arm64v8)
++$(TagDoc:2.1.0-rc1-runtime-deps-bionic-arm64v8)
+diff --git a/test/Microsoft.DotNet.Docker.Tests/ImageData.cs b/test/Microsoft.DotNet.Docker.Tests/ImageData.cs
+index e03c447..c574359 100644
+--- a/test/Microsoft.DotNet.Docker.Tests/ImageData.cs
++++ b/test/Microsoft.DotNet.Docker.Tests/ImageData.cs
+@@ -20,6 +20,7 @@ namespace Microsoft.DotNet.Docker.Tests
+         public bool IsWeb { get; set; }
+         public bool IsAlpine { get => String.Equals(OS.Alpine, OsVariant, StringComparison.OrdinalIgnoreCase); }
+         public bool IsArm { get => String.Equals("arm", Architecture, StringComparison.OrdinalIgnoreCase); }
++        public bool IsArm64 { get => String.Equals("arm64", Architecture, StringComparison.OrdinalIgnoreCase); }
+         public string OsVariant { get; set; }
+         public string PlatformOS { get; set; }
+ 
+diff --git a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
+index cb86b5f..41ac72b 100644
+--- a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
++++ b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
+@@ -35,6 +35,8 @@ namespace Microsoft.DotNet.Docker.Tests
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.Alpine },
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.StretchSlim, SdkOsVariant = OS.Stretch, Architecture = "arm" },
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, Architecture = "arm" },
++            new ImageData { DotNetVersion = "2.1", OsVariant = OS.StretchSlim, HasNoSdk = true, Architecture = "arm64" },
++            new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, HasNoSdk = true, Architecture = "arm64" },
+             new ImageData { DotNetVersion = "2.1", IsWeb = true },
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, IsWeb = true },
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.Alpine, IsWeb = true },
+@@ -369,6 +371,11 @@ namespace Microsoft.DotNet.Docker.Tests
+                 imageName += $"-arm32v7";
+             }
+ 
++            if (imageData.IsArm64)
++            {
++                imageName += $"-arm64v8";
++            }
++
+             Assert.True(DockerHelper.ImageExists(imageName), $"`{imageName}` could not be found on disk.");
+ 
+             return imageName;
+@@ -400,6 +407,10 @@ namespace Microsoft.DotNet.Docker.Tests
+             {
+                 rid = "linux-arm";
+             }
++            else if (imageData.IsArm64)
++            {
++                rid = "linux-arm64";
++            }
+             else if (imageData.IsAlpine)
+             {
+                 rid = "alpine.3.7-x64";
+-- 
+2.7.4
+
