@@ -1,19 +1,22 @@
-From a17f6916d01c2c986988c758cbea69227b5a59b8 Mon Sep 17 00:00:00 2001
+From c1947da6d0b19536f58ccb82f04f0e2cdd80de9e Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 13:21:41 -0400
 Subject: [PATCH] Add 2.1 arm32v7 aspnetcore-runtime
 
 ---
- 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile       | 18 ++++++++++++++++++
- 2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile | 17 +++++++++++++++++
- README.md                                              |  5 +++++
- 3 files changed, 40 insertions(+)
+ 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile   | 18 ++++++++++++++++++
+ .../stretch-slim/arm32v7/Dockerfile                | 17 +++++++++++++++++
+ README.md                                          |  2 ++
+ manifest.json                                      | 22 ++++++++++++++++++++++
+ scripts/TagsDocumentationTemplate.md               |  2 ++
+ test/Microsoft.DotNet.Docker.Tests/ImageTests.cs   |  2 ++
+ 6 files changed, 63 insertions(+)
  create mode 100644 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
  create mode 100644 2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 
 diff --git a/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
 new file mode 100644
-index 0000000..c8bd66b
+index 0000000..f98bee1
 --- /dev/null
 +++ b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
 @@ -0,0 +1,18 @@
@@ -24,11 +27,11 @@ index 0000000..c8bd66b
 +        curl \
 +    && rm -rf /var/lib/apt/lists/*
 +
-+# Install .NET Core
-+ENV ASPNETCORE_VERSION 2.1.0-preview3-32175
++# Install ASP.NET Core
++ENV ASPNETCORE_VERSION 2.1.0-rc1-30667
 +
 +RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-arm.tar.gz \
-+    && aspnetcore_sha512='f0a8e22262868abd5afd373f717e80db5684207a2f9aa621585a56ca3b320c810a634dd7e888441da211639aa6580c97c7c535f0c71131ccfa3ee32f11274e4f' \
++    && aspnetcore_sha512='f89e3a9b99644c0f6c6493413bc9fdd40a19fc6e092482a1e9d27d33a6a642bdc9aa2c7ca8a57ec12d769ddc25ea9a21d04a696bb11ecbdb2d9ff62b380352bb' \
 +    && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
 +    && mkdir -p /usr/share/dotnet \
 +    && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
@@ -37,7 +40,7 @@ index 0000000..c8bd66b
 +
 diff --git a/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 new file mode 100644
-index 0000000..54f2978
+index 0000000..cb84afb
 --- /dev/null
 +++ b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 @@ -0,0 +1,17 @@
@@ -49,31 +52,94 @@ index 0000000..54f2978
 +    && rm -rf /var/lib/apt/lists/*
 +
 +# Install ASP.NET Core
-+ENV ASPNETCORE_VERSION 2.1.0-preview3-32175
++ENV ASPNETCORE_VERSION 2.1.0-rc1-30667
 +
 +RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-x64.tar.gz \
-+    && aspnetcore_sha512='f0a8e22262868abd5afd373f717e80db5684207a2f9aa621585a56ca3b320c810a634dd7e888441da211639aa6580c97c7c535f0c71131ccfa3ee32f11274e4f' \
++    && aspnetcore_sha512='f89e3a9b99644c0f6c6493413bc9fdd40a19fc6e092482a1e9d27d33a6a642bdc9aa2c7ca8a57ec12d769ddc25ea9a21d04a696bb11ecbdb2d9ff62b380352bb' \
 +    && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
 +    && mkdir -p /usr/share/dotnet \
 +    && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
 +    && rm aspnetcore.tar.gz \
 +    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 diff --git a/README.md b/README.md
-index 72c52b3..85e59e4 100644
+index 80e81fc..de8228b 100644
 --- a/README.md
 +++ b/README.md
-@@ -96,6 +96,11 @@ After the application starts, navigate to `http://localhost:8000` in your web br
- - [`2.1.0-preview2-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-preview2-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
- - [`2.1.0-preview2-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
+@@ -95,6 +95,8 @@ After the application starts, navigate to `http://localhost:8000` in your web br
  
-+**.NET Core 2.1 Preview 3 (32175) tags**
-+
-+- [`2.1.0-preview3-aspnetcore-runtime-stretch-slim`, `2.1-aspnetcore-runtime-stretch-slim`, `2.1.0-preview2-aspnetcore-runtime`, `2.1-aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile)
-+- [`2.1.0-preview3-aspnetcore-runtime-bionic`, `2.1-aspnetcore-runtime-bionic` (*2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile)
-+
- For more information about these images and their history, please see [the relevant Dockerfile](https://github.com/dotnet/dotnet-docker/search?utf8=%E2%9C%93&q=FROM&type=Code). These images are updated via [pull requests to the `dotnet/dotnet-docker` GitHub repo](https://github.com/dotnet/dotnet-docker/pulls).
+ - [`2.1.300-rc1-sdk-stretch-arm32v7`, `2.1-sdk-stretch-arm32v7`, `2.1.300-rc1-sdk`, `2.1-sdk` (*2.1/sdk/stretch/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/stretch/arm32v7/Dockerfile)
+ - [`2.1.300-rc1-sdk-bionic-arm32v7`, `2.1-sdk-bionic-arm32v7` (*2.1/sdk/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/bionic/arm32v7/Dockerfile)
++- [`2.1.0-rc1-aspnetcore-runtime-stretch-slim-arm32v7`, `2.1-aspnetcore-runtime-stretch-slim-arm32v7`, `2.1.0-rc1-aspnetcore-runtime`, `2.1-aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile)
++- [`2.1.0-rc1-aspnetcore-runtime-bionic-arm32v7`, `2.1-aspnetcore-runtime-bionic-arm32v7` (*2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile)
+ - [`2.1.0-rc1-runtime-stretch-slim-arm32v7`, `2.1-runtime-stretch-slim-arm32v7`, `2.1.0-rc1-runtime`, `2.1-runtime` (*2.1/runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/stretch-slim/arm32v7/Dockerfile)
+ - [`2.1.0-rc1-runtime-bionic-arm32v7`, `2.1-runtime-bionic-arm32v7` (*2.1/runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/arm32v7/Dockerfile)
+ - [`2.1.0-rc1-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-rc1-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
+diff --git a/manifest.json b/manifest.json
+index 8daff26..c28ae2c 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -398,6 +398,15 @@
+               }
+             },
+             {
++              "dockerfile": "2.1/aspnetcore-runtime/stretch-slim/arm32v7",
++              "os": "linux",
++              "tags": {
++                "2.1.0-rc1-aspnetcore-runtime-stretch-slim-arm32v7": {},
++                "2.1-aspnetcore-runtime-stretch-slim-arm32v7": {}
++              },
++              "variant": "armv7"
++            },
++            {
+               "dockerfile": "2.1/aspnetcore-runtime/nanoserver-sac2016/amd64",
+               "os": "windows",
+               "tags": {
+@@ -580,6 +589,19 @@
+         {
+           "platforms": [
+             {
++              "dockerfile": "2.1/aspnetcore-runtime/bionic/arm32v7",
++              "os": "linux",
++              "tags": {
++                "2.1.0-rc1-aspnetcore-runtime-bionic-arm32v7": {},
++                "2.1-aspnetcore-runtime-bionic-arm32v7": {}
++              },
++              "variant": "armv7"
++            }
++          ]
++        },
++        {
++          "platforms": [
++            {
+               "architecture": "arm",
+               "dockerfile": "2.1/runtime/bionic/arm32v7",
+               "os": "linux",
+diff --git a/scripts/TagsDocumentationTemplate.md b/scripts/TagsDocumentationTemplate.md
+index e41df8d..bc6fdda 100644
+--- a/scripts/TagsDocumentationTemplate.md
++++ b/scripts/TagsDocumentationTemplate.md
+@@ -60,6 +60,8 @@ $(TagDoc:2.0.7-runtime-deps-stretch-arm32v7)
  
- ## What is .NET Core?
+ $(TagDoc:2.1.300-rc1-sdk-stretch-arm32v7)
+ $(TagDoc:2.1.300-rc1-sdk-bionic-arm32v7)
++$(TagDoc:2.1.0-rc1-aspnetcore-runtime-stretch-slim-arm32v7)
++$(TagDoc:2.1.0-rc1-aspnetcore-runtime-bionic-arm32v7)
+ $(TagDoc:2.1.0-rc1-runtime-stretch-slim-arm32v7)
+ $(TagDoc:2.1.0-rc1-runtime-bionic-arm32v7)
+ $(TagDoc:2.1.0-rc1-runtime-deps-stretch-slim-arm32v7)
+diff --git a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
+index cb86b5f..ae611a1 100644
+--- a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
++++ b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
+@@ -38,6 +38,8 @@ namespace Microsoft.DotNet.Docker.Tests
+             new ImageData { DotNetVersion = "2.1", IsWeb = true },
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, IsWeb = true },
+             new ImageData { DotNetVersion = "2.1", OsVariant = OS.Alpine, IsWeb = true },
++            new ImageData { DotNetVersion = "2.1", OsVariant = OS.StretchSlim, Architecture = "arm", IsWeb = true },
++            new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, Architecture = "arm", IsWeb = true },
+         };
+         private static readonly ImageData[] s_windowsTestData =
+         {
 -- 
 2.7.4
 
