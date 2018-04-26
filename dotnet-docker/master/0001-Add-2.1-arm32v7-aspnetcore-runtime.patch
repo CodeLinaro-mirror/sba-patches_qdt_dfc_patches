@@ -1,0 +1,79 @@
+From a17f6916d01c2c986988c758cbea69227b5a59b8 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 26 Apr 2018 13:21:41 -0400
+Subject: [PATCH] Add 2.1 arm32v7 aspnetcore-runtime
+
+---
+ 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile       | 18 ++++++++++++++++++
+ 2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile | 17 +++++++++++++++++
+ README.md                                              |  5 +++++
+ 3 files changed, 40 insertions(+)
+ create mode 100644 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
+ create mode 100644 2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
+
+diff --git a/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
+new file mode 100644
+index 0000000..c8bd66b
+--- /dev/null
++++ b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
+@@ -0,0 +1,18 @@
++FROM microsoft/dotnet:2.1-runtime-deps-bionic-arm32v7
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends \
++        curl \
++    && rm -rf /var/lib/apt/lists/*
++
++# Install .NET Core
++ENV ASPNETCORE_VERSION 2.1.0-preview3-32175
++
++RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-arm.tar.gz \
++    && aspnetcore_sha512='f0a8e22262868abd5afd373f717e80db5684207a2f9aa621585a56ca3b320c810a634dd7e888441da211639aa6580c97c7c535f0c71131ccfa3ee32f11274e4f' \
++    && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
++    && mkdir -p /usr/share/dotnet \
++    && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
++    && rm aspnetcore.tar.gz \
++    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
++
+diff --git a/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
+new file mode 100644
+index 0000000..54f2978
+--- /dev/null
++++ b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
+@@ -0,0 +1,17 @@
++FROM microsoft/dotnet:2.1-runtime-deps-stretch-slim-arm32v7
++
++RUN apt-get update \
++    && apt-get install -y --no-install-recommends \
++        curl \
++    && rm -rf /var/lib/apt/lists/*
++
++# Install ASP.NET Core
++ENV ASPNETCORE_VERSION 2.1.0-preview3-32175
++
++RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-x64.tar.gz \
++    && aspnetcore_sha512='f0a8e22262868abd5afd373f717e80db5684207a2f9aa621585a56ca3b320c810a634dd7e888441da211639aa6580c97c7c535f0c71131ccfa3ee32f11274e4f' \
++    && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
++    && mkdir -p /usr/share/dotnet \
++    && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
++    && rm aspnetcore.tar.gz \
++    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
+diff --git a/README.md b/README.md
+index 72c52b3..85e59e4 100644
+--- a/README.md
++++ b/README.md
+@@ -96,6 +96,11 @@ After the application starts, navigate to `http://localhost:8000` in your web br
+ - [`2.1.0-preview2-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-preview2-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
+ - [`2.1.0-preview2-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
+ 
++**.NET Core 2.1 Preview 3 (32175) tags**
++
++- [`2.1.0-preview3-aspnetcore-runtime-stretch-slim`, `2.1-aspnetcore-runtime-stretch-slim`, `2.1.0-preview2-aspnetcore-runtime`, `2.1-aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile)
++- [`2.1.0-preview3-aspnetcore-runtime-bionic`, `2.1-aspnetcore-runtime-bionic` (*2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/master/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile)
++
+ For more information about these images and their history, please see [the relevant Dockerfile](https://github.com/dotnet/dotnet-docker/search?utf8=%E2%9C%93&q=FROM&type=Code). These images are updated via [pull requests to the `dotnet/dotnet-docker` GitHub repo](https://github.com/dotnet/dotnet-docker/pulls).
+ 
+ ## What is .NET Core?
+-- 
+2.7.4
+
