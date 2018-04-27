@@ -1,4 +1,4 @@
-From c5e5c6fa13b1f103df04360a092551e39c24fce9 Mon Sep 17 00:00:00 2001
+From ba4872a8c0cd104778375d2b34097521565a68af Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -11,12 +11,12 @@ Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
  README.md                                          |   9 +
  .../dotnet-docker-linux-arm64v8-images.json        | 363 +++++++++++++++++++++
  build-pipeline/pipeline.json                       |  14 +
- manifest.json                                      |  51 +++
+ manifest.json                                      |  52 +++
  netci.groovy                                       |   2 +-
  scripts/TagsDocumentationTemplate.md               |   8 +
  test/Microsoft.DotNet.Docker.Tests/ImageData.cs    |   1 +
  test/Microsoft.DotNet.Docker.Tests/ImageTests.cs   |   2 +
- 12 files changed, 525 insertions(+), 1 deletion(-)
+ 12 files changed, 526 insertions(+), 1 deletion(-)
  create mode 100644 2.2/runtime-deps/bionic/arm64v8/Dockerfile
  create mode 100644 2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile
  create mode 100644 2.2/runtime/bionic/arm64v8/Dockerfile
@@ -538,10 +538,10 @@ index c97d30e..791f6e3 100644
        "Parameters": {
          "TreatWarningsAsErrors": "false"
 diff --git a/manifest.json b/manifest.json
-index eba651d..6a6c87c 100644
+index eba651d..b7d90f1 100644
 --- a/manifest.json
 +++ b/manifest.json
-@@ -627,6 +627,57 @@
+@@ -627,6 +627,58 @@
                "variant": "v7"
              }
            ]
@@ -586,6 +586,7 @@ index eba651d..6a6c87c 100644
 +          ]
 +        },
 +        {
++          "platforms": [
 +            {
 +              "architecture": "arm64",
 +              "dockerfile": "2.2/runtime/stretch-slim/arm64v8",
