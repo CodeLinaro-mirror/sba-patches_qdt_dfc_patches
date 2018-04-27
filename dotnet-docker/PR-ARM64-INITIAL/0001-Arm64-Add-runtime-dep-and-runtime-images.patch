@@ -1,4 +1,4 @@
-From 187ac47cfe76c2e5b46ea7ec4d15772c168e85f2 Mon Sep 17 00:00:00 2001
+From 3f0739ac8c1015da969e35d5011e7998f49d0c38 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -101,11 +101,11 @@ index 0000000..3384f7b
 +    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 diff --git a/2.1/runtime/stretch-slim/arm64v8/Dockerfile b/2.1/runtime/stretch-slim/arm64v8/Dockerfile
 new file mode 100644
-index 0000000..b84e110
+index 0000000..3c05780
 --- /dev/null
 +++ b/2.1/runtime/stretch-slim/arm64v8/Dockerfile
 @@ -0,0 +1,17 @@
-+FROM microsoft/dotnet-nightly:2.1-runtime-deps-stretch-slim-arm32v7
++FROM microsoft/dotnet-nightly:2.1-runtime-deps-stretch-slim-arm64v8
 +
 +RUN apt-get update \
 +    && apt-get install -y --no-install-recommends \
