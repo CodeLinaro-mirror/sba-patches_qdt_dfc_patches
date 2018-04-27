@@ -1,4 +1,4 @@
-From 6b84bb26dd3876f863c4ae0ad9d01654e3e3f70b Mon Sep 17 00:00:00 2001
+From c5e5c6fa13b1f103df04360a092551e39c24fce9 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -538,13 +538,14 @@ index c97d30e..791f6e3 100644
        "Parameters": {
          "TreatWarningsAsErrors": "false"
 diff --git a/manifest.json b/manifest.json
-index eba651d..70a9a4d 100644
+index eba651d..6a6c87c 100644
 --- a/manifest.json
 +++ b/manifest.json
-@@ -628,6 +628,57 @@
+@@ -627,6 +627,57 @@
+               "variant": "v7"
              }
            ]
-         }
++        },
 +        {
 +          "platforms": [
 +            {
@@ -595,10 +596,9 @@ index eba651d..70a9a4d 100644
 +              }
 +            },
 +          ]
-+        }
+         }
        ]
      }
-   ]
 diff --git a/netci.groovy b/netci.groovy
 index 7a8b9fa..0f9649a 100644
 --- a/netci.groovy
