@@ -1,4 +1,4 @@
-From b36abf2704fdef4ea030acdb8e009605eba227de Mon Sep 17 00:00:00 2001
+From 836ead180e845072a7c37baa10e98087984cc9db Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 13:21:41 -0400
 Subject: [PATCH] Add 2.1 arm32v7 aspnetcore-runtime
@@ -40,7 +40,7 @@ index 0000000..d23be86
 +
 diff --git a/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 new file mode 100644
-index 0000000..26c2d7b
+index 0000000..a2439d5
 --- /dev/null
 +++ b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
 @@ -0,0 +1,17 @@
@@ -54,7 +54,7 @@ index 0000000..26c2d7b
 +# Install ASP.NET Core
 +ENV ASPNETCORE_VERSION 2.1.0-rc1-30667
 +
-+RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-x64.tar.gz \
++RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-arm.tar.gz \
 +    && aspnetcore_sha512='f89e3a9b99644c0f6c6493413bc9fdd40a19fc6e092482a1e9d27d33a6a642bdc9aa2c7ca8a57ec12d769ddc25ea9a21d04a696bb11ecbdb2d9ff62b380352bb' \
 +    && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
 +    && mkdir -p /usr/share/dotnet \
@@ -129,14 +129,14 @@ index e41df8d..bc6fdda 100644
  $(TagDoc:2.1.0-rc1-runtime-bionic-arm32v7)
  $(TagDoc:2.1.0-rc1-runtime-deps-stretch-slim-arm32v7)
 diff --git a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
-index cb86b5f..ae611a1 100644
+index cb86b5f..48cf3cf 100644
 --- a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
 +++ b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
 @@ -38,6 +38,8 @@ namespace Microsoft.DotNet.Docker.Tests
              new ImageData { DotNetVersion = "2.1", IsWeb = true },
              new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, IsWeb = true },
              new ImageData { DotNetVersion = "2.1", OsVariant = OS.Alpine, IsWeb = true },
-+            new ImageData { DotNetVersion = "2.1", OsVariant = OS.StretchSlim, Architecture = "arm", IsWeb = true },
++            new ImageData { DotNetVersion = "2.1", OsVariant = OS.StretchSlim, SdkOsVariant = OS.Stretch, Architecture = "arm", IsWeb = true },
 +            new ImageData { DotNetVersion = "2.1", OsVariant = OS.Bionic, Architecture = "arm", IsWeb = true },
          };
          private static readonly ImageData[] s_windowsTestData =
