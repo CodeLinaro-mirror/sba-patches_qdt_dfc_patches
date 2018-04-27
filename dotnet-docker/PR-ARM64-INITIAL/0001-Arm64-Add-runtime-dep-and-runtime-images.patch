@@ -1,4 +1,4 @@
-From e426b001e02dcbcfca74e60a3ac16e522aee065a Mon Sep 17 00:00:00 2001
+From 03fbb778969186ee12dfaeff0ca88e2ea6ae465c Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -537,7 +537,7 @@ index c97d30e..791f6e3 100644
        "Parameters": {
          "TreatWarningsAsErrors": "false"
 diff --git a/manifest.json b/manifest.json
-index eba651d..8e3d688 100644
+index eba651d..70a9a4d 100644
 --- a/manifest.json
 +++ b/manifest.json
 @@ -628,6 +628,57 @@
@@ -564,7 +564,7 @@ index eba651d..8e3d688 100644
 +              "dockerfile": "2.2/runtime/bionic/arm64v8",
 +              "os": "linux",
 +              "tags": {
-+                "2.2.0-rc1-runtime-bionic-arm64v8": {},
++                "2.2.0-preview1-runtime-bionic-arm64v8": {},
 +                "2.2-runtime-bionic-arm64v8": {}
 +              }
 +            }
@@ -577,7 +577,7 @@ index eba651d..8e3d688 100644
 +              "dockerfile": "2.2/runtime-deps/stretch-slim/arm64v8",
 +              "os": "linux",
 +              "tags": {
-+                "2.2.0-rc1-runtime-deps-stretch-slim-arm64v8": {},
++                "2.2.0-preview1-runtime-deps-stretch-slim-arm64v8": {},
 +                "2.2-runtime-deps-stretch-slim-arm64v8": {}
 +              }
 +            }
@@ -589,7 +589,7 @@ index eba651d..8e3d688 100644
 +              "dockerfile": "2.2/runtime/stretch-slim/arm64v8",
 +              "os": "linux",
 +              "tags": {
-+                "2.2.0-rc1-runtime-stretch-slim-arm64v8": {},
++                "2.2.0-preview1-runtime-stretch-slim-arm64v8": {},
 +                "2.2-runtime-stretch-slim-arm64v8": {}
 +              }
 +            },
