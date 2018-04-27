@@ -1,4 +1,4 @@
-From 1ae9ac0a90339faa95b2a0b1d15b6e5edc5ce39f Mon Sep 17 00:00:00 2001
+From 917fbb30fae063faf295801653321813cab3472b Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -145,7 +145,7 @@ index de8228b..8b3e1b3 100644
  ## What is .NET Core?
 diff --git a/build-pipeline/dotnet-docker-linux-arm64v8-images.json b/build-pipeline/dotnet-docker-linux-arm64v8-images.json
 new file mode 100644
-index 0000000..b87f4db
+index 0000000..92501e2
 --- /dev/null
 +++ b/build-pipeline/dotnet-docker-linux-arm64v8-images.json
 @@ -0,0 +1,363 @@
@@ -313,7 +313,7 @@ index 0000000..b87f4db
 +      "enabled": true,
 +      "continueOnError": false,
 +      "alwaysRun": true,
-+      "displayName": "Cleanup ARM Docker",
++      "displayName": "Cleanup ARM64 Docker",
 +      "timeoutInMinutes": 0,
 +      "condition": "always()",
 +      "task": {
@@ -425,7 +425,7 @@ index 0000000..b87f4db
 +      "allowOverride": true
 +    },
 +    "imageBuilder.arm64BuildArgs": {
-+      "value": "$(imageBuilder.commonArgs) --path $(PB_imageBuilder_path) --architecture arm64 --skip-test --var VersionFilter=$(PB_imageBuilder_path) --var ArchitectureFilter=arm $(PB_imageBuilder_customArgs) --push --username $(PB_docker_username) --password $(PB_docker_password)",
++      "value": "$(imageBuilder.commonArgs) --path $(PB_imageBuilder_path) --architecture arm64 --skip-test --var VersionFilter=$(PB_imageBuilder_path) --var ArchitectureFilter=arm64 $(PB_imageBuilder_customArgs) --push --username $(PB_docker_username) --password $(PB_docker_password)",
 +      "allowOverride": true
 +    },
 +    "PB_docker_password": {
