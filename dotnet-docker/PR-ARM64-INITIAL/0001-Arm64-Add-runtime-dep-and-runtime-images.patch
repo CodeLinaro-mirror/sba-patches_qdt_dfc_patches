@@ -1,4 +1,4 @@
-From 03fbb778969186ee12dfaeff0ca88e2ea6ae465c Mon Sep 17 00:00:00 2001
+From 6b84bb26dd3876f863c4ae0ad9d01654e3e3f70b Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -12,10 +12,11 @@ Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
  .../dotnet-docker-linux-arm64v8-images.json        | 363 +++++++++++++++++++++
  build-pipeline/pipeline.json                       |  14 +
  manifest.json                                      |  51 +++
+ netci.groovy                                       |   2 +-
  scripts/TagsDocumentationTemplate.md               |   8 +
  test/Microsoft.DotNet.Docker.Tests/ImageData.cs    |   1 +
  test/Microsoft.DotNet.Docker.Tests/ImageTests.cs   |   2 +
- 11 files changed, 524 insertions(+)
+ 12 files changed, 525 insertions(+), 1 deletion(-)
  create mode 100644 2.2/runtime-deps/bionic/arm64v8/Dockerfile
  create mode 100644 2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile
  create mode 100644 2.2/runtime/bionic/arm64v8/Dockerfile
@@ -598,6 +599,19 @@ index eba651d..70a9a4d 100644
        ]
      }
    ]
+diff --git a/netci.groovy b/netci.groovy
+index 7a8b9fa..0f9649a 100644
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -16,7 +16,7 @@ platformList.each { platform ->
+         versionList = ['1.', '2.0', '2.1']
+     }
+     else {
+-        versionList = ['1.', '2.0', '2.1']
++        versionList = ['1.', '2.0', '2.1', '2.2']
+     }
+ 
+     versionList.each { version ->
 diff --git a/scripts/TagsDocumentationTemplate.md b/scripts/TagsDocumentationTemplate.md
 index bc6fdda..85430b5 100644
 --- a/scripts/TagsDocumentationTemplate.md
