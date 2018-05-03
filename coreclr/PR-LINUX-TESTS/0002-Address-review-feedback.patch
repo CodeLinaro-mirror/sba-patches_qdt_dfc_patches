@@ -1,14 +1,14 @@
-From efa036014acf131a415f89d639aff53057f76b43 Mon Sep 17 00:00:00 2001
+From 223750cd1951220ef30e99f9d7ef0fe2200c7bdf Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 3 May 2018 11:47:23 -0400
 Subject: [PATCH] Address review feedback
 
 ---
- build-test.sh | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
+ build-test.sh | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
 
 diff --git a/build-test.sh b/build-test.sh
-index 6c4b9a0..b58d27f 100755
+index 6c4b9a0..5339dc1 100755
 --- a/build-test.sh
 +++ b/build-test.sh
 @@ -300,17 +300,19 @@ build_Tests_internal()
@@ -22,7 +22,8 @@ index 6c4b9a0..b58d27f 100755
          export __TestGroupToBuild=1
 +        __AppendToLog=false
  
-         if [ -n __Priority ]; then
+-        if [ -n __Priority ]; then
++        if [ -n __priority1 ]; then
              export __BuildLoopCount=16
              export __TestGroupToBuild=2
          fi
@@ -40,15 +41,25 @@ index 6c4b9a0..b58d27f 100755
      exit 1
  }
  
-@@ -660,7 +663,7 @@ while :; do
+@@ -506,6 +509,7 @@ __RunTests=0
+ __RebuildTests=0
+ __BuildTestWrappers=0
+ __GenerateLayoutOnly=
++__priority1=
+ CORE_ROOT=
+ 
+ while :; do
+@@ -660,8 +664,8 @@ while :; do
          msbuildonunsupportedplatform)
              __msbuildonunsupportedplatform=1
              ;;
 -        priority)
+-            __priority=1
 +        priority1)
-             __priority=1
++            __priority1=1
              __UnprocessedBuildArgs="$__UnprocessedBuildArgs -priority=1"
              ;;
+         *)
 -- 
 2.7.4
 
