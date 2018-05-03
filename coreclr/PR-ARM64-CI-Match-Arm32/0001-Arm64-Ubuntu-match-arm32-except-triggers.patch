@@ -1,4 +1,4 @@
-From 4090995a0e665d72a93faa35ce50158fcabb7ee7 Mon Sep 17 00:00:00 2001
+From 2ca23b62a2a1c19a50ae0eef5ec264d583829868 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 24 Apr 2018 17:47:35 -0400
 Subject: [PATCH] [Arm64/Ubuntu] match arm32 except triggers
@@ -9,7 +9,7 @@ Subject: [PATCH] [Arm64/Ubuntu] match arm32 except triggers
  2 files changed, 46 insertions(+), 62 deletions(-)
 
 diff --git a/netci.groovy b/netci.groovy
-index 0e78449..933fe14 100755
+index e53e830..547b30a 100755
 --- a/netci.groovy
 +++ b/netci.groovy
 @@ -323,14 +323,6 @@ class Constants {
@@ -67,7 +67,7 @@ index 0e78449..933fe14 100755
      else {
          if (architecture == 'x86' && os == 'Ubuntu') {
 @@ -1021,6 +1025,11 @@ def static getDockerImageName(def architecture, def os, def isBuild) {
-                 return "microsoft/dotnet-buildtools-prereqs:ubuntu-14.04-cross-e435274-20180405193556"
+                 return "microsoft/dotnet-buildtools-prereqs:ubuntu-14.04-cross-e435274-20180426002420"
              }
          }
 +        else if (architecture == 'arm64') {

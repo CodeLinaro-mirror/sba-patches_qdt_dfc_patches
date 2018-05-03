@@ -1,0 +1,52 @@
+From ff910195486e05d8c8420bc22beabba2d8734b0c Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 3 May 2018 12:29:11 -0400
+Subject: [PATCH] Address review feedback
+
+---
+ netci.groovy | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/netci.groovy b/netci.groovy
+index 547b30a..6f67b45 100755
+--- a/netci.groovy
++++ b/netci.groovy
+@@ -683,7 +683,7 @@ def static setJobMachineAffinity(def architecture, def os, def isBuildJob, def i
+     else {
+         if (architecture == 'arm64') {
+             if (isBuildJob) {
+-                affinityOptions = ['is_build_only': true]
++                affinityOptions = ['is_build_job': true]
+             } else if (isFlowJob) {
+                 affinityOptions = ['is_flow_job': true]
+             } else if (isTestJob) {
+@@ -2650,7 +2650,7 @@ def static shouldGenerateJob(def scenario, def isPR, def architecture, def confi
+             return false
+         }
+ 
+-        def isEnabledOS = (os == 'Windows_NT') || (os == 'Ubuntu' && architecture == 'arm') || (os == 'Ubuntu' && isCoreFxScenario(scenario))
++        def isEnabledOS = (os == 'Windows_NT') || (os == 'Ubuntu' && (isCoreFxScenario(scenario) || architecture == 'arm' || architecture == 'arm64'))
+         if (!isEnabledOS) {
+             return false
+         }
+@@ -2685,6 +2685,17 @@ def static shouldGenerateJob(def scenario, def isPR, def architecture, def confi
+                 }
+                 break
+ 
++            case 'arm64':
++                if (os == 'Windows_NT') {
++                    return false
++                }
++                else {
++                    if (!isCoreFxScenario(scenario)) {
++                        return false
++                    }
++                }
++                break
++
+             default:
+                 // arm64, armlb: stress is handled through flow jobs.
+                 // armem: no stress jobs for ARM emulator.
+-- 
+2.7.4
+
