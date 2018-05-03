@@ -1,0 +1,54 @@
+From efa036014acf131a415f89d639aff53057f76b43 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 3 May 2018 11:47:23 -0400
+Subject: [PATCH] Address review feedback
+
+---
+ build-test.sh | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/build-test.sh b/build-test.sh
+index 6c4b9a0..b58d27f 100755
+--- a/build-test.sh
++++ b/build-test.sh
+@@ -300,17 +300,19 @@ build_Tests_internal()
+         # Execute msbuild managed test build in stages - workaround for excessive data retention in MSBuild ConfigCache
+         # See https://github.com/Microsoft/msbuild/issues/2993
+ 
++        # __SkipPackageRestore and __SkipTargetingPackBuild used  to control build by tests/src/dirs.proj
+         export __SkipPackageRestore=false
+         export __SkipTargetingPackBuild=false
+         export __BuildLoopCount=2
+         export __TestGroupToBuild=1
++        __AppendToLog=false
+ 
+         if [ -n __Priority ]; then
+             export __BuildLoopCount=16
+             export __TestGroupToBuild=2
+         fi
+ 
+-        for (( slice=1 ; slice < __BuildLoopCount; slice = slice + 1 ))
++        for (( slice=1 ; slice <= __BuildLoopCount; slice = slice + 1 ))
+         do
+             __msbuildLog="\"/flp:Verbosity=normal;LogFile=${__BuildLog};Append=${__AppendToLog}\""
+             __msbuildWrn="\"/flp1:WarningsOnly;LogFile=${__BuildWrn};Append=${__AppendToLog}\""
+@@ -387,6 +389,7 @@ usage()
+     echo "ziptests - zips CoreCLR tests & Core_Root for a Helix run"
+     echo "bindir - output directory (defaults to $__ProjectRoot/bin)"
+     echo "msbuildonunsupportedplatform - build managed binaries even if distro is not officially supported."
++    echo "priority1 - include priority=1 tests in the build"
+     exit 1
+ }
+ 
+@@ -660,7 +663,7 @@ while :; do
+         msbuildonunsupportedplatform)
+             __msbuildonunsupportedplatform=1
+             ;;
+-        priority)
++        priority1)
+             __priority=1
+             __UnprocessedBuildArgs="$__UnprocessedBuildArgs -priority=1"
+             ;;
+-- 
+2.7.4
+
