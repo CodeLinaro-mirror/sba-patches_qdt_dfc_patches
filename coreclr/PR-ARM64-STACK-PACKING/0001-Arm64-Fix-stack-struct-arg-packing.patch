@@ -1,0 +1,30 @@
+From d184e97791d968b8b364c4c7b013a61d382b3af7 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Mon, 14 May 2018 18:47:23 -0400
+Subject: [PATCH] [Arm64] Fix stack struct arg packing
+
+---
+ src/jit/codegenarmarch.cpp | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/jit/codegenarmarch.cpp b/src/jit/codegenarmarch.cpp
+index 90b802d..b63ac53 100644
+--- a/src/jit/codegenarmarch.cpp
++++ b/src/jit/codegenarmarch.cpp
+@@ -668,9 +668,10 @@ void CodeGen::genPutArgStk(GenTreePutArgStk* treeNode)
+ 
+                 // Emit store instructions to store the registers produced by the GT_FIELD_LIST into the outgoing
+                 // argument area
+-                emit->emitIns_S_R(ins_Store(type), attr, reg, varNumOut, argOffsetOut);
+-                argOffsetOut += EA_SIZE_IN_BYTES(attr);
+-                assert(argOffsetOut <= argOffsetMax); // We can't write beyound the outgoing area area
++                emit->emitIns_S_R(ins_Store(type), attr, reg, varNumOut, argOffsetOut + fieldListPtr->gtFieldOffset);
++
++                // We can't write beyound the outgoing area area
++                assert((argOffsetOut + fieldListPtr->gtFieldOffset + EA_SIZE_IN_BYTES(attr)) <= argOffsetMax);
+             }
+         }
+         else // We must have a GT_OBJ or a GT_LCL_VAR
+-- 
+2.7.4
+
