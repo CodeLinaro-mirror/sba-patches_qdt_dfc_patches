@@ -1,15 +1,15 @@
-From fcd33c0abf890b848e5d285cf7c3319443efb71c Mon Sep 17 00:00:00 2001
+From e8098e514ce43a2c35edec4f5f231c8cc4854074 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Mon, 14 May 2018 18:47:23 -0400
 Subject: [PATCH] [Arm64] Fix stack struct arg packing
 
 ---
  src/jit/codegenarmarch.cpp | 16 ++++++++++++++++
- src/jit/morph.cpp          |  4 +---
- 2 files changed, 17 insertions(+), 3 deletions(-)
+ src/jit/morph.cpp          |  5 ++---
+ 2 files changed, 18 insertions(+), 3 deletions(-)
 
 diff --git a/src/jit/codegenarmarch.cpp b/src/jit/codegenarmarch.cpp
-index 90b802d..4dca994 100644
+index 90b802d..c383f09 100644
 --- a/src/jit/codegenarmarch.cpp
 +++ b/src/jit/codegenarmarch.cpp
 @@ -655,6 +655,12 @@ void CodeGen::genPutArgStk(GenTreePutArgStk* treeNode)
@@ -37,7 +37,7 @@ index 90b802d..4dca994 100644
 +                // We can't write beyound the outgoing area area
 +                assert((argOffsetOut + fieldListPtr->gtFieldOffset + EA_SIZE_IN_BYTES(attr)) <= argOffsetMax);
 +#else
-+                // TODO-ARM-Bug?  The following code will pack copied structs (The above code is does not support split args)
++                // TODO-ARM-Bug?  The following code will pack copied structs
                  // Emit store instructions to store the registers produced by the GT_FIELD_LIST into the outgoing
                  // argument area
                  emit->emitIns_S_R(ins_Store(type), attr, reg, varNumOut, argOffsetOut);
@@ -48,7 +48,7 @@ index 90b802d..4dca994 100644
          }
          else // We must have a GT_OBJ or a GT_LCL_VAR
 diff --git a/src/jit/morph.cpp b/src/jit/morph.cpp
-index 1011256..16cd752 100644
+index 1011256..6293259 100644
 --- a/src/jit/morph.cpp
 +++ b/src/jit/morph.cpp
 @@ -5497,7 +5497,6 @@ GenTreeFieldList* Compiler::fgMorphLclArgToFieldlist(GenTreeLclVarCommon* lcl)
@@ -59,12 +59,13 @@ index 1011256..16cd752 100644
      unsigned          fieldCount  = varDsc->lvFieldCnt;
      GenTreeFieldList* listEntry   = nullptr;
      GenTreeFieldList* newArg      = nullptr;
-@@ -5508,12 +5507,11 @@ GenTreeFieldList* Compiler::fgMorphLclArgToFieldlist(GenTreeLclVarCommon* lcl)
+@@ -5508,12 +5507,12 @@ GenTreeFieldList* Compiler::fgMorphLclArgToFieldlist(GenTreeLclVarCommon* lcl)
      {
          LclVarDsc* fieldVarDsc = &lvaTable[fieldLclNum];
          GenTree*   lclVar      = gtNewLclvNode(fieldLclNum, fieldVarDsc->lvType);
 -        listEntry = new (this, GT_FIELD_LIST) GenTreeFieldList(lclVar, offset, fieldVarDsc->lvType, listEntry);
-+        listEntry = new (this, GT_FIELD_LIST) GenTreeFieldList(lclVar, fieldVarDsc->lvFldOffset, fieldVarDsc->lvType, listEntry);
++        listEntry              = new (this, GT_FIELD_LIST)
++            GenTreeFieldList(lclVar, fieldVarDsc->lvFldOffset, fieldVarDsc->lvType, listEntry);
          if (newArg == nullptr)
          {
              newArg = listEntry;
