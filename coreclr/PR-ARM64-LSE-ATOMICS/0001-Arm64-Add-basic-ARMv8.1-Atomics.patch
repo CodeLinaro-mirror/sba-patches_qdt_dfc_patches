@@ -1,0 +1,145 @@
+From ceafae892534b26db987695cd708992d56b4bb07 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Wed, 16 May 2018 19:45:57 -0400
+Subject: [PATCH] [Arm64] Add basic ARMv8.1 Atomics
+
+Add cas*, ldadd*, and swp*
+---
+ src/jit/emitfmtsarm64.h |   1 +
+ src/jit/instrsarm64.h   | 108 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 109 insertions(+)
+
+diff --git a/src/jit/emitfmtsarm64.h b/src/jit/emitfmtsarm64.h
+index 891f5b3..7fec7a8 100644
+--- a/src/jit/emitfmtsarm64.h
++++ b/src/jit/emitfmtsarm64.h
+@@ -135,6 +135,7 @@ IF_DEF(LS_3A, IS_NONE, NONE) // LS_3A   .X.......X.mmmmm xxxS..nnnnnttttt      R
+ IF_DEF(LS_3B, IS_NONE, NONE) // LS_3B   X............... .aaaaannnnnddddd      Rd Ra Rn
+ IF_DEF(LS_3C, IS_NONE, NONE) // LS_3C   X.........iiiiii iaaaaannnnnddddd      Rd Ra Rn imm(im7,sh)
+ IF_DEF(LS_3D, IS_NONE, NONE) // LS_3D   .X.......X.mmmmm ......nnnnnttttt      Wm Rt Rn
++IF_DEF(LS_3E, IS_NONE, NONE) // LS_3E   .X.........sssss ......nnnnnttttt      Rs Rt Rn ARMv8.1 LSE Atomics
+ 
+ IF_DEF(DI_1A, IS_NONE, NONE) // DI_1A   X.......shiiiiii iiiiiinnnnn.....         Rn    imm(i12,sh)
+ IF_DEF(DI_1B, IS_NONE, NONE) // DI_1B   X........hwiiiii iiiiiiiiiiiddddd      Rd       imm(i16,hw)
+diff --git a/src/jit/instrsarm64.h b/src/jit/instrsarm64.h
+index 8f5971b..af3b84d 100644
+--- a/src/jit/instrsarm64.h
++++ b/src/jit/instrsarm64.h
+@@ -708,6 +708,114 @@ INST1(sturb,   "sturb",  0,ST, IF_LS_2C,  0x38000000)
+ INST1(sturh,   "sturh",  0,ST, IF_LS_2C,  0x78000000)  
+                                    //  sturh   Rt,[Xn+simm9]        LS_2C  01111000000iiiii iiii00nnnnnttttt   7800 0000   [Xn imm(-256..+255)]
+ 
++INST1(casb,    "casb",   0, LD|ST, IF_LS_3E,  0x08A07C00)
++                                   //  casb    Ws, Wt, [Xn]         LS_3E  00001000101sssss 011111nnnnnttttt   08A0 7C00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casab,   "casab",  0, LD|ST, IF_LS_3E,  0x08E07C00)
++                                   //  casab   Ws, Wt, [Xn]         LS_3E  00001000111sssss 011111nnnnnttttt   08E0 7C00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casalb,  "casalb", 0, LD|ST, IF_LS_3E,  0x08E0FC00)
++                                   //  casalb  Ws, Wt, [Xn]         LS_3E  00001000111sssss 111111nnnnnttttt   08E0 FC00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(caslb,   "caslb",  0, LD|ST, IF_LS_3E,  0x08A0FC00)
++                                   //  caslb   Ws, Wt, [Xn]         LS_3E  00001000101sssss 111111nnnnnttttt   08A0 FC00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(cash,    "cash",   0, LD|ST, IF_LS_3E,  0x48A07C00)
++                                   //  cash    Ws, Wt, [Xn]         LS_3E  01001000101sssss 011111nnnnnttttt   48A0 7C00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casah,   "casah",  0, LD|ST, IF_LS_3E,  0x48E07C00)
++                                   //  casah   Ws, Wt, [Xn]         LS_3E  01001000111sssss 011111nnnnnttttt   48E0 7C00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casalh,  "casalh", 0, LD|ST, IF_LS_3E,  0x48E0FC00)
++                                   //  casalh  Ws, Wt, [Xn]         LS_3E  01001000111sssss 111111nnnnnttttt   48E0 FC00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(caslh,   "caslh",  0, LD|ST, IF_LS_3E,  0x48A0FC00)
++                                   //  caslh   Ws, Wt, [Xn]         LS_3E  01001000101sssss 111111nnnnnttttt   48A0 FC00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(cas,     "cas",    0, LD|ST, IF_LS_3E,  0x88A07C00)
++                                   //  cas     Rs, Rt, [Xn]         LS_3E  1X001000101sssss 011111nnnnnttttt   88A0 7C00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casa,    "casa",   0, LD|ST, IF_LS_3E,  0x88E07C00)
++                                   //  casa    Rs, Rt, [Xn]         LS_3E  1X001000111sssss 011111nnnnnttttt   88E0 7C00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casal,   "casal",  0, LD|ST, IF_LS_3E,  0x88E0FC00)
++                                   //  casal   Rs, Rt, [Xn]         LS_3E  1X001000111sssss 111111nnnnnttttt   88E0 FC00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(casl,    "casl",   0, LD|ST, IF_LS_3E,  0x88A0FC00)
++                                   //  casl    Rs, Rt, [Xn]         LS_3E  1X001000101sssss 111111nnnnnttttt   88A0 FC00   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddb,  "ldaddb",  0, LD|ST, IF_LS_3E,  0x38200000)
++                                   //  ldaddb   Ws, Wt, [Xn]        LS_3E  00111000001sssss 000000nnnnnttttt   3820 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddab, "ldaddab", 0, LD|ST, IF_LS_3E,  0x38A00000)
++                                   //  ldaddab  Ws, Wt, [Xn]        LS_3E  00111000101sssss 000000nnnnnttttt   38A0 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddalb,"ldaddalb",0, LD|ST, IF_LS_3E,  0x38E00000)
++                                   //  ldaddalb Ws, Wt, [Xn]        LS_3E  00111000111sssss 000000nnnnnttttt   38E0 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddlb, "ldaddlb", 0, LD|ST, IF_LS_3E,  0x38600000)
++                                   //  ldaddlb  Ws, Wt, [Xn]        LS_3E  00111000011sssss 000000nnnnnttttt   3860 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddh,  "ldaddh",  0, LD|ST, IF_LS_3E,  0x78200000)
++                                   //  ldaddh   Ws, Wt, [Xn]        LS_3E  01111000001sssss 000000nnnnnttttt   7820 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddah, "ldaddah", 0, LD|ST, IF_LS_3E,  0x78A00000)
++                                   //  ldaddah  Ws, Wt, [Xn]        LS_3E  01111000101sssss 000000nnnnnttttt   78A0 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddalh,"ldaddalh",0, LD|ST, IF_LS_3E,  0x78E00000)
++                                   //  ldaddalh Ws, Wt, [Xn]        LS_3E  01111000111sssss 000000nnnnnttttt   78E0 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddlh, "ldaddlh", 0, LD|ST, IF_LS_3E,  0x78600000)
++                                   //  ldaddlh  Ws, Wt, [Xn]        LS_3E  01111000011sssss 000000nnnnnttttt   7860 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldadd,   "ldadd",   0, LD|ST, IF_LS_3E,  0xB8200000)
++                                   //  ldadd    Rs, Rt, [Xn]        LS_3E  1X111000001sssss 000000nnnnnttttt   B820 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldadda,  "ldadda",  0, LD|ST, IF_LS_3E,  0xB8A00000)
++                                   //  ldadda   Rs, Rt, [Xn]        LS_3E  1X111000101sssss 000000nnnnnttttt   B8A0 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddal, "ldaddal", 0, LD|ST, IF_LS_3E,  0xB8E00000)
++                                   //  ldaddal  Rs, Rt, [Xn]        LS_3E  1X111000111sssss 000000nnnnnttttt   B8E0 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(ldaddl,  "ldaddl",  0, LD|ST, IF_LS_3E,  0xB8600000)
++                                   //  ldaddl   Rs, Rt, [Xn]        LS_3E  1X111000011sssss 000000nnnnnttttt   B860 0000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpb,    "swpb",   0, LD|ST, IF_LS_3E,  0x38208000)
++                                   //  swpb    Ws, Wt, [Xn]         LS_3E  00111000001sssss 100000nnnnnttttt   3820 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpab,   "swpab",  0, LD|ST, IF_LS_3E,  0x38A08000)
++                                   //  swpab   Ws, Wt, [Xn]         LS_3E  00111000101sssss 100000nnnnnttttt   38A0 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpalb,  "swpalb", 0, LD|ST, IF_LS_3E,  0x38E08000)
++                                   //  swpalb  Ws, Wt, [Xn]         LS_3E  00111000111sssss 100000nnnnnttttt   38E0 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swplb,   "swplb",  0, LD|ST, IF_LS_3E,  0x38608000)
++                                   //  swplb   Ws, Wt, [Xn]         LS_3E  00111000011sssss 100000nnnnnttttt   3860 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swph,    "swph",   0, LD|ST, IF_LS_3E,  0x78208000)
++                                   //  swph    Ws, Wt, [Xn]         LS_3E  01111000001sssss 100000nnnnnttttt   7820 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpah,   "swpah",  0, LD|ST, IF_LS_3E,  0x78A08000)
++                                   //  swpah   Ws, Wt, [Xn]         LS_3E  01111000101sssss 100000nnnnnttttt   78A0 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpalh,  "swpalh", 0, LD|ST, IF_LS_3E,  0x78E08000)
++                                   //  swpalh  Ws, Wt, [Xn]         LS_3E  01111000111sssss 100000nnnnnttttt   78E0 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swplh,   "swplh",  0, LD|ST, IF_LS_3E,  0x78608000)
++                                   //  swplh   Ws, Wt, [Xn]         LS_3E  01111000011sssss 100000nnnnnttttt   7860 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swp,     "swp",    0, LD|ST, IF_LS_3E,  0xB8208000)
++                                   //  swp     Rs, Rt, [Xn]         LS_3E  1X111000001sssss 100000nnnnnttttt   B820 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpa,    "swpa",   0, LD|ST, IF_LS_3E,  0xB8A08000)
++                                   //  swpa    Rs, Rt, [Xn]         LS_3E  1X111000101sssss 100000nnnnnttttt   B8A0 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpal,   "swpal",  0, LD|ST, IF_LS_3E,  0xB8E08000)
++                                   //  swpal   Rs, Rt, [Xn]         LS_3E  1X111000111sssss 100000nnnnnttttt   B8E0 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
++INST1(swpl,    "swpl",   0, LD|ST, IF_LS_3E,  0xB8608000)
++                                   //  swpl    Rs, Rt, [Xn]         LS_3E  1X111000011sssss 100000nnnnnttttt   B860 8000   Rs Rt Rn ARMv8.1 LSE Atomics
++
+ INST1(adr,     "adr",    0, 0, IF_DI_1E,  0x10000000)  
+                                    //  adr     Rd, simm21           DI_1E  0ii10000iiiiiiii iiiiiiiiiiiddddd   1000 0000   Rd simm21
+ 
+-- 
+2.7.4
+
