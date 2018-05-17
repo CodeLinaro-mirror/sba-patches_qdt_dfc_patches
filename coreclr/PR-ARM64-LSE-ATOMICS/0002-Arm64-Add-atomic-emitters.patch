@@ -1,4 +1,4 @@
-From 0369db4b4d2d6d35075359505e980cb27699a498 Mon Sep 17 00:00:00 2001
+From 7a435935ac1e06d34e5c31e50eeb49ea58eb7b70 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 17 May 2018 15:43:23 -0400
 Subject: [PATCH] [Arm64] Add atomic emitters
@@ -8,7 +8,7 @@ Subject: [PATCH] [Arm64] Add atomic emitters
  1 file changed, 76 insertions(+), 1 deletion(-)
 
 diff --git a/src/jit/emitarm64.cpp b/src/jit/emitarm64.cpp
-index dfca2cd..c32f2f0 100644
+index dfca2cd..a0fd66e 100644
 --- a/src/jit/emitarm64.cpp
 +++ b/src/jit/emitarm64.cpp
 @@ -278,6 +278,15 @@ void emitter::emitInsSanityCheck(instrDesc* id)
@@ -101,7 +101,7 @@ index dfca2cd..c32f2f0 100644
  /*static*/ emitter::code_t emitter::insEncodeDatasizeLS(emitter::code_t code, emitAttr size)
  {
      bool exclusive = ((code & 0x35000000) == 0);
-+    bool atomic = ((code & 0x31200C00) == 0x30200000);
++    bool atomic    = ((code & 0x31200C00) == 0x30200000);
  
 -    if ((code & 0x00800000) && !exclusive) // Is this a sign-extending opcode? (i.e. ldrsw, ldrsh, ldrsb)
 +    if ((code & 0x00800000) && !exclusive && !atomic) // Is this a sign-extending opcode? (i.e. ldrsw, ldrsh, ldrsb)
