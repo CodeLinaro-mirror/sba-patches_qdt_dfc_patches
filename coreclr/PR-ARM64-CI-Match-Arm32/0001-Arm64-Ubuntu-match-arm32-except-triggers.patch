@@ -1,15 +1,15 @@
-From 2ca23b62a2a1c19a50ae0eef5ec264d583829868 Mon Sep 17 00:00:00 2001
+From 55635f9d042b5dfd3c338eca051117b1d0e5bbbf Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 24 Apr 2018 17:47:35 -0400
 Subject: [PATCH] [Arm64/Ubuntu] match arm32 except triggers
 
 ---
- netci.groovy                      | 79 ++++++++++++++++++++-------------------
- tests/scripts/run-corefx-tests.py | 29 +++-----------
- 2 files changed, 46 insertions(+), 62 deletions(-)
+ netci.groovy                      | 101 ++++++++++++++++++++++----------------
+ tests/scripts/run-corefx-tests.py |  29 ++---------
+ 2 files changed, 65 insertions(+), 65 deletions(-)
 
 diff --git a/netci.groovy b/netci.groovy
-index e53e830..547b30a 100755
+index 27c353d..3bbe4c5 100755
 --- a/netci.groovy
 +++ b/netci.groovy
 @@ -323,14 +323,6 @@ class Constants {
@@ -45,10 +45,12 @@ index e53e830..547b30a 100755
              } else {
                  // Arm64 Linux test machines
                  if ((options != null) && (options['large_pages'] == true)) {
-@@ -687,6 +684,8 @@ def static setJobMachineAffinity(def architecture, def os, def isBuildJob, def i
+@@ -686,7 +683,9 @@ def static setJobMachineAffinity(def architecture, def os, def isBuildJob, def i
+     else {
          if (architecture == 'arm64') {
              if (isBuildJob) {
-                 affinityOptions = ['is_build_only': true]
+-                affinityOptions = ['is_build_only': true]
++                affinityOptions = ['is_build_job': true]
 +            } else if (isFlowJob) {
 +                affinityOptions = ['is_flow_job': true]
              } else if (isTestJob) {
@@ -72,7 +74,7 @@ index e53e830..547b30a 100755
          }
 +        else if (architecture == 'arm64') {
 +            if (os == 'Ubuntu') {
-+                return "microsoft/dotnet-buildtools-prereqs:ubuntu-16.04-cross-arm64-a3ae44b-20180315221921
++                return "microsoft/dotnet-buildtools-prereqs:ubuntu-16.04-cross-arm64-a3ae44b-20180315221921"
 +            }
 +        }
      }
@@ -89,7 +91,28 @@ index e53e830..547b30a 100755
      else {
          return false
      }
-@@ -1380,6 +1393,9 @@ def static addNonPRTriggers(def job, def branch, def isPR, def architecture, def
+@@ -1119,6 +1132,11 @@ def static addNonPRTriggers(def job, def branch, def isPR, def architecture, def
+         return
+     }
+ 
++    // No arm64 Ubuntu cron jobs for now: we don't have enough hardware.
++    if ((architecture == 'arm64') && (os != 'Windows_NT')) {
++         return
++    }
++
+     // Check scenario.
+     switch (scenario) {
+         case 'innerloop':
+@@ -1146,7 +1164,7 @@ def static addNonPRTriggers(def job, def branch, def isPR, def architecture, def
+                     else {
+                         // Only the flow jobs get push triggers; the build and test jobs are triggered by the flow job.
+                         if (isFlowJob) {
+-                            addPeriodicTriggerHelper(job, "H H/4 * * *")
++                            addPeriodicTriggerHelper(job, '@daily')
+                         }
+                     }
+                     break
+@@ -1380,6 +1398,9 @@ def static addNonPRTriggers(def job, def branch, def isPR, def architecture, def
              if ((architecture == 'arm') && isCoreFxScenario(scenario) && !isFlowJob) {
                  break
              }
@@ -99,7 +122,7 @@ index e53e830..547b30a 100755
              assert (os == 'Windows_NT') || (os in Constants.crossList)
              if (jobRequiresLimitedHardware(architecture, os)) {
                  addPeriodicTriggerHelper(job, '@weekly')
-@@ -2415,20 +2431,6 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2415,20 +2436,6 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                          Utilities.addXUnitDotNETResults(newJob, "${workspaceRelativeFxRoot}/bin/**/testResults.xml")
                      }
                      break
@@ -120,7 +143,7 @@ index e53e830..547b30a 100755
                  case 'armem':
                      // Emulator cross builds for ARM runs on Ubuntu, Ubuntu16.04 and Tizen currently
                      assert (os == 'Ubuntu') || (os == 'Ubuntu16.04') || (os == 'Tizen')
-@@ -2472,6 +2474,7 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2472,6 +2479,7 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                      // Basic archiving of the build, no pal tests
                      Utilities.addArchival(newJob, "bin/Product/**,bin/obj/*/tests/**/*.dylib,bin/obj/*/tests/**/*.so", "bin/Product/**/.nuget/**")
                      break
@@ -128,7 +151,7 @@ index e53e830..547b30a 100755
                  case 'arm':
                      // Non-Windows ARM cross builds on hardware run on Ubuntu only
                      assert (os == 'Ubuntu')
-@@ -2479,6 +2482,11 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2479,6 +2487,11 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                      // Add some useful information to the log file. Ignore return codes.
                      buildCommands += "uname -a || true"
  
@@ -140,7 +163,7 @@ index e53e830..547b30a 100755
                      // Cross build the Ubuntu/arm product using docker with a docker image that contains the correct
                      // Ubuntu cross-compilation toolset (running on a Ubuntu x64 host).
                      // For CoreFX testing, we only need the product build; we don't need to generate the layouts. The product
-@@ -2486,7 +2494,7 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2486,7 +2499,7 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                      // ZIP up the generated CoreFX runtime and tests.
  
                      def dockerImage = getDockerImageName(architecture, os, true)
@@ -149,7 +172,7 @@ index e53e830..547b30a 100755
  
                      buildCommands += "${dockerCmd}\${WORKSPACE}/build.sh ${lowerConfiguration} ${architecture} cross crosscomponent"
  
-@@ -2528,8 +2536,8 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
+@@ -2528,8 +2541,8 @@ def static calculateBuildCommands(def newJob, def scenario, def branch, def isPR
                          //     used by runtest.sh as the "--testNativeBinDir" argument.
  
                          // These commands are assumed to be run from the root of the workspace.
@@ -160,16 +183,43 @@ index e53e830..547b30a 100755
  
                          Utilities.addArchival(newJob, "coreroot.${lowerConfiguration}.zip,testnativebin.${lowerConfiguration}.zip", "")
                      }
-@@ -3095,7 +3103,7 @@ def static CreateWindowsArmTestJob(def dslFactory, def project, def architecture
+@@ -2642,7 +2655,7 @@ def static shouldGenerateJob(def scenario, def isPR, def architecture, def confi
+             return false
+         }
+ 
+-        def isEnabledOS = (os == 'Windows_NT') || (os == 'Ubuntu' && architecture == 'arm') || (os == 'Ubuntu' && isCoreFxScenario(scenario))
++        def isEnabledOS = (os == 'Windows_NT') || (os == 'Ubuntu' && (isCoreFxScenario(scenario) || architecture == 'arm' || architecture == 'arm64'))
+         if (!isEnabledOS) {
+             return false
+         }
+@@ -2677,6 +2690,17 @@ def static shouldGenerateJob(def scenario, def isPR, def architecture, def confi
+                 }
+                 break
+ 
++            case 'arm64':
++                if (os == 'Windows_NT') {
++                    return false
++                }
++                else {
++                    if (!isCoreFxScenario(scenario)) {
++                        return false
++                    }
++                }
++                break
++
+             default:
+                 // arm64, armlb: stress is handled through flow jobs.
+                 // armem: no stress jobs for ARM emulator.
+@@ -3101,7 +3125,7 @@ def static CreateWindowsArmTestJob(def dslFactory, def project, def architecture
  // Returns the newly created job.
  def static CreateOtherTestJob(def dslFactory, def project, def branch, def architecture, def os, def configuration, def scenario, def isPR, def inputCoreCLRBuildName, def inputTestsBuildName)
  {
 -    def isUbuntuArmJob = ((os == "Ubuntu") && (architecture == 'arm')) // ARM Ubuntu running on hardware (not emulator)
-+    def isUbuntuArmJob = ((os == "Ubuntu") && ((architecture == 'arm') || (architecture == 'arm64')) // ARM Ubuntu running on hardware (not emulator)
++    def isUbuntuArmJob = (os == "Ubuntu") && ((architecture == 'arm') || (architecture == 'arm64')) // ARM Ubuntu running on hardware (not emulator)
      def doCoreFxTesting = isCoreFxScenario(scenario)
  
      def workspaceRelativeFxRootLinux = "_/fx" // only used for CoreFX testing
-@@ -3241,12 +3249,7 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
+@@ -3247,12 +3271,7 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
                  shell("uname -a || true")
              }
  
@@ -183,7 +233,7 @@ index e53e830..547b30a 100755
                  shell("mkdir ./bin/CoreFxNative")
  
                  def fxBranch = getFxBranch(branch)
-@@ -3282,8 +3285,8 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
+@@ -3288,8 +3307,8 @@ def static CreateOtherTestJob(def dslFactory, def project, def branch, def archi
              if (!doCoreFxTesting) {
                  if (isUbuntuArmJob) {
                      def lowerConfiguration = configuration.toLowerCase()
@@ -194,7 +244,7 @@ index e53e830..547b30a 100755
                  }
                  else {
                      shell("./build-test.sh ${architecture} ${configuration} generatelayoutonly")
-@@ -3518,7 +3521,7 @@ def static shouldGenerateFlowJob(def scenario, def isPR, def architecture, def c
+@@ -3524,7 +3543,7 @@ def static shouldGenerateFlowJob(def scenario, def isPR, def architecture, def c
      else {
          // Non-Windows
          if (architecture == 'arm64') {
