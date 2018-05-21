@@ -1,0 +1,73 @@
+From 3f1cc8544b3b320bb933fb6013820590974a3ab5 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Mon, 21 May 2018 16:01:09 -0400
+Subject: [PATCH] Fix compareexchangetstring thread safety
+
+---
+ .../compareexchange/compareexchangetstring.cs      | 26 ++++++++++------------
+ 1 file changed, 12 insertions(+), 14 deletions(-)
+
+diff --git a/tests/src/baseservices/threading/interlocked/compareexchange/compareexchangetstring.cs b/tests/src/baseservices/threading/interlocked/compareexchange/compareexchangetstring.cs
+index 3eab212..82f1520 100644
+--- a/tests/src/baseservices/threading/interlocked/compareexchange/compareexchangetstring.cs
++++ b/tests/src/baseservices/threading/interlocked/compareexchange/compareexchangetstring.cs
+@@ -11,15 +11,15 @@ class Class1
+     {
+         int rValue = 0;
+         Thread[] threads = new Thread[100];
+-        ThreadSafe tsi = new ThreadSafe();
+-
+         string strIn = args[0];
++        ThreadSafe tsi = new ThreadSafe(100, strIn);
++
+ 
+         Console.WriteLine("Creating threads");
+         for (int i = 0; i < threads.Length; i++)
+         {
+             threads[i] = new Thread(new ParameterizedThreadStart(tsi.ThreadWorker));
+-            threads[i].Start(strIn);
++            threads[i].Start();
+         }
+ 			
+         tsi.Signal();
+@@ -48,20 +48,10 @@ public class ThreadSafe
+     public string Val = string.Empty;		
+     private int numberOfIterations;
+     private string strIn = string.Empty;
+-    public ThreadSafe(): this(100) { }
+-    public ThreadSafe(int loops)
++    public ThreadSafe(int loops, object obj)
+     {
+         signal = new ManualResetEvent(false);
+         numberOfIterations = loops;
+-    }
+-
+-    public void Signal()
+-    {
+-        signal.Set();
+-    }
+-
+-    public void ThreadWorker(object obj)
+-    {
+         strIn = obj.ToString();
+ 
+         if(0 < strIn.Length)
+@@ -71,7 +61,15 @@ public class ThreadSafe
+             else if("empty" == strIn)
+                 strIn = string.Empty;
+         }
++    }
+ 
++    public void Signal()
++    {
++        signal.Set();
++    }
++
++    public void ThreadWorker(object obj)
++    {
+         signal.WaitOne();
+         for(int i=0;i<numberOfIterations;i++)
+             AddToTotal(strIn);
+-- 
+2.7.4
+
