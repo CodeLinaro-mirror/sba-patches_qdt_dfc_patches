@@ -1,0 +1,27 @@
+From 85e4d78e33294dd1b25171f9e961d89ec7339513 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Tue, 22 May 2018 15:29:51 -0400
+Subject: [PATCH] Mark delete_next_card_table
+
+GCStressIncompatible=true
+IsLongRunningGCTest=true
+---
+ tests/src/Regressions/coreclr/0080/delete_next_card_table.csproj | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/tests/src/Regressions/coreclr/0080/delete_next_card_table.csproj b/tests/src/Regressions/coreclr/0080/delete_next_card_table.csproj
+index 03e87fa..6e11257 100644
+--- a/tests/src/Regressions/coreclr/0080/delete_next_card_table.csproj
++++ b/tests/src/Regressions/coreclr/0080/delete_next_card_table.csproj
+@@ -11,6 +11,8 @@
+     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\..\</SolutionDir>
+     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+     <CLRTestKind>BuildAndRun</CLRTestKind>
++    <GCStressIncompatible>true</GCStressIncompatible>
++    <IsLongRunningGCTest>true</IsLongRunningGCTest>
+     <CLRTestPriority>1</CLRTestPriority>
+   </PropertyGroup>
+   <!-- Default configurations to help VS understand the configurations -->
+-- 
+2.7.4
+
