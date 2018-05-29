@@ -1,12 +1,12 @@
-From aafbd83ffcdd046db4b417beb1484e49ad555156 Mon Sep 17 00:00:00 2001
+From 26f72749eda9bc7f800f09218cc04fe991d65dd9 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Tue, 29 May 2018 13:35:03 -0400
 Subject: [PATCH] Fix GCStress assertion
 
 ---
  src/vm/gccover.cpp | 7 ++++++-
- src/vm/threads.h   | 6 ++++--
- 2 files changed, 10 insertions(+), 3 deletions(-)
+ src/vm/threads.h   | 8 ++++----
+ 2 files changed, 10 insertions(+), 5 deletions(-)
 
 diff --git a/src/vm/gccover.cpp b/src/vm/gccover.cpp
 index a604f85..ed7b037 100644
@@ -27,30 +27,31 @@ index a604f85..ed7b037 100644
  
      // Must flush instruction cache before returning as instruction has been modified.
 diff --git a/src/vm/threads.h b/src/vm/threads.h
-index 70fcb52..2ec52a4 100644
+index 70fcb52..16b0334 100644
 --- a/src/vm/threads.h
 +++ b/src/vm/threads.h
-@@ -4824,8 +4824,9 @@ public:
+@@ -4824,8 +4824,8 @@ public:
          LIMITED_METHOD_CONTRACT;
          PRECONDITION(!HasPendingGCStressInstructionUpdate());
  
 -        m_pbDestCode = pbDestCode;
-         m_pbSrcCode = pbSrcCode;
-+        VolatileStore(m_pbDestCode, pbDestCode);
-+        MemoryBarrier();
+-        m_pbSrcCode = pbSrcCode;
++        VolatileStoreWithoutBarrier<BYTE*>(&m_pbSrcCode, pbSrcCode);
++        VolatileStore<BYTE*>(&m_pbDestCode, pbDestCode);
      }
      bool HasPendingGCStressInstructionUpdate()
      {
-@@ -4838,7 +4839,8 @@ public:
+@@ -4838,8 +4838,8 @@ public:
          LIMITED_METHOD_CONTRACT;
          PRECONDITION(HasPendingGCStressInstructionUpdate());
  
 -        m_pbDestCode = NULL;
-+        VolatileStore(m_pbDestCode, NULL);
-+        MemoryBarrier();
-         m_pbSrcCode = NULL;
+-        m_pbSrcCode = NULL;
++        VolatileStoreWithoutBarrier<BYTE*>(&m_pbDestCode, NULL);
++        VolatileStore<BYTE*>(&m_pbSrcCode, NULL);
      }
  #if defined(GCCOVER_TOLERATE_SPURIOUS_AV)
+     void SetLastAVAddress(LPVOID address)
 -- 
 2.7.4
 
