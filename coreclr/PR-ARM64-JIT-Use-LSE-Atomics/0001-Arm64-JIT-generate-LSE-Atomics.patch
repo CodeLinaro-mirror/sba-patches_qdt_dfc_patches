@@ -1,4 +1,4 @@
-From 93af9b2a07559ed1baf722f2e42749cddc76cd58 Mon Sep 17 00:00:00 2001
+From 091206acad8df0f843afcc8e851ddcc7804e206a Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 24 May 2018 20:08:44 -0400
 Subject: [PATCH] [Arm64] JIT generate LSE Atomics
@@ -7,9 +7,9 @@ When ARMv8.1 LSE Atomics are available, use them to implement
 Interlocked operations.
 ---
  src/jit/codegenarm64.cpp | 77 +++++++++++++++++++++++++++++++++++++++---------
- src/jit/lowerarmarch.cpp |  4 ++-
+ src/jit/lowerarmarch.cpp |  3 +-
  src/jit/lsraarm64.cpp    | 18 +++++++++--
- 3 files changed, 82 insertions(+), 17 deletions(-)
+ 3 files changed, 81 insertions(+), 17 deletions(-)
 
 diff --git a/src/jit/codegenarm64.cpp b/src/jit/codegenarm64.cpp
 index eaaf5ba..6734c3e 100644
@@ -148,17 +148,16 @@ index eaaf5ba..6734c3e 100644
      genProduceReg(treeNode);
  }
 diff --git a/src/jit/lowerarmarch.cpp b/src/jit/lowerarmarch.cpp
-index c8f082b..6303c79 100644
+index c8f082b..9ea20fd 100644
 --- a/src/jit/lowerarmarch.cpp
 +++ b/src/jit/lowerarmarch.cpp
-@@ -90,7 +90,9 @@ bool Lowering::IsContainableImmed(GenTree* parentNode, GenTree* childNode)
+@@ -90,7 +90,8 @@ bool Lowering::IsContainableImmed(GenTree* parentNode, GenTree* childNode)
              case GT_CMPXCHG:
              case GT_LOCKADD:
              case GT_XADD:
 -                return emitter::emitIns_valid_imm_for_add(immVal, size);
-+                return comp->compSupports(InstructionSet_Atomics)
-+                           ? false
-+                           : emitter::emitIns_valid_imm_for_add(immVal, size);
++                return comp->compSupports(InstructionSet_Atomics) ? false
++                                                                  : emitter::emitIns_valid_imm_for_add(immVal, size);
  #elif defined(_TARGET_ARM_)
                  return emitter::emitIns_valid_imm_for_add(immVal, flags);
  #endif
