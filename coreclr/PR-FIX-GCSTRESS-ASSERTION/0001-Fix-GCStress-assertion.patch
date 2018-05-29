@@ -1,0 +1,56 @@
+From aafbd83ffcdd046db4b417beb1484e49ad555156 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Tue, 29 May 2018 13:35:03 -0400
+Subject: [PATCH] Fix GCStress assertion
+
+---
+ src/vm/gccover.cpp | 7 ++++++-
+ src/vm/threads.h   | 6 ++++--
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/src/vm/gccover.cpp b/src/vm/gccover.cpp
+index a604f85..ed7b037 100644
+--- a/src/vm/gccover.cpp
++++ b/src/vm/gccover.cpp
+@@ -1728,7 +1728,12 @@ void DoGcStress (PCONTEXT regs, MethodDesc *pMD)
+     // BUG(github #10318) - when not using allocation contexts, the alloc lock
+     // must be acquired here. Until fixed, this assert prevents random heap corruption.
+     assert(GCHeapUtilities::UseThreadAllocationContexts());
+-    if (!GCHeapUtilities::GetGCHeap()->StressHeap(GetThread()->GetAllocContext()))
++    GCHeapUtilities::GetGCHeap()->StressHeap(GetThread()->GetAllocContext());
++
++    // StressHeap can exit early w/o forcing a SuspendEE to trigger the instruction update
++    // We can not rely on the return code to determine if the instruction update happened
++    // Use HasPendingGCStressInstructionUpdate() to be certain.
++    if(pThread->HasPendingGCStressInstructionUpdate())
+         UpdateGCStressInstructionWithoutGC ();
+ 
+     // Must flush instruction cache before returning as instruction has been modified.
+diff --git a/src/vm/threads.h b/src/vm/threads.h
+index 70fcb52..2ec52a4 100644
+--- a/src/vm/threads.h
++++ b/src/vm/threads.h
+@@ -4824,8 +4824,9 @@ public:
+         LIMITED_METHOD_CONTRACT;
+         PRECONDITION(!HasPendingGCStressInstructionUpdate());
+ 
+-        m_pbDestCode = pbDestCode;
+         m_pbSrcCode = pbSrcCode;
++        VolatileStore(m_pbDestCode, pbDestCode);
++        MemoryBarrier();
+     }
+     bool HasPendingGCStressInstructionUpdate()
+     {
+@@ -4838,7 +4839,8 @@ public:
+         LIMITED_METHOD_CONTRACT;
+         PRECONDITION(HasPendingGCStressInstructionUpdate());
+ 
+-        m_pbDestCode = NULL;
++        VolatileStore(m_pbDestCode, NULL);
++        MemoryBarrier();
+         m_pbSrcCode = NULL;
+     }
+ #if defined(GCCOVER_TOLERATE_SPURIOUS_AV)
+-- 
+2.7.4
+
