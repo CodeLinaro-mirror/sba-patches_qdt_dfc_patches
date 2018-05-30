@@ -1,11 +1,12 @@
-From ba3c2e46aa306c2a881b2664a3ef5097538fded2 Mon Sep 17 00:00:00 2001
+From 664d988670208f17715de25c7a929b47a484b3ba Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Wed, 30 May 2018 13:51:04 -0400
 Subject: [PATCH] [Arm64] Implement genZeroInitFltRegs for float
 
 ---
  src/jit/codegencommon.cpp | 5 +++--
- 1 file changed, 3 insertions(+), 2 deletions(-)
+ tests/arm64/Tests.lst     | 4 ++--
+ 2 files changed, 5 insertions(+), 4 deletions(-)
 
 diff --git a/src/jit/codegencommon.cpp b/src/jit/codegencommon.cpp
 index dde2bb8..d595143 100644
@@ -30,6 +31,28 @@ index dde2bb8..d595143 100644
                  getEmitter()->emitIns_R_I(INS_movi, EA_16BYTE, reg, 0x00, INS_OPTS_16B);
  #else // _TARGET_*
  #error Unsupported or unset target architecture
+diff --git a/tests/arm64/Tests.lst b/tests/arm64/Tests.lst
+index c54b3a4..1dfe0f2 100644
+--- a/tests/arm64/Tests.lst
++++ b/tests/arm64/Tests.lst
+@@ -94745,7 +94745,7 @@ RelativePath=JIT\Regression\JitBlue\DevDiv_590772\DevDiv_590772\DevDiv_590772.cm
+ WorkingDir=JIT\Regression\JitBlue\DevDiv_590772\DevDiv_590772
+ Expected=0
+ MaxAllowedDurationSeconds=600
+-Categories=EXPECTED_FAIL;17968;EXCLUDED
++Categories=EXPECTED_PASS
+ HostStyle=0
+ 
+ [DevDiv_605447.cmd_12217]
+@@ -94753,7 +94753,7 @@ RelativePath=JIT\Regression\JitBlue\DevDiv_605447\DevDiv_605447\DevDiv_605447.cm
+ WorkingDir=JIT\Regression\JitBlue\DevDiv_605447\DevDiv_605447
+ Expected=0
+ MaxAllowedDurationSeconds=600
+-Categories=EXPECTED_FAIL;17966;EXCLUDED
++Categories=EXPECTED_PASS
+ HostStyle=0
+ 
+ [DevDiv_590771.cmd_12218]
 -- 
 2.7.4
 
