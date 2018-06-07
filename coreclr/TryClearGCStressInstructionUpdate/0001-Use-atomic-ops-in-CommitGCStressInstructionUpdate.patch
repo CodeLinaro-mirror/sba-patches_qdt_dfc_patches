@@ -1,12 +1,12 @@
-From 3c57382ec91a733d6a6df2873852d74b6578fb3d Mon Sep 17 00:00:00 2001
+From 0ba148b12b2d6c4ac8de448dfd0aafd97583d01c Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Mon, 4 Jun 2018 13:55:34 -0400
 Subject: [PATCH] Use atomic ops in CommitGCStressInstructionUpdate()
 
 ---
  src/vm/threads.h         | 20 +++++++++++++++-----
- src/vm/threadsuspend.cpp | 20 ++++++++++++--------
- 2 files changed, 27 insertions(+), 13 deletions(-)
+ src/vm/threadsuspend.cpp | 22 +++++++++++++---------
+ 2 files changed, 28 insertions(+), 14 deletions(-)
 
 diff --git a/src/vm/threads.h b/src/vm/threads.h
 index 5cafc61..ed16ac7 100644
@@ -45,7 +45,7 @@ index 5cafc61..ed16ac7 100644
  #if defined(GCCOVER_TOLERATE_SPURIOUS_AV)
      void SetLastAVAddress(LPVOID address)
 diff --git a/src/vm/threadsuspend.cpp b/src/vm/threadsuspend.cpp
-index 65a3841..074af96 100644
+index 65a3841..aa7fae3 100644
 --- a/src/vm/threadsuspend.cpp
 +++ b/src/vm/threadsuspend.cpp
 @@ -5050,30 +5050,34 @@ void Thread::CommitGCStressInstructionUpdate()
@@ -68,8 +68,9 @@ index 65a3841..074af96 100644
  
  #elif defined(_TARGET_ARM_)
  
-         if (GetARMInstructionLength(m_pbDestCode) == 2)
+-        if (GetARMInstructionLength(m_pbDestCode) == 2)
 -            *(WORD*)m_pbDestCode  = *(WORD*)m_pbSrcCode;
++        if (GetARMInstructionLength(pbDestCode) == 2)
 +            *(WORD*)pbDestCode  = *(WORD*)pbSrcCode;
          else
 -            *(DWORD*)m_pbDestCode = *(DWORD*)m_pbSrcCode;
