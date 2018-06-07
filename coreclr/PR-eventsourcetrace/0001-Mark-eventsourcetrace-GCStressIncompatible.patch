@@ -1,0 +1,24 @@
+From c37ba42f8c23f4c8512884456cfb692c5b10fad8 Mon Sep 17 00:00:00 2001
+From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
+Date: Thu, 7 Jun 2018 16:31:10 -0400
+Subject: [PATCH] Mark eventsourcetrace GCStressIncompatible
+
+---
+ tests/src/tracing/eventsource/eventsourcetrace/eventsourcetrace.csproj | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/src/tracing/eventsource/eventsourcetrace/eventsourcetrace.csproj b/tests/src/tracing/eventsource/eventsourcetrace/eventsourcetrace.csproj
+index 8341524..946a624 100644
+--- a/tests/src/tracing/eventsource/eventsourcetrace/eventsourcetrace.csproj
++++ b/tests/src/tracing/eventsource/eventsourcetrace/eventsourcetrace.csproj
+@@ -10,6 +10,7 @@
+     <ProjectTypeGuids>{786C830F-07A1-408B-BD7F-6EE04809D6DB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\..\</SolutionDir>
+     <CLRTestKind>BuildAndRun</CLRTestKind>
++    <GCStressIncompatible>true</GCStressIncompatible>
+     <DefineConstants>$(DefineConstants);STATIC</DefineConstants>
+     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+     <CLRTestPriority>0</CLRTestPriority>
+-- 
+2.7.4
+
