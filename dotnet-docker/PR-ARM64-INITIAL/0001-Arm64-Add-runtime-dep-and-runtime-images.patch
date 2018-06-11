@@ -1,28 +1,118 @@
-From 917fbb30fae063faf295801653321813cab3472b Mon Sep 17 00:00:00 2001
+From ee5750fe3a9a8d3b427120368fb559d352d663a4 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
 
 ---
- 2.2/runtime-deps/bionic/arm64v8/Dockerfile         |  21 ++
- 2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile   |  21 ++
- 2.2/runtime/bionic/arm64v8/Dockerfile              |  17 +
- 2.2/runtime/stretch-slim/arm64v8/Dockerfile        |  17 +
- README.md                                          |   9 +
- .../dotnet-docker-linux-arm64v8-images.json        | 363 +++++++++++++++++++++
- build-pipeline/pipeline.json                       |  14 +
- manifest.json                                      |  52 +++
- netci.groovy                                       |   2 +-
- scripts/TagsDocumentationTemplate.md               |   8 +
- test/Microsoft.DotNet.Docker.Tests/ImageData.cs    |   1 +
- test/Microsoft.DotNet.Docker.Tests/ImageTests.cs   |   2 +
- 12 files changed, 526 insertions(+), 1 deletion(-)
+ .vsts.pipelines/templates/build-all.yml          |  8 ++++
+ .vsts.pipelines/templates/build-finalize.yml     |  1 +
+ .vsts.pipelines/templates/build-linux-arm64.yml  | 45 ++++++++++++++++++++
+ 2.2/runtime-deps/bionic/arm64v8/Dockerfile       | 21 ++++++++++
+ 2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile | 21 ++++++++++
+ 2.2/runtime/bionic/arm64v8/Dockerfile            | 17 ++++++++
+ 2.2/runtime/stretch-slim/arm64v8/Dockerfile      | 17 ++++++++
+ README.md                                        |  9 ++++
+ manifest.json                                    | 52 ++++++++++++++++++++++++
+ netci.groovy                                     |  2 +-
+ scripts/TagsDocumentationTemplate.md             |  8 ++++
+ test/Microsoft.DotNet.Docker.Tests/ImageData.cs  |  1 +
+ test/Microsoft.DotNet.Docker.Tests/ImageTests.cs |  2 +
+ 13 files changed, 203 insertions(+), 1 deletion(-)
+ create mode 100644 .vsts.pipelines/templates/build-linux-arm64.yml
  create mode 100644 2.2/runtime-deps/bionic/arm64v8/Dockerfile
  create mode 100644 2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile
  create mode 100644 2.2/runtime/bionic/arm64v8/Dockerfile
  create mode 100644 2.2/runtime/stretch-slim/arm64v8/Dockerfile
- create mode 100644 build-pipeline/dotnet-docker-linux-arm64v8-images.json
 
+diff --git a/.vsts.pipelines/templates/build-all.yml b/.vsts.pipelines/templates/build-all.yml
+index 3674ce9..102a95f 100644
+--- a/.vsts.pipelines/templates/build-all.yml
++++ b/.vsts.pipelines/templates/build-all.yml
+@@ -12,6 +12,9 @@ parameters:
+   matrixLinuxArm32v7:
+     Build_2_1:
+       buildPath: 2.1*
++  matrixLinuxArm64:
++    Build_2_2:
++      buildPath: 2.2*
+   matrixWindowsSac2016Amd64:
+     Build_1_*:
+       buildPath: 1.*
+@@ -47,6 +50,11 @@ phases:
+       imageBuilderImage: ${{ parameters.imageBuilderLinuxImage }}
+       manifest: ${{ parameters.manifest }}
+       matrix: ${{ parameters.matrixLinuxArm32v7 }}
++  - template: build-linux-arm64.yml
++    parameters:
++      imageBuilderImage: ${{ parameters.imageBuilderLinuxImage }}
++      manifest: ${{ parameters.manifest }}
++      matrix: ${{ parameters.matrixLinuxArm64 }}
+   - template: build-windows-amd64.yml
+     parameters:
+       phase: NanoServerSac2016_amd64
+diff --git a/.vsts.pipelines/templates/build-finalize.yml b/.vsts.pipelines/templates/build-finalize.yml
+index 46cd288..1a01efd 100644
+--- a/.vsts.pipelines/templates/build-finalize.yml
++++ b/.vsts.pipelines/templates/build-finalize.yml
+@@ -6,6 +6,7 @@ phases:
+     dependsOn:
+       - Linux_amd64
+       - Linux_arm32v7
++      - Linux_arm64
+       - NanoServerSac2016_amd64
+       - NanoServer1709_amd64
+       - NanoServer1803_amd64
+diff --git a/.vsts.pipelines/templates/build-linux-arm64.yml b/.vsts.pipelines/templates/build-linux-arm64.yml
+new file mode 100644
+index 0000000..3b66226
+--- /dev/null
++++ b/.vsts.pipelines/templates/build-linux-arm64.yml
+@@ -0,0 +1,45 @@
++parameters:
++  imageBuilderImage: null
++  manifest: null
++  matrix: {}
++phases:
++  - phase: Linux_arm32v7
++    queue:
++      name: DotNetCore-Infra
++      demands:
++        - VSTS_OS -equals Windows_10_Enterprise
++        - DockerVersion
++      parallel: 2
++      matrix: ${{ parameters.matrix }}
++    variables:
++      docker.baseArtifactName: $(Build.BuildId)
++      docker.certVolumeArg: -v cert_$(docker.baseArtifactName):/docker-certs
++      docker.commonRunArgs: --rm -v $(docker.repoVolumeName):/repo -w /repo $(docker.certVolumeArg) -e DOCKER_CERT_PATH=/docker-certs -e DOCKER_TLS_VERIFY=1 -e DOCKER_HOST=tcp://$(PiIp):2376
++      docker.gitEnabledimage: buildpack-deps:stretch-scm
++      docker.repoVolumeName: repo_$(docker.baseArtifactName)
++      docker.setupContainerName: setup_$(docker.baseArtifactName)
++      imageBuilder.customArgs: --var VersionFilter=$(buildPath) --var ArchitectureFilter=arm64
++      imageBuilder.image: ${{ parameters.imageBuilderImage }}
++      manifest: ${{ parameters.manifest }}
++    steps:
++      - template: docker-cleanup-windows.yml
++      - script: docker pull $(imageBuilder.image)
++        displayName: Pull Image Builder
++      - script: docker create $(docker.certVolumeArg) --name $(docker.setupContainerName) $(imageBuilder.image)
++        displayName: Create Setup Container
++      - script: docker cp c:/docker-certs $(docker.setupContainerName):/
++        displayName: Copy Docker Certs
++      - script: docker rm -f $(docker.setupContainerName)
++        displayName: Cleanup container
++        continueOnError: true
++      - script: docker run $(docker.commonRunArgs) --name clone_$(docker.baseArtifactName) $(docker.gitEnabledimage) git clone https://github.com/dotnet/dotnet-docker.git /repo
++        displayName: Clone Repo
++      - script: docker run $(docker.commonRunArgs) --name checkout_$(docker.baseArtifactName) $(docker.gitEnabledimage) git checkout $(Build.SourceVersion)
++        displayName: Checkout Source
++      - script: docker run $(docker.commonRunArgs) --name image_builder_$(docker.baseArtifactName) $(imageBuilder.image) build --manifest $(manifest) --path $(buildPath) --architecture arm64 --skip-test --push --username $(dockerRegistry.userName) --password $(BotAccount-dotnet-dockerhub-bot-password) $(imageBuilder.customArgs) $(imageBuilder.queueArgs)
++        displayName: Build Images
++      - script: docker run $(docker.commonRunArgs) --name cleanup_$(docker.baseArtifactName) --entrypoint docker $(imageBuilder.image) system prune -a -f
++        displayName: Cleanup ARM64 Docker
++        condition: always()
++        continueOnError: true
++      - template: docker-cleanup-windows.yml
 diff --git a/2.2/runtime-deps/bionic/arm64v8/Dockerfile b/2.2/runtime-deps/bionic/arm64v8/Dockerfile
 new file mode 100644
 index 0000000..fe99215
@@ -124,12 +214,12 @@ index 0000000..8120b04
 +    && rm dotnet.tar.gz \
 +    && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 diff --git a/README.md b/README.md
-index de8228b..8b3e1b3 100644
+index a2a571c..57b5484 100644
 --- a/README.md
 +++ b/README.md
-@@ -102,6 +102,15 @@ After the application starts, navigate to `http://localhost:8000` in your web br
- - [`2.1.0-rc1-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-rc1-runtime-deps`, `2.1-runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
- - [`2.1.0-rc1-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
+@@ -99,6 +99,15 @@ See [Hosting ASP.NET Core Images with Docker over HTTPS](https://github.com/dotn
+ - [`2.1.1-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.1-runtime-deps`, `2.1-runtime-deps`, `runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
+ - [`2.1.1-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
  
 +# Linux arm64 tags
 +
@@ -140,408 +230,14 @@ index de8228b..8b3e1b3 100644
 +- [`2.2.0-preview1-runtime-deps-stretch-slim-arm64v8`, `2.2-runtime-deps-stretch-slim-arm64v8` (*2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.2/runtime-deps/stretch-slim/arm64v8/Dockerfile)
 +- [`2.2.0-preview1-runtime-deps-bionic-arm64v8`, `2.2-runtime-deps-bionic-arm64v8` (*2.2/runtime-deps/bionic/arm64v8/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.2/runtime-deps/bionic/arm64v8/Dockerfile)
 +
- For more information about these images and their history, please see [the relevant Dockerfile](https://github.com/dotnet/dotnet-docker/search?utf8=%E2%9C%93&q=FROM&type=Code). These images are updated via [pull requests to the `dotnet/dotnet-docker` GitHub repo](https://github.com/dotnet/dotnet-docker/pulls?utf8=%E2%9C%93&q=).
+ For more information about these images and their history, please see [the relevant Dockerfile](https://github.com/dotnet/dotnet-docker/search?utf8=%E2%9C%93&q=FROM&type=Code). These images are updated via [pull requests to the `dotnet/dotnet-docker` GitHub repo](https://github.com/dotnet/dotnet-docker/pulls).
  
  ## What is .NET Core?
-diff --git a/build-pipeline/dotnet-docker-linux-arm64v8-images.json b/build-pipeline/dotnet-docker-linux-arm64v8-images.json
-new file mode 100644
-index 0000000..92501e2
---- /dev/null
-+++ b/build-pipeline/dotnet-docker-linux-arm64v8-images.json
-@@ -0,0 +1,363 @@
-+{
-+  "build": [
-+    {
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Cleanup Docker",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "system prune -a -f",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "environment": {},
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Pull image-builder",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "pull $(imageBuilder.imageName)",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "environment": {},
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Create container",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "create $(docker.certVolumeArg) --name $(docker.containerName) $(imageBuilder.imageName)",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "environment": {},
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Copy Docker Certs",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker ",
-+        "arguments": "cp c:/docker-certs $(docker.containerName):/",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "environment": {},
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Cleanup container",
-+      "timeoutInMinutes": 0,
-+      "condition": "always()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "rm -f $(docker.containerName)",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "environment": {},
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Clone Repo",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "run $(docker.commonRunArgs) $(docker.gitEnabledImageName) git clone https://github.com/dotnet/dotnet-docker.git /repo",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "environment": {},
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Checkout Source",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "run $(docker.commonRunArgs) $(docker.gitEnabledImageName) git checkout $(Build.SourceVersion)",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": false,
-+      "displayName": "Build ARM64 images",
-+      "timeoutInMinutes": 0,
-+      "condition": "succeeded()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "$(docker.runImageBuilder) $(imageBuilder.arm64BuildArgs)",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": true,
-+      "displayName": "Cleanup ARM64 Docker",
-+      "timeoutInMinutes": 0,
-+      "condition": "always()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "run $(docker.commonRunArgs) --entrypoint docker $(imageBuilder.imageName) system prune -a -f",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    },
-+    {
-+      "enabled": true,
-+      "continueOnError": false,
-+      "alwaysRun": true,
-+      "displayName": "Cleanup Docker",
-+      "timeoutInMinutes": 0,
-+      "condition": "always()",
-+      "task": {
-+        "id": "d9bafed4-0b18-4f58-968d-86655b4d2ce9",
-+        "versionSpec": "1.*",
-+        "definitionType": "task"
-+      },
-+      "inputs": {
-+        "filename": "docker",
-+        "arguments": "system prune -a -f",
-+        "workingFolder": "",
-+        "failOnStandardError": "false"
-+      }
-+    }
-+  ],
-+  "options": [
-+    {
-+      "enabled": false,
-+      "definition": {
-+        "id": "5bc3cfb7-6b54-4a4b-b5d2-a3905949f8a6"
-+      },
-+      "inputs": {}
-+    },
-+    {
-+      "enabled": false,
-+      "definition": {
-+        "id": "7c555368-ca64-4199-add6-9ebaf0b0137d"
-+      },
-+      "inputs": {
-+        "multipliers": "[]",
-+        "parallel": "false",
-+        "continueOnError": "true",
-+        "additionalFields": "{}"
-+      }
-+    },
-+    {
-+      "enabled": false,
-+      "definition": {
-+        "id": "a9db38f9-9fdc-478c-b0f9-464221e58316"
-+      },
-+      "inputs": {
-+        "workItemType": "234347",
-+        "assignToRequestor": "true",
-+        "additionalFields": "{}"
-+      }
-+    },
-+    {
-+      "enabled": false,
-+      "definition": {
-+        "id": "57578776-4c22-4526-aeb0-86b6da17ee9c"
-+      },
-+      "inputs": {}
-+    }
-+  ],
-+  "variables": {
-+    "system.debug": {
-+      "value": "false",
-+      "allowOverride": true
-+    },
-+    "docker.commonRunArgs": {
-+      "value": "--rm -v $(docker.repoVolumeName):/repo -w /repo $(docker.dockerConfigArgs) --name $(docker.containerName)"
-+    },
-+    "docker.runImageBuilder": {
-+      "value": "run $(docker.commonRunArgs) $(imageBuilder.imageName)"
-+    },
-+    "docker.containerName": {
-+      "value": "$(Build.DefinitionName)-$(Build.BuildId)"
-+    },
-+    "docker.gitEnabledImageName": {
-+      "value": "buildpack-deps:stretch-scm"
-+    },
-+    "docker.dockerConfigArgs": {
-+      "value": "$(docker.certVolumeArg) -e DOCKER_CERT_PATH=/docker-certs -e DOCKER_TLS_VERIFY=1 -e DOCKER_HOST=tcp://$(PiIp):2376",
-+      "allowOverride": true
-+    },
-+    "docker.certVolumeArg": {
-+      "value": "-v cert-$(Build.DefinitionName)-$(Build.BuildId):/docker-certs"
-+    },
-+    "docker.repoVolumeName": {
-+      "value": "repo-$(Build.DefinitionName)-$(Build.BuildId)"
-+    },
-+    "imageBuilder.imageName": {
-+      "value": "microsoft/dotnet-buildtools-prereqs:image-builder-debian-20180330181728"
-+    },
-+    "imageBuilder.manifest": {
-+      "value": "manifest.json"
-+    },
-+    "imageBuilder.commonArgs": {
-+      "value": "build --manifest $(imageBuilder.manifest) $(PB_imageBuilder_queueCustomArgs)",
-+      "allowOverride": true
-+    },
-+    "imageBuilder.arm64BuildArgs": {
-+      "value": "$(imageBuilder.commonArgs) --path $(PB_imageBuilder_path) --architecture arm64 --skip-test --var VersionFilter=$(PB_imageBuilder_path) --var ArchitectureFilter=arm64 $(PB_imageBuilder_customArgs) --push --username $(PB_docker_username) --password $(PB_docker_password)",
-+      "allowOverride": true
-+    },
-+    "PB_docker_password": {
-+      "value": null,
-+      "isSecret": true
-+    },
-+    "PB_imageBuilder_customArgs": {
-+      "value": ""
-+    },
-+    "PB_imageBuilder_path": {
-+      "value": "*"
-+    },
-+    "PB_imageBuilder_queueCustomArgs": {
-+      "value": "",
-+      "allowOverride": true
-+    }
-+  },
-+  "demands": [
-+    "VSTS_OS -equals Windows_10_Enterprise",
-+    "DockerVersion"
-+  ],
-+  "retentionRules": [
-+    {
-+      "branches": [
-+        "+refs/heads/*"
-+      ],
-+      "artifacts": [],
-+      "artifactTypesToDelete": [
-+        "FilePath",
-+        "SymbolStore"
-+      ],
-+      "daysToKeep": 10,
-+      "minimumToKeep": 1,
-+      "deleteBuildRecord": true,
-+      "deleteTestResults": true
-+    }
-+  ],
-+  "jobAuthorizationScope": "projectCollection",
-+  "jobTimeoutInMinutes": 90,
-+  "jobCancelTimeoutInMinutes": 5,
-+  "repository": {
-+    "properties": {
-+      "cleanOptions": "3",
-+      "gitLfsSupport": "false",
-+      "skipSyncSource": "false",
-+      "reportBuildStatus": "true",
-+      "fetchDepth": "0",
-+      "connectedServiceId": "1e3b2b41-8d83-4240-a16f-6fc0b825d0d6",
-+      "apiUrl": "https://api.github.com/repos/dotnet/dotnet-docker",
-+      "branchesUrl": "https://api.github.com/repos/dotnet/dotnet-docker/branches",
-+      "cloneUrl": "https://github.com/dotnet/dotnet-docker.git",
-+      "refsUrl": "https://api.github.com/repos/dotnet/dotnet-docker/git/refs",
-+      "checkoutNestedSubmodules": "false"
-+    },
-+    "id": "https://github.com/dotnet/dotnet-docker.git",
-+    "type": "GitHub",
-+    "name": "dotnet/dotnet-docker",
-+    "url": "https://github.com/dotnet/dotnet-docker.git",
-+    "defaultBranch": "master",
-+    "clean": "true",
-+    "checkoutSubmodules": false
-+  },
-+  "processParameters": {},
-+  "quality": "definition",
-+  "queue": {
-+    "id": 832,
-+    "name": "DotNetCore-Infra",
-+    "pool": {
-+      "id": 135,
-+      "name": "DotNetCore-Infra"
-+    }
-+  },
-+  "id": 6214,
-+  "name": "dotnet-docker-linux-arm64v8-images",
-+  "url": "https://devdiv.visualstudio.com/0bdbc590-a062-4c3f-b0f6-9383f67865ee/_apis/build/Definitions/6214",
-+  "path": "\\",
-+  "type": "build",
-+  "project": {
-+    "id": "0bdbc590-a062-4c3f-b0f6-9383f67865ee",
-+    "name": "DevDiv",
-+    "description": "Visual Studio and DevDiv team project for git source code repositories.  Work items will be added for Adams, Dev14 work items are tracked in vstfdevdiv.  ",
-+    "url": "https://devdiv.visualstudio.com/_apis/projects/0bdbc590-a062-4c3f-b0f6-9383f67865ee",
-+    "state": "wellFormed",
-+    "revision": 418097676
-+  }
-+}
-diff --git a/build-pipeline/pipeline.json b/build-pipeline/pipeline.json
-index c97d30e..791f6e3 100644
---- a/build-pipeline/pipeline.json
-+++ b/build-pipeline/pipeline.json
-@@ -54,6 +54,20 @@
-       ]
-     },
-     {
-+      "Name": "Build Linux ARM64v8 Images",
-+      "Parameters": {
-+        "TreatWarningsAsErrors": "false"
-+      },
-+      "Definitions": [
-+        {
-+          "Name": "dotnet-docker-linux-arm64v8-images",
-+          "Parameters": {
-+            "PB_imageBuilder_path": "2.2*"
-+          }
-+        }
-+      ]
-+    },
-+    {
-       "Name": "Build Windows sac2016 AMD64 Images",
-       "Parameters": {
-         "TreatWarningsAsErrors": "false"
 diff --git a/manifest.json b/manifest.json
-index eba651d..608d53a 100644
+index 7fac755..c4bb2fd 100644
 --- a/manifest.json
 +++ b/manifest.json
-@@ -627,6 +627,58 @@
+@@ -683,6 +683,58 @@
                "variant": "v7"
              }
            ]
@@ -601,10 +297,10 @@ index eba651d..608d53a 100644
        ]
      }
 diff --git a/netci.groovy b/netci.groovy
-index 7a8b9fa..0f9649a 100644
+index 551d86d..700248c 100644
 --- a/netci.groovy
 +++ b/netci.groovy
-@@ -16,7 +16,7 @@ platformList.each { platform ->
+@@ -19,7 +19,7 @@ platformList.each { platform ->
          versionList = ['1.', '2.0', '2.1']
      }
      else {
@@ -614,12 +310,12 @@ index 7a8b9fa..0f9649a 100644
  
      versionList.each { version ->
 diff --git a/scripts/TagsDocumentationTemplate.md b/scripts/TagsDocumentationTemplate.md
-index bc6fdda..85430b5 100644
+index c449837..735a155 100644
 --- a/scripts/TagsDocumentationTemplate.md
 +++ b/scripts/TagsDocumentationTemplate.md
-@@ -67,3 +67,11 @@ $(TagDoc:2.1.0-rc1-runtime-bionic-arm32v7)
- $(TagDoc:2.1.0-rc1-runtime-deps-stretch-slim-arm32v7)
- $(TagDoc:2.1.0-rc1-runtime-deps-bionic-arm32v7)
+@@ -61,3 +61,11 @@ $(TagDoc:2.1.1-runtime-bionic-arm32v7)
+ $(TagDoc:2.1.1-runtime-deps-stretch-slim-arm32v7)
+ $(TagDoc:2.1.1-runtime-deps-bionic-arm32v7)
  
 +# Linux arm64 tags
 +
@@ -630,7 +326,7 @@ index bc6fdda..85430b5 100644
 +$(TagDoc:2.2.0-preview1-runtime-deps-stretch-slim-arm64v8)
 +$(TagDoc:2.2.0-preview1-runtime-deps-bionic-arm64v8)
 diff --git a/test/Microsoft.DotNet.Docker.Tests/ImageData.cs b/test/Microsoft.DotNet.Docker.Tests/ImageData.cs
-index e03c447..c574359 100644
+index 99ab325..e476ee5 100644
 --- a/test/Microsoft.DotNet.Docker.Tests/ImageData.cs
 +++ b/test/Microsoft.DotNet.Docker.Tests/ImageData.cs
 @@ -20,6 +20,7 @@ namespace Microsoft.DotNet.Docker.Tests
@@ -639,10 +335,10 @@ index e03c447..c574359 100644
          public bool IsArm { get => String.Equals("arm", Architecture, StringComparison.OrdinalIgnoreCase); }
 +        public bool IsArm64 { get => String.Equals("arm64", Architecture, StringComparison.OrdinalIgnoreCase); }
          public string OsVariant { get; set; }
-         public string PlatformOS { get; set; }
  
+         public string RuntimeDepsVersion
 diff --git a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
-index 48cf3cf..6711d98 100644
+index 30732b3..2c8feef 100644
 --- a/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
 +++ b/test/Microsoft.DotNet.Docker.Tests/ImageTests.cs
 @@ -40,6 +40,8 @@ namespace Microsoft.DotNet.Docker.Tests
