@@ -1,4 +1,4 @@
-From ee5750fe3a9a8d3b427120368fb559d352d663a4 Mon Sep 17 00:00:00 2001
+From de1267e13c04a557c85c5a9059c0e1a63ad2ffa9 Mon Sep 17 00:00:00 2001
 From: Steve MacLean <sdmaclea.qdt@qualcommdatacenter.com>
 Date: Thu, 26 Apr 2018 17:31:13 -0400
 Subject: [PATCH] [Arm64] Add runtime-dep and runtime images
@@ -64,7 +64,7 @@ index 46cd288..1a01efd 100644
        - NanoServer1803_amd64
 diff --git a/.vsts.pipelines/templates/build-linux-arm64.yml b/.vsts.pipelines/templates/build-linux-arm64.yml
 new file mode 100644
-index 0000000..3b66226
+index 0000000..ab28843
 --- /dev/null
 +++ b/.vsts.pipelines/templates/build-linux-arm64.yml
 @@ -0,0 +1,45 @@
@@ -73,7 +73,7 @@ index 0000000..3b66226
 +  manifest: null
 +  matrix: {}
 +phases:
-+  - phase: Linux_arm32v7
++  - phase: Linux_arm64
 +    queue:
 +      name: DotNetCore-Infra
 +      demands:
