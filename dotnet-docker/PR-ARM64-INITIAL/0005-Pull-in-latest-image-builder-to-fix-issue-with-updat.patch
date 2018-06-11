@@ -1,0 +1,24 @@
+From 117b0093ed6f8a784a9a76725aecf388c76f19d8 Mon Sep 17 00:00:00 2001
+From: Michael Simons <msimons@microsoft.com>
+Date: Thu, 7 Jun 2018 14:45:41 -0500
+Subject: [PATCH] Pull in latest image-builder to fix issue with updating DH
+ readme (#576)
+
+---
+ .vsts.pipelines/templates/build-all.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.vsts.pipelines/templates/build-all.yml b/.vsts.pipelines/templates/build-all.yml
+index cee0467..bdcf040 100644
+--- a/.vsts.pipelines/templates/build-all.yml
++++ b/.vsts.pipelines/templates/build-all.yml
+@@ -1,5 +1,5 @@
+ parameters:
+-  imageBuilderLinuxImage: microsoft/dotnet-buildtools-prereqs:image-builder-debian-20180601162756
++  imageBuilderLinuxImage: microsoft/dotnet-buildtools-prereqs:image-builder-debian-20180607190320
+   imageBuilderWindowsImage: microsoft/dotnet-buildtools-prereqs:image-builder-nanoserver-20180601092731
+   manifest: manifest.json
+   matrixLinuxAmd64:
+-- 
+2.7.4
+

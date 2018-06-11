@@ -1,0 +1,960 @@
+From cc6e6af14dab6af59a5369bc421229d20d724240 Mon Sep 17 00:00:00 2001
+From: Michael Simons <msimons@microsoft.com>
+Date: Thu, 7 Jun 2018 15:41:18 -0500
+Subject: [PATCH] Update 2.1 images to latest 2.1.1 (#572)
+
+---
+ 2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile  |  4 +-
+ 2.1/aspnetcore-runtime/bionic/amd64/Dockerfile     |  4 +-
+ 2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile   |  4 +-
+ .../nanoserver-1709/amd64/Dockerfile               |  4 +-
+ .../nanoserver-1803/amd64/Dockerfile               |  4 +-
+ .../nanoserver-sac2016/amd64/Dockerfile            |  4 +-
+ .../stretch-slim/amd64/Dockerfile                  |  4 +-
+ .../stretch-slim/arm32v7/Dockerfile                |  4 +-
+ 2.1/runtime/alpine3.7/amd64/Dockerfile             |  4 +-
+ 2.1/runtime/bionic/amd64/Dockerfile                |  4 +-
+ 2.1/runtime/bionic/arm32v7/Dockerfile              |  4 +-
+ 2.1/runtime/nanoserver-1709/amd64/Dockerfile       |  4 +-
+ 2.1/runtime/nanoserver-1803/amd64/Dockerfile       |  4 +-
+ 2.1/runtime/nanoserver-sac2016/amd64/Dockerfile    |  4 +-
+ 2.1/runtime/stretch-slim/amd64/Dockerfile          |  4 +-
+ 2.1/runtime/stretch-slim/arm32v7/Dockerfile        |  4 +-
+ 2.1/sdk/alpine3.7/amd64/Dockerfile                 |  4 +-
+ 2.1/sdk/bionic/amd64/Dockerfile                    |  4 +-
+ 2.1/sdk/bionic/arm32v7/Dockerfile                  |  4 +-
+ 2.1/sdk/nanoserver-1709/amd64/Dockerfile           |  4 +-
+ 2.1/sdk/nanoserver-1803/amd64/Dockerfile           |  4 +-
+ 2.1/sdk/nanoserver-sac2016/amd64/Dockerfile        |  4 +-
+ 2.1/sdk/stretch/amd64/Dockerfile                   |  4 +-
+ 2.1/sdk/stretch/arm32v7/Dockerfile                 |  4 +-
+ README.md                                          | 58 ++++++++---------
+ manifest.json                                      | 74 +++++++++++-----------
+ scripts/TagsDocumentationTemplate.md               | 58 ++++++++---------
+ .../Dockerfile.linux.testapp.selfcontained         |  3 +-
+ 28 files changed, 145 insertions(+), 144 deletions(-)
+
+diff --git a/2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile b/2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile
+index 1cc4414..7a16444 100644
+--- a/2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile
++++ b/2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile
+@@ -6,12 +6,12 @@ RUN apk add --no-cache libuv \
+     && ln -s /usr/lib/libuv.so.1 /usr/lib/libuv.so
+ 
+ # Install ASP.NET Core
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN apk add --no-cache --virtual .build-deps \
+         openssl \
+     && wget -O aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-musl-x64.tar.gz \
+-    && aspnetcore_sha512='001cb500bfbc1bc5843943979101f402f0bc575bce4f87cfa301b4ec7ded801a3376520d80de87990cbf21f1617647fb40dbf21051c6627549bd365232bfa5f7' \
++    && aspnetcore_sha512='d4431455bde9217652e39c1ffdbbc6067bc24c14590c42a178c51fc0cde153f8f1740dc3bbc3f2afd5b7c2e35c855d1974ad28b9ca311c9dd607cd76fea7ba42' \
+     && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/aspnetcore-runtime/bionic/amd64/Dockerfile b/2.1/aspnetcore-runtime/bionic/amd64/Dockerfile
+index 87c1a66..c3a0ec5 100644
+--- a/2.1/aspnetcore-runtime/bionic/amd64/Dockerfile
++++ b/2.1/aspnetcore-runtime/bionic/amd64/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-x64.tar.gz \
+-    && aspnetcore_sha512='0f37dc0fabf467c36866ceddd37c938f215c57b10c638d9ee572316a33ae66f7479a1717ab8a5dbba5a8d2661f09c09fcdefe1a3f8ea41aef5db489a921ca6f0' \
++    && aspnetcore_sha512='7097a0d92810170caf49085425ed574b8af70c75379b7e3d5b84f8c2f4188a9e98c94f6b941e0092af52539731c2af610609bca97dd5a76d78f9394a1cebda66' \
+     && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
+index bec4d2f..258c617 100644
+--- a/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
++++ b/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install ASP.NET Core
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-arm.tar.gz \
+-    && aspnetcore_sha512='c9f2f573f034c104ea24579a72a0e4416d73ea01109b25ad538fc854ea498bcb778e60492adb64192069c7d564b644cd4c49623e276c24368a03d1d251292db9' \
++    && aspnetcore_sha512='3a49919c5efb5d3fe5b566a52f07aaeb4d6d1ee438510f23f827e76bff63f653f172369cade4ebd68326e12e8f1dd77c45281c1d44ef864c5b46c7f72b80b761' \
+     && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile b/2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile
+index a1b465c..fb468c7 100644
+--- a/2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile
++++ b/2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile
+@@ -6,10 +6,10 @@ FROM microsoft/windowsservercore:1709 AS installer-env
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Install ASP.NET Core Runtime
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN Invoke-WebRequest -OutFile aspnetcore.zip https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$Env:ASPNETCORE_VERSION/aspnetcore-runtime-$Env:ASPNETCORE_VERSION-win-x64.zip; `
+-    $aspnetcore_sha512 = 'fdab464f151fa38a5537d79b4a1ec89a8cae8c1e1a06fe9b1d6e9c92a31c1c0f59796a933df2cfced07172fa81e2c8d8ee10c0cae4f16b93f2dd56a70527598e'; `
++    $aspnetcore_sha512 = '48b025ef28fff56d378adf30ce55d862d3db3c7d6c4a90c8542654ca0bdf9df5ad81f829c76b831af849ae585615d5ab4d9a1dbbf9f40b959a4c1b9dc1e02c5f'; `
+     if ((Get-FileHash aspnetcore.zip -Algorithm sha512).Hash -ne $aspnetcore_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile b/2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile
+index 10da667..1913822 100644
+--- a/2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile
++++ b/2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile
+@@ -6,10 +6,10 @@ FROM microsoft/windowsservercore:1803 AS installer-env
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Install ASP.NET Core Runtime
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN Invoke-WebRequest -OutFile aspnetcore.zip https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$Env:ASPNETCORE_VERSION/aspnetcore-runtime-$Env:ASPNETCORE_VERSION-win-x64.zip; `
+-    $aspnetcore_sha512 = 'fdab464f151fa38a5537d79b4a1ec89a8cae8c1e1a06fe9b1d6e9c92a31c1c0f59796a933df2cfced07172fa81e2c8d8ee10c0cae4f16b93f2dd56a70527598e'; `
++    $aspnetcore_sha512 = '48b025ef28fff56d378adf30ce55d862d3db3c7d6c4a90c8542654ca0bdf9df5ad81f829c76b831af849ae585615d5ab4d9a1dbbf9f40b959a4c1b9dc1e02c5f'; `
+     if ((Get-FileHash aspnetcore.zip -Algorithm sha512).Hash -ne $aspnetcore_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile b/2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile
+index e11d835..00cd939 100644
+--- a/2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile
++++ b/2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile
+@@ -4,10 +4,10 @@ FROM microsoft/nanoserver:sac2016
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Install ASP.NET Core Runtime
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN Invoke-WebRequest -OutFile aspnetcore.zip https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$Env:ASPNETCORE_VERSION/aspnetcore-runtime-$Env:ASPNETCORE_VERSION-win-x64.zip; `
+-    $aspnetcore_sha512 = 'fdab464f151fa38a5537d79b4a1ec89a8cae8c1e1a06fe9b1d6e9c92a31c1c0f59796a933df2cfced07172fa81e2c8d8ee10c0cae4f16b93f2dd56a70527598e'; `
++    $aspnetcore_sha512 = '48b025ef28fff56d378adf30ce55d862d3db3c7d6c4a90c8542654ca0bdf9df5ad81f829c76b831af849ae585615d5ab4d9a1dbbf9f40b959a4c1b9dc1e02c5f'; `
+     if ((Get-FileHash aspnetcore.zip -Algorithm sha512).Hash -ne $aspnetcore_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile b/2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile
+index 5b115b2..c4da117 100644
+--- a/2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile
++++ b/2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install ASP.NET Core
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-x64.tar.gz \
+-    && aspnetcore_sha512='0f37dc0fabf467c36866ceddd37c938f215c57b10c638d9ee572316a33ae66f7479a1717ab8a5dbba5a8d2661f09c09fcdefe1a3f8ea41aef5db489a921ca6f0' \
++    && aspnetcore_sha512='7097a0d92810170caf49085425ed574b8af70c75379b7e3d5b84f8c2f4188a9e98c94f6b941e0092af52539731c2af610609bca97dd5a76d78f9394a1cebda66' \
+     && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
+index 12a19bc..17c1a27 100644
+--- a/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
++++ b/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install ASP.NET Core
+-ENV ASPNETCORE_VERSION 2.1.0
++ENV ASPNETCORE_VERSION 2.1.1-rtm-30843
+ 
+ RUN curl -SL --output aspnetcore.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/aspnetcore/Runtime/$ASPNETCORE_VERSION/aspnetcore-runtime-$ASPNETCORE_VERSION-linux-arm.tar.gz \
+-    && aspnetcore_sha512='c9f2f573f034c104ea24579a72a0e4416d73ea01109b25ad538fc854ea498bcb778e60492adb64192069c7d564b644cd4c49623e276c24368a03d1d251292db9' \
++    && aspnetcore_sha512='3a49919c5efb5d3fe5b566a52f07aaeb4d6d1ee438510f23f827e76bff63f653f172369cade4ebd68326e12e8f1dd77c45281c1d44ef864c5b46c7f72b80b761' \
+     && echo "$aspnetcore_sha512  aspnetcore.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf aspnetcore.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/runtime/alpine3.7/amd64/Dockerfile b/2.1/runtime/alpine3.7/amd64/Dockerfile
+index e34080d..a9e6fac 100644
+--- a/2.1/runtime/alpine3.7/amd64/Dockerfile
++++ b/2.1/runtime/alpine3.7/amd64/Dockerfile
+@@ -1,12 +1,12 @@
+ FROM microsoft/dotnet-nightly:2.1-runtime-deps-alpine3.7
+ 
+ # Install .NET Core
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN apk add --no-cache --virtual .build-deps \
+         openssl \
+     && wget -O dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-musl-x64.tar.gz \
+-    && dotnet_sha512='f34be4356d28201d6962b884e7b660efefd187f2dad34eeed87d044a8033a281143b6bf9972cb843d7f48f1956c9ee4dd9a6e548fb917ba547031212f722b41f' \
++    && dotnet_sha512='262fd085ad147c296617649f843701c2b7c420fedc4167b88bf6fd589bd41eb4ba171bbf296f0f4587c2d50814995a573dfc90beed91adea6cb6211386a2c1aa' \
+     && echo "$dotnet_sha512  dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -C /usr/share/dotnet -xzf dotnet.tar.gz \
+diff --git a/2.1/runtime/bionic/amd64/Dockerfile b/2.1/runtime/bionic/amd64/Dockerfile
+index 293580a..a4a059e 100644
+--- a/2.1/runtime/bionic/amd64/Dockerfile
++++ b/2.1/runtime/bionic/amd64/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-x64.tar.gz \
+-    && dotnet_sha512='f93edfc068290347df57fd7b0221d0d9f9c1717257ed3b3a7b4cc6cc3d779d904194854e13eb924c30eaf7a8cc0bd38263c09178bc4d3e16281f552a45511234' \
++    && dotnet_sha512='e5f444dde1d396281a42ae94b653e1faecbbec9c7614d706d31ab0611e2fff80fa2121557f268b7c81197fa869e4337332821fdc3f6c11a47bbebfe8a820b3a7' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/runtime/bionic/arm32v7/Dockerfile b/2.1/runtime/bionic/arm32v7/Dockerfile
+index d1af608..8e73c63 100644
+--- a/2.1/runtime/bionic/arm32v7/Dockerfile
++++ b/2.1/runtime/bionic/arm32v7/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-arm.tar.gz \
+-    && dotnet_sha512='2e4a95223b449a696277c1c144fe2aaa0d3d4936cba23626cfb22e68a0308c6cd37bdec6e86f6e5a3803fb1d4f27c4b7d08da41c4d246d822428ab755b90f097' \
++    && dotnet_sha512='d2cdbc5b376c08c750a6457cac3b142648468e0fb35f1eb86b16d9997b1bd75300132ab26ccc77b726353c5db748bf85ef8f5e2bbf43ca3c98639d03f44b74a9' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/runtime/nanoserver-1709/amd64/Dockerfile b/2.1/runtime/nanoserver-1709/amd64/Dockerfile
+index 3a36a00..5ded663 100644
+--- a/2.1/runtime/nanoserver-1709/amd64/Dockerfile
++++ b/2.1/runtime/nanoserver-1709/amd64/Dockerfile
+@@ -6,10 +6,10 @@ FROM microsoft/windowsservercore:1709 AS installer-env
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Retrieve .NET Core Runtime
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN Invoke-WebRequest -OutFile dotnet.zip https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$Env:DOTNET_VERSION/dotnet-runtime-$Env:DOTNET_VERSION-win-x64.zip; `
+-    $dotnet_sha512 = '9e30be1d0de2e93ce6854f448f353ed9961e36d1da950e3548ed76e29b993eb2946d7b5db5e9a35baf958e878aead198e703d0ec391269a0ab1f13d354bd5749'; `
++    $dotnet_sha512 = 'c49cd4dc473c94caa5fec6c78d6dcfe56ab49ff5f0b66bdfdc0162847ad824245d5945db0f95c36d05bebb3682ca2ea35ab2b7f04ccde0d36d5d16556e862eae'; `
+     if ((Get-FileHash dotnet.zip -Algorithm sha512).Hash -ne $dotnet_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/runtime/nanoserver-1803/amd64/Dockerfile b/2.1/runtime/nanoserver-1803/amd64/Dockerfile
+index 0f93f71..b3a15d7 100644
+--- a/2.1/runtime/nanoserver-1803/amd64/Dockerfile
++++ b/2.1/runtime/nanoserver-1803/amd64/Dockerfile
+@@ -6,10 +6,10 @@ FROM microsoft/windowsservercore:1803 AS installer-env
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Retrieve .NET Core Runtime
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN Invoke-WebRequest -OutFile dotnet.zip https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$Env:DOTNET_VERSION/dotnet-runtime-$Env:DOTNET_VERSION-win-x64.zip; `
+-    $dotnet_sha512 = '9e30be1d0de2e93ce6854f448f353ed9961e36d1da950e3548ed76e29b993eb2946d7b5db5e9a35baf958e878aead198e703d0ec391269a0ab1f13d354bd5749'; `
++    $dotnet_sha512 = 'c49cd4dc473c94caa5fec6c78d6dcfe56ab49ff5f0b66bdfdc0162847ad824245d5945db0f95c36d05bebb3682ca2ea35ab2b7f04ccde0d36d5d16556e862eae'; `
+     if ((Get-FileHash dotnet.zip -Algorithm sha512).Hash -ne $dotnet_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/runtime/nanoserver-sac2016/amd64/Dockerfile b/2.1/runtime/nanoserver-sac2016/amd64/Dockerfile
+index 69aa340..382b598 100644
+--- a/2.1/runtime/nanoserver-sac2016/amd64/Dockerfile
++++ b/2.1/runtime/nanoserver-sac2016/amd64/Dockerfile
+@@ -5,10 +5,10 @@ FROM microsoft/nanoserver:sac2016
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Install .NET Core
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN Invoke-WebRequest -OutFile dotnet.zip https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$Env:DOTNET_VERSION/dotnet-runtime-$Env:DOTNET_VERSION-win-x64.zip; `
+-    $dotnet_sha512 = '9e30be1d0de2e93ce6854f448f353ed9961e36d1da950e3548ed76e29b993eb2946d7b5db5e9a35baf958e878aead198e703d0ec391269a0ab1f13d354bd5749'; `
++    $dotnet_sha512 = 'c49cd4dc473c94caa5fec6c78d6dcfe56ab49ff5f0b66bdfdc0162847ad824245d5945db0f95c36d05bebb3682ca2ea35ab2b7f04ccde0d36d5d16556e862eae'; `
+     if ((Get-FileHash dotnet.zip -Algorithm sha512).Hash -ne $dotnet_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/runtime/stretch-slim/amd64/Dockerfile b/2.1/runtime/stretch-slim/amd64/Dockerfile
+index 69150ab..99c4826 100644
+--- a/2.1/runtime/stretch-slim/amd64/Dockerfile
++++ b/2.1/runtime/stretch-slim/amd64/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-x64.tar.gz \
+-    && dotnet_sha512='f93edfc068290347df57fd7b0221d0d9f9c1717257ed3b3a7b4cc6cc3d779d904194854e13eb924c30eaf7a8cc0bd38263c09178bc4d3e16281f552a45511234' \
++    && dotnet_sha512='e5f444dde1d396281a42ae94b653e1faecbbec9c7614d706d31ab0611e2fff80fa2121557f268b7c81197fa869e4337332821fdc3f6c11a47bbebfe8a820b3a7' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/runtime/stretch-slim/arm32v7/Dockerfile b/2.1/runtime/stretch-slim/arm32v7/Dockerfile
+index 8827cf0..3793576 100644
+--- a/2.1/runtime/stretch-slim/arm32v7/Dockerfile
++++ b/2.1/runtime/stretch-slim/arm32v7/Dockerfile
+@@ -6,10 +6,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core
+-ENV DOTNET_VERSION 2.1.0
++ENV DOTNET_VERSION 2.1.1-servicing-26605-02
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Runtime/$DOTNET_VERSION/dotnet-runtime-$DOTNET_VERSION-linux-arm.tar.gz \
+-    && dotnet_sha512='2e4a95223b449a696277c1c144fe2aaa0d3d4936cba23626cfb22e68a0308c6cd37bdec6e86f6e5a3803fb1d4f27c4b7d08da41c4d246d822428ab755b90f097' \
++    && dotnet_sha512='d2cdbc5b376c08c750a6457cac3b142648468e0fb35f1eb86b16d9997b1bd75300132ab26ccc77b726353c5db748bf85ef8f5e2bbf43ca3c98639d03f44b74a9' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/sdk/alpine3.7/amd64/Dockerfile b/2.1/sdk/alpine3.7/amd64/Dockerfile
+index 271ddfc..cc48a0f 100644
+--- a/2.1/sdk/alpine3.7/amd64/Dockerfile
++++ b/2.1/sdk/alpine3.7/amd64/Dockerfile
+@@ -8,12 +8,12 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
+     LANG=en_US.UTF-8
+ 
+ # Install .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN apk add --no-cache --virtual .build-deps \
+         openssl \
+     && wget -O dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$DOTNET_SDK_VERSION/dotnet-sdk-$DOTNET_SDK_VERSION-linux-musl-x64.tar.gz \
+-    && dotnet_sha512='8e69f6ddcf979373d14619160c266430525559ffef317e6328d5e98be0538bb00e8a7a83bb5d3bc9ce3e0c5f4be5d8fc52b9c9835aa626f7dab6ef0424635923' \
++    && dotnet_sha512='97222defc155822e1e00218a9e521074c3f512c35ed311750c2c9bff65b636aaca2bd869bd6b12d708fd02b15be4e35c9659f1df29122f73d652c5438a4036b5' \
+     && echo "$dotnet_sha512  dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -C /usr/share/dotnet -xzf dotnet.tar.gz \
+diff --git a/2.1/sdk/bionic/amd64/Dockerfile b/2.1/sdk/bionic/amd64/Dockerfile
+index 341624e..78121fd 100644
+--- a/2.1/sdk/bionic/amd64/Dockerfile
++++ b/2.1/sdk/bionic/amd64/Dockerfile
+@@ -14,10 +14,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$DOTNET_SDK_VERSION/dotnet-sdk-$DOTNET_SDK_VERSION-linux-x64.tar.gz \
+-    && dotnet_sha512='80a6bfb1db5862804e90f819c1adeebe3d624eae0d6147e5d6694333f0458afd7d34ce73623964752971495a310ff7fcc266030ce5aef82d5de7293d94d13770' \
++    && dotnet_sha512='9d64f722ce57198daaa95bc04f5941be009ddfd259a13f5b2dabf1056224f1d2e385c054ec1708a5b722e1d19c0002706ea2e311bd2dfb73a1d47c9d05a6004f' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/sdk/bionic/arm32v7/Dockerfile b/2.1/sdk/bionic/arm32v7/Dockerfile
+index 50527b0..1685599 100644
+--- a/2.1/sdk/bionic/arm32v7/Dockerfile
++++ b/2.1/sdk/bionic/arm32v7/Dockerfile
+@@ -14,10 +14,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$DOTNET_SDK_VERSION/dotnet-sdk-$DOTNET_SDK_VERSION-linux-arm.tar.gz \
+-    && dotnet_sha512='35f384278fbfd709bcebc5bed35a9d7d808040b6c53345484586fc4442ac684b1a07d4b70ee33d9ed364cf8dc74658b1a38bcef657f5e308f6559d3c881d0f64' \
++    && dotnet_sha512='98d2c937aad8f1196ec88c80e30f57130e3b70cec3e2fbbac2e6c9b53561358915b0cc48417ffdfc3ae0a1ad17c79ac1fd9d499d7629e270ce1a991dd6d1c403' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/sdk/nanoserver-1709/amd64/Dockerfile b/2.1/sdk/nanoserver-1709/amd64/Dockerfile
+index 00edcb8..10b6e4c 100644
+--- a/2.1/sdk/nanoserver-1709/amd64/Dockerfile
++++ b/2.1/sdk/nanoserver-1709/amd64/Dockerfile
+@@ -6,10 +6,10 @@ FROM microsoft/windowsservercore:1709 AS installer-env
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Retrieve .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN Invoke-WebRequest -OutFile dotnet.zip https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$Env:DOTNET_SDK_VERSION/dotnet-sdk-$Env:DOTNET_SDK_VERSION-win-x64.zip; `
+-    $dotnet_sha512 = '4aa6ff6aa51e1d71733944e10fd9e37647a58df7efbc76f432b8c3ffa3f617f9da36f72532175a1e765dbaf4598a14350017342d5f776dfe8e25d5049696d003'; `
++    $dotnet_sha512 = '605af0f40ab9caa82d7af2b642d351983983b7776f40426e557cf09f6962829160cca9723cf78c75b30dc12193930a0fe47e7c120da8029c9afd0c6d0ced8fac'; `
+     if ((Get-FileHash dotnet.zip -Algorithm sha512).Hash -ne $dotnet_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/sdk/nanoserver-1803/amd64/Dockerfile b/2.1/sdk/nanoserver-1803/amd64/Dockerfile
+index 7925969..6c27f50 100644
+--- a/2.1/sdk/nanoserver-1803/amd64/Dockerfile
++++ b/2.1/sdk/nanoserver-1803/amd64/Dockerfile
+@@ -6,10 +6,10 @@ FROM microsoft/windowsservercore:1803 AS installer-env
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Retrieve .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN Invoke-WebRequest -OutFile dotnet.zip https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$Env:DOTNET_SDK_VERSION/dotnet-sdk-$Env:DOTNET_SDK_VERSION-win-x64.zip; `
+-    $dotnet_sha512 = '4aa6ff6aa51e1d71733944e10fd9e37647a58df7efbc76f432b8c3ffa3f617f9da36f72532175a1e765dbaf4598a14350017342d5f776dfe8e25d5049696d003'; `
++    $dotnet_sha512 = '605af0f40ab9caa82d7af2b642d351983983b7776f40426e557cf09f6962829160cca9723cf78c75b30dc12193930a0fe47e7c120da8029c9afd0c6d0ced8fac'; `
+     if ((Get-FileHash dotnet.zip -Algorithm sha512).Hash -ne $dotnet_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/sdk/nanoserver-sac2016/amd64/Dockerfile b/2.1/sdk/nanoserver-sac2016/amd64/Dockerfile
+index 7135539..a0ea2eb 100644
+--- a/2.1/sdk/nanoserver-sac2016/amd64/Dockerfile
++++ b/2.1/sdk/nanoserver-sac2016/amd64/Dockerfile
+@@ -5,10 +5,10 @@ FROM microsoft/nanoserver:sac2016
+ SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+ 
+ # Install .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN Invoke-WebRequest -OutFile dotnet.zip https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$Env:DOTNET_SDK_VERSION/dotnet-sdk-$Env:DOTNET_SDK_VERSION-win-x64.zip; `
+-    $dotnet_sha512 = '4aa6ff6aa51e1d71733944e10fd9e37647a58df7efbc76f432b8c3ffa3f617f9da36f72532175a1e765dbaf4598a14350017342d5f776dfe8e25d5049696d003'; `
++    $dotnet_sha512 = '605af0f40ab9caa82d7af2b642d351983983b7776f40426e557cf09f6962829160cca9723cf78c75b30dc12193930a0fe47e7c120da8029c9afd0c6d0ced8fac'; `
+     if ((Get-FileHash dotnet.zip -Algorithm sha512).Hash -ne $dotnet_sha512) { `
+         Write-Host 'CHECKSUM VERIFICATION FAILED!'; `
+         exit 1; `
+diff --git a/2.1/sdk/stretch/amd64/Dockerfile b/2.1/sdk/stretch/amd64/Dockerfile
+index 7eee09d..87ad93a 100644
+--- a/2.1/sdk/stretch/amd64/Dockerfile
++++ b/2.1/sdk/stretch/amd64/Dockerfile
+@@ -14,10 +14,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$DOTNET_SDK_VERSION/dotnet-sdk-$DOTNET_SDK_VERSION-linux-x64.tar.gz \
+-    && dotnet_sha512='80a6bfb1db5862804e90f819c1adeebe3d624eae0d6147e5d6694333f0458afd7d34ce73623964752971495a310ff7fcc266030ce5aef82d5de7293d94d13770' \
++    && dotnet_sha512='9d64f722ce57198daaa95bc04f5941be009ddfd259a13f5b2dabf1056224f1d2e385c054ec1708a5b722e1d19c0002706ea2e311bd2dfb73a1d47c9d05a6004f' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/2.1/sdk/stretch/arm32v7/Dockerfile b/2.1/sdk/stretch/arm32v7/Dockerfile
+index 8bc51d3..04cb8aa 100644
+--- a/2.1/sdk/stretch/arm32v7/Dockerfile
++++ b/2.1/sdk/stretch/arm32v7/Dockerfile
+@@ -14,10 +14,10 @@ RUN apt-get update \
+     && rm -rf /var/lib/apt/lists/*
+ 
+ # Install .NET Core SDK
+-ENV DOTNET_SDK_VERSION 2.1.300
++ENV DOTNET_SDK_VERSION 2.1.301-preview-008906
+ 
+ RUN curl -SL --output dotnet.tar.gz https://dotnetcli.blob.core.windows.net/dotnet/Sdk/$DOTNET_SDK_VERSION/dotnet-sdk-$DOTNET_SDK_VERSION-linux-arm.tar.gz \
+-    && dotnet_sha512='35f384278fbfd709bcebc5bed35a9d7d808040b6c53345484586fc4442ac684b1a07d4b70ee33d9ed364cf8dc74658b1a38bcef657f5e308f6559d3c881d0f64' \
++    && dotnet_sha512='98d2c937aad8f1196ec88c80e30f57130e3b70cec3e2fbbac2e6c9b53561358915b0cc48417ffdfc3ae0a1ad17c79ac1fd9d499d7629e270ce1a991dd6d1c403' \
+     && echo "$dotnet_sha512 dotnet.tar.gz" | sha512sum -c - \
+     && mkdir -p /usr/share/dotnet \
+     && tar -zxf dotnet.tar.gz -C /usr/share/dotnet \
+diff --git a/README.md b/README.md
+index 0d2954c..a2a571c 100644
+--- a/README.md
++++ b/README.md
+@@ -38,18 +38,18 @@ See [Hosting ASP.NET Core Images with Docker over HTTPS](https://github.com/dotn
+ 
+ # Linux amd64 tags
+ 
+-- [`2.1.300-sdk-stretch`, `2.1-sdk-stretch`, `2.1.300-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/stretch/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/stretch/amd64/Dockerfile)
+-- [`2.1.300-sdk-alpine3.7`, `2.1-sdk-alpine3.7`, `2.1.300-sdk-alpine`, `2.1-sdk-alpine` (*2.1/sdk/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/alpine3.7/amd64/Dockerfile)
+-- [`2.1.300-sdk-bionic`, `2.1-sdk-bionic` (*2.1/sdk/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/bionic/amd64/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-stretch-slim`, `2.1-aspnetcore-runtime-stretch-slim`, `2.1.0-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-alpine3.7`, `2.1-aspnetcore-runtime-alpine3.7`, `2.1.0-aspnetcore-runtime-alpine`, `2.1-aspnetcore-runtime-alpine` (*2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-bionic`, `2.1-aspnetcore-runtime-bionic` (*2.1/aspnetcore-runtime/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/bionic/amd64/Dockerfile)
+-- [`2.1.0-runtime-stretch-slim`, `2.1-runtime-stretch-slim`, `2.1.0-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/stretch-slim/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/stretch-slim/amd64/Dockerfile)
+-- [`2.1.0-runtime-alpine3.7`, `2.1-runtime-alpine3.7`, `2.1.0-runtime-alpine`, `2.1-runtime-alpine` (*2.1/runtime/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/alpine3.7/amd64/Dockerfile)
+-- [`2.1.0-runtime-bionic`, `2.1-runtime-bionic` (*2.1/runtime/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/amd64/Dockerfile)
+-- [`2.1.0-runtime-deps-stretch-slim`, `2.1-runtime-deps-stretch-slim`, `2.1.0-runtime-deps`, `2.1-runtime-deps`, `runtime-deps` (*2.1/runtime-deps/stretch-slim/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/amd64/Dockerfile)
+-- [`2.1.0-runtime-deps-alpine3.7`, `2.1-runtime-deps-alpine3.7`, `2.1.0-runtime-deps-alpine`, `2.1-runtime-deps-alpine` (*2.1/runtime-deps/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/alpine3.7/amd64/Dockerfile)
+-- [`2.1.0-runtime-deps-bionic`, `2.1-runtime-deps-bionic` (*2.1/runtime-deps/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/amd64/Dockerfile)
++- [`2.1.301-sdk-stretch`, `2.1-sdk-stretch`, `2.1.301-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/stretch/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/stretch/amd64/Dockerfile)
++- [`2.1.301-sdk-alpine3.7`, `2.1-sdk-alpine3.7`, `2.1.301-sdk-alpine`, `2.1-sdk-alpine` (*2.1/sdk/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/alpine3.7/amd64/Dockerfile)
++- [`2.1.301-sdk-bionic`, `2.1-sdk-bionic` (*2.1/sdk/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/bionic/amd64/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-stretch-slim`, `2.1-aspnetcore-runtime-stretch-slim`, `2.1.1-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/stretch-slim/amd64/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-alpine3.7`, `2.1-aspnetcore-runtime-alpine3.7`, `2.1.1-aspnetcore-runtime-alpine`, `2.1-aspnetcore-runtime-alpine` (*2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/alpine3.7/amd64/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-bionic`, `2.1-aspnetcore-runtime-bionic` (*2.1/aspnetcore-runtime/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/bionic/amd64/Dockerfile)
++- [`2.1.1-runtime-stretch-slim`, `2.1-runtime-stretch-slim`, `2.1.1-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/stretch-slim/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/stretch-slim/amd64/Dockerfile)
++- [`2.1.1-runtime-alpine3.7`, `2.1-runtime-alpine3.7`, `2.1.1-runtime-alpine`, `2.1-runtime-alpine` (*2.1/runtime/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/alpine3.7/amd64/Dockerfile)
++- [`2.1.1-runtime-bionic`, `2.1-runtime-bionic` (*2.1/runtime/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/amd64/Dockerfile)
++- [`2.1.1-runtime-deps-stretch-slim`, `2.1-runtime-deps-stretch-slim`, `2.1.1-runtime-deps`, `2.1-runtime-deps`, `runtime-deps` (*2.1/runtime-deps/stretch-slim/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/amd64/Dockerfile)
++- [`2.1.1-runtime-deps-alpine3.7`, `2.1-runtime-deps-alpine3.7`, `2.1.1-runtime-deps-alpine`, `2.1-runtime-deps-alpine` (*2.1/runtime-deps/alpine3.7/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/alpine3.7/amd64/Dockerfile)
++- [`2.1.1-runtime-deps-bionic`, `2.1-runtime-deps-bionic` (*2.1/runtime-deps/bionic/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/amd64/Dockerfile)
+ - [`2.0.7-sdk-2.1.200-stretch`, `2.0-sdk-stretch`, `2.0.7-sdk-2.1.200`, `2.0-sdk` (*2.0/sdk/stretch/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/sdk/stretch/amd64/Dockerfile)
+ - [`2.0.7-sdk-2.1.200-jessie`, `2.0-sdk-jessie` (*2.0/sdk/jessie/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/sdk/jessie/amd64/Dockerfile)
+ - [`2.0.7-runtime-stretch`, `2.0-runtime-stretch`, `2.0.7-runtime`, `2.0-runtime` (*2.0/runtime/stretch/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/runtime/stretch/amd64/Dockerfile)
+@@ -63,25 +63,25 @@ See [Hosting ASP.NET Core Images with Docker over HTTPS](https://github.com/dotn
+ 
+ # Windows Server, version 1803 amd64 tags
+ 
+-- [`2.1.300-sdk-nanoserver-1803`, `2.1-sdk-nanoserver-1803`, `2.1.300-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/nanoserver-1803/amd64/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-nanoserver-1803`, `2.1-aspnetcore-runtime-nanoserver-1803`, `2.1.0-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile)
+-- [`2.1.0-runtime-nanoserver-1803`, `2.1-runtime-nanoserver-1803`, `2.1.0-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/nanoserver-1803/amd64/Dockerfile)
++- [`2.1.301-sdk-nanoserver-1803`, `2.1-sdk-nanoserver-1803`, `2.1.301-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/nanoserver-1803/amd64/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-nanoserver-1803`, `2.1-aspnetcore-runtime-nanoserver-1803`, `2.1.1-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/nanoserver-1803/amd64/Dockerfile)
++- [`2.1.1-runtime-nanoserver-1803`, `2.1-runtime-nanoserver-1803`, `2.1.1-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/nanoserver-1803/amd64/Dockerfile)
+ - [`2.0.7-sdk-2.1.200-nanoserver-1803`, `2.0-sdk-nanoserver-1803`, `2.0.7-sdk-2.1.200`, `2.0-sdk` (*2.0/sdk/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/sdk/nanoserver-1803/amd64/Dockerfile)
+ - [`2.0.7-runtime-nanoserver-1803`, `2.0-runtime-nanoserver-1803`, `2.0.7-runtime`, `2.0-runtime` (*2.0/runtime/nanoserver-1803/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/runtime/nanoserver-1803/amd64/Dockerfile)
+ 
+ # Windows Server, version 1709 amd64 tags
+ 
+-- [`2.1.300-sdk-nanoserver-1709`, `2.1-sdk-nanoserver-1709`, `2.1.300-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/nanoserver-1709/amd64/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-nanoserver-1709`, `2.1-aspnetcore-runtime-nanoserver-1709`, `2.1.0-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile)
+-- [`2.1.0-runtime-nanoserver-1709`, `2.1-runtime-nanoserver-1709`, `2.1.0-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/nanoserver-1709/amd64/Dockerfile)
++- [`2.1.301-sdk-nanoserver-1709`, `2.1-sdk-nanoserver-1709`, `2.1.301-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/nanoserver-1709/amd64/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-nanoserver-1709`, `2.1-aspnetcore-runtime-nanoserver-1709`, `2.1.1-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/nanoserver-1709/amd64/Dockerfile)
++- [`2.1.1-runtime-nanoserver-1709`, `2.1-runtime-nanoserver-1709`, `2.1.1-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/nanoserver-1709/amd64/Dockerfile)
+ - [`2.0.7-sdk-2.1.200-nanoserver-1709`, `2.0-sdk-nanoserver-1709`, `2.0.7-sdk-2.1.200`, `2.0-sdk` (*2.0/sdk/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/sdk/nanoserver-1709/amd64/Dockerfile)
+ - [`2.0.7-runtime-nanoserver-1709`, `2.0-runtime-nanoserver-1709`, `2.0.7-runtime`, `2.0-runtime` (*2.0/runtime/nanoserver-1709/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/runtime/nanoserver-1709/amd64/Dockerfile)
+ 
+ # Windows Server 2016 amd64 tags
+ 
+-- [`2.1.300-sdk-nanoserver-sac2016`, `2.1-sdk-nanoserver-sac2016`, `2.1.300-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/nanoserver-sac2016/amd64/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-nanoserver-sac2016`, `2.1-aspnetcore-runtime-nanoserver-sac2016`, `2.1.0-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile)
+-- [`2.1.0-runtime-nanoserver-sac2016`, `2.1-runtime-nanoserver-sac2016`, `2.1.0-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/nanoserver-sac2016/amd64/Dockerfile)
++- [`2.1.301-sdk-nanoserver-sac2016`, `2.1-sdk-nanoserver-sac2016`, `2.1.301-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/nanoserver-sac2016/amd64/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-nanoserver-sac2016`, `2.1-aspnetcore-runtime-nanoserver-sac2016`, `2.1.1-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/nanoserver-sac2016/amd64/Dockerfile)
++- [`2.1.1-runtime-nanoserver-sac2016`, `2.1-runtime-nanoserver-sac2016`, `2.1.1-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/nanoserver-sac2016/amd64/Dockerfile)
+ - [`2.0.7-sdk-2.1.200-nanoserver-sac2016`, `2.0-sdk-nanoserver-sac2016`, `2.0.7-sdk-2.1.200`, `2.0-sdk` (*2.0/sdk/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/sdk/nanoserver-sac2016/amd64/Dockerfile)
+ - [`2.0.7-runtime-nanoserver-sac2016`, `2.0-runtime-nanoserver-sac2016`, `2.0.7-runtime`, `2.0-runtime` (*2.0/runtime/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.0/runtime/nanoserver-sac2016/amd64/Dockerfile)
+ - [`1.1.8-sdk-1.1.9-nanoserver-sac2016`, `1.1-sdk-nanoserver-sac2016`, `1.1.8-sdk-1.1.9`, `1.1-sdk` (*1.1/sdk/nanoserver-sac2016/amd64/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/1.1/sdk/nanoserver-sac2016/amd64/Dockerfile)
+@@ -90,14 +90,14 @@ See [Hosting ASP.NET Core Images with Docker over HTTPS](https://github.com/dotn
+ 
+ # Linux arm32 tags
+ 
+-- [`2.1.300-sdk-stretch-arm32v7`, `2.1-sdk-stretch-arm32v7`, `2.1.300-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/stretch/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/stretch/arm32v7/Dockerfile)
+-- [`2.1.300-sdk-bionic-arm32v7`, `2.1-sdk-bionic-arm32v7` (*2.1/sdk/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/bionic/arm32v7/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-stretch-slim-arm32v7`, `2.1-aspnetcore-runtime-stretch-slim-arm32v7`, `2.1.0-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile)
+-- [`2.1.0-aspnetcore-runtime-bionic-arm32v7`, `2.1-aspnetcore-runtime-bionic-arm32v7` (*2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile)
+-- [`2.1.0-runtime-stretch-slim-arm32v7`, `2.1-runtime-stretch-slim-arm32v7`, `2.1.0-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/stretch-slim/arm32v7/Dockerfile)
+-- [`2.1.0-runtime-bionic-arm32v7`, `2.1-runtime-bionic-arm32v7` (*2.1/runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/arm32v7/Dockerfile)
+-- [`2.1.0-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.0-runtime-deps`, `2.1-runtime-deps`, `runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
+-- [`2.1.0-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
++- [`2.1.301-sdk-stretch-arm32v7`, `2.1-sdk-stretch-arm32v7`, `2.1.301-sdk`, `2.1-sdk`, `sdk`, `latest` (*2.1/sdk/stretch/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/stretch/arm32v7/Dockerfile)
++- [`2.1.301-sdk-bionic-arm32v7`, `2.1-sdk-bionic-arm32v7` (*2.1/sdk/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/sdk/bionic/arm32v7/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-stretch-slim-arm32v7`, `2.1-aspnetcore-runtime-stretch-slim-arm32v7`, `2.1.1-aspnetcore-runtime`, `2.1-aspnetcore-runtime`, `aspnetcore-runtime` (*2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/stretch-slim/arm32v7/Dockerfile)
++- [`2.1.1-aspnetcore-runtime-bionic-arm32v7`, `2.1-aspnetcore-runtime-bionic-arm32v7` (*2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/aspnetcore-runtime/bionic/arm32v7/Dockerfile)
++- [`2.1.1-runtime-stretch-slim-arm32v7`, `2.1-runtime-stretch-slim-arm32v7`, `2.1.1-runtime`, `2.1-runtime`, `runtime` (*2.1/runtime/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/stretch-slim/arm32v7/Dockerfile)
++- [`2.1.1-runtime-bionic-arm32v7`, `2.1-runtime-bionic-arm32v7` (*2.1/runtime/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime/bionic/arm32v7/Dockerfile)
++- [`2.1.1-runtime-deps-stretch-slim-arm32v7`, `2.1-runtime-deps-stretch-slim-arm32v7`, `2.1.1-runtime-deps`, `2.1-runtime-deps`, `runtime-deps` (*2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/stretch-slim/arm32v7/Dockerfile)
++- [`2.1.1-runtime-deps-bionic-arm32v7`, `2.1-runtime-deps-bionic-arm32v7` (*2.1/runtime-deps/bionic/arm32v7/Dockerfile*)](https://github.com/dotnet/dotnet-docker/blob/nightly/2.1/runtime-deps/bionic/arm32v7/Dockerfile)
+ 
+ For more information about these images and their history, please see [the relevant Dockerfile](https://github.com/dotnet/dotnet-docker/search?utf8=%E2%9C%93&q=FROM&type=Code). These images are updated via [pull requests to the `dotnet/dotnet-docker` GitHub repo](https://github.com/dotnet/dotnet-docker/pulls).
+ 
+diff --git a/manifest.json b/manifest.json
+index 8494dfe..7fac755 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -319,7 +319,7 @@
+         },
+         {
+           "sharedTags": {
+-            "2.1.0-runtime-deps": {},
++            "2.1.1-runtime-deps": {},
+             "2.1-runtime-deps": {},
+             "runtime-deps": {},
+             "2-runtime-deps": {
+@@ -331,7 +331,7 @@
+               "dockerfile": "2.1/runtime-deps/stretch-slim/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-deps-stretch-slim": {},
++                "2.1.1-runtime-deps-stretch-slim": {},
+                 "2.1-runtime-deps-stretch-slim": {}
+               }
+             },
+@@ -340,7 +340,7 @@
+               "dockerfile": "2.1/runtime-deps/stretch-slim/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-deps-stretch-slim-arm32v7": {},
++                "2.1.1-runtime-deps-stretch-slim-arm32v7": {},
+                 "2.1-runtime-deps-stretch-slim-arm32v7": {}
+               },
+               "variant": "v7"
+@@ -349,7 +349,7 @@
+         },
+         {
+           "sharedTags": {
+-            "2.1.0-runtime": {},
++            "2.1.1-runtime": {},
+             "2.1-runtime": {},
+             "runtime": {},
+             "2-runtime": {
+@@ -361,7 +361,7 @@
+               "dockerfile": "2.1/runtime/stretch-slim/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-stretch-slim": {},
++                "2.1.1-runtime-stretch-slim": {},
+                 "2.1-runtime-stretch-slim": {}
+               }
+             },
+@@ -370,7 +370,7 @@
+               "dockerfile": "2.1/runtime/stretch-slim/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-stretch-slim-arm32v7": {},
++                "2.1.1-runtime-stretch-slim-arm32v7": {},
+                 "2.1-runtime-stretch-slim-arm32v7": {}
+               },
+               "variant": "v7"
+@@ -380,7 +380,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-sac2016",
+               "tags": {
+-                "2.1.0-runtime-nanoserver-sac2016": {},
++                "2.1.1-runtime-nanoserver-sac2016": {},
+                 "2.1-runtime-nanoserver-sac2016": {},
+                 "2-runtime-nanoserver": {
+                   "isUndocumented": true
+@@ -392,7 +392,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-1709",
+               "tags": {
+-                "2.1.0-runtime-nanoserver-1709": {},
++                "2.1.1-runtime-nanoserver-1709": {},
+                 "2.1-runtime-nanoserver-1709": {}
+               }
+             },
+@@ -401,7 +401,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-1803",
+               "tags": {
+-                "2.1.0-runtime-nanoserver-1803": {},
++                "2.1.1-runtime-nanoserver-1803": {},
+                 "2.1-runtime-nanoserver-1803": {}
+               }
+             }
+@@ -409,7 +409,7 @@
+         },
+         {
+           "sharedTags": {
+-            "2.1.0-aspnetcore-runtime": {},
++            "2.1.1-aspnetcore-runtime": {},
+             "2.1-aspnetcore-runtime": {},
+             "aspnetcore-runtime": {},
+             "2-aspnetcore-runtime": {
+@@ -421,7 +421,7 @@
+               "dockerfile": "2.1/aspnetcore-runtime/stretch-slim/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-stretch-slim": {},
++                "2.1.1-aspnetcore-runtime-stretch-slim": {},
+                 "2.1-aspnetcore-runtime-stretch-slim": {}
+               }
+             },
+@@ -430,7 +430,7 @@
+               "dockerfile": "2.1/aspnetcore-runtime/stretch-slim/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-stretch-slim-arm32v7": {},
++                "2.1.1-aspnetcore-runtime-stretch-slim-arm32v7": {},
+                 "2.1-aspnetcore-runtime-stretch-slim-arm32v7": {}
+               },
+               "variant": "v7"
+@@ -440,7 +440,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-sac2016",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-nanoserver-sac2016": {},
++                "2.1.1-aspnetcore-runtime-nanoserver-sac2016": {},
+                 "2.1-aspnetcore-runtime-nanoserver-sac2016": {}
+               }
+             },
+@@ -449,7 +449,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-1709",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-nanoserver-1709": {},
++                "2.1.1-aspnetcore-runtime-nanoserver-1709": {},
+                 "2.1-aspnetcore-runtime-nanoserver-1709": {}
+               }
+             },
+@@ -458,7 +458,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-1803",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-nanoserver-1803": {},
++                "2.1.1-aspnetcore-runtime-nanoserver-1803": {},
+                 "2.1-aspnetcore-runtime-nanoserver-1803": {}
+               }
+             }
+@@ -466,7 +466,7 @@
+         },
+         {
+           "sharedTags": {
+-            "2.1.300-sdk": {},
++            "2.1.301-sdk": {},
+             "2.1-sdk": {},
+             "sdk": {},
+             "latest": {},
+@@ -479,7 +479,7 @@
+               "dockerfile": "2.1/sdk/stretch/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.300-sdk-stretch": {},
++                "2.1.301-sdk-stretch": {},
+                 "2.1-sdk-stretch": {}
+               }
+             },
+@@ -488,7 +488,7 @@
+               "dockerfile": "2.1/sdk/stretch/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.300-sdk-stretch-arm32v7": {},
++                "2.1.301-sdk-stretch-arm32v7": {},
+                 "2.1-sdk-stretch-arm32v7": {}
+               },
+               "variant": "v7"
+@@ -498,7 +498,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-sac2016",
+               "tags": {
+-                "2.1.300-sdk-nanoserver-sac2016": {},
++                "2.1.301-sdk-nanoserver-sac2016": {},
+                 "2.1-sdk-nanoserver-sac2016": {},
+                 "2-sdk-nanoserver": {
+                   "isUndocumented": true
+@@ -510,7 +510,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-1709",
+               "tags": {
+-                "2.1.300-sdk-nanoserver-1709": {},
++                "2.1.301-sdk-nanoserver-1709": {},
+                 "2.1-sdk-nanoserver-1709": {}
+               }
+             },
+@@ -519,7 +519,7 @@
+               "os": "windows",
+               "osVersion": "nanoserver-1803",
+               "tags": {
+-                "2.1.300-sdk-nanoserver-1803": {},
++                "2.1.301-sdk-nanoserver-1803": {},
+                 "2.1-sdk-nanoserver-1803": {}
+               }
+             }
+@@ -531,9 +531,9 @@
+               "dockerfile": "2.1/runtime-deps/alpine3.7/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-deps-alpine3.7": {},
++                "2.1.1-runtime-deps-alpine3.7": {},
+                 "2.1-runtime-deps-alpine3.7": {},
+-                "2.1.0-runtime-deps-alpine": {},
++                "2.1.1-runtime-deps-alpine": {},
+                 "2.1-runtime-deps-alpine": {}
+               }
+             }
+@@ -545,9 +545,9 @@
+               "dockerfile": "2.1/runtime/alpine3.7/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-alpine3.7": {},
++                "2.1.1-runtime-alpine3.7": {},
+                 "2.1-runtime-alpine3.7": {},
+-                "2.1.0-runtime-alpine": {},
++                "2.1.1-runtime-alpine": {},
+                 "2.1-runtime-alpine": {}
+               }
+             }
+@@ -559,9 +559,9 @@
+               "dockerfile": "2.1/aspnetcore-runtime/alpine3.7/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-alpine3.7": {},
++                "2.1.1-aspnetcore-runtime-alpine3.7": {},
+                 "2.1-aspnetcore-runtime-alpine3.7": {},
+-                "2.1.0-aspnetcore-runtime-alpine": {},
++                "2.1.1-aspnetcore-runtime-alpine": {},
+                 "2.1-aspnetcore-runtime-alpine": {}
+               }
+             }
+@@ -573,9 +573,9 @@
+               "dockerfile": "2.1/sdk/alpine3.7/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.300-sdk-alpine3.7": {},
++                "2.1.301-sdk-alpine3.7": {},
+                 "2.1-sdk-alpine3.7": {},
+-                "2.1.300-sdk-alpine": {},
++                "2.1.301-sdk-alpine": {},
+                 "2.1-sdk-alpine": {}
+               }
+             }
+@@ -587,7 +587,7 @@
+               "dockerfile": "2.1/runtime-deps/bionic/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-deps-bionic": {},
++                "2.1.1-runtime-deps-bionic": {},
+                 "2.1-runtime-deps-bionic": {}
+               }
+             }
+@@ -599,7 +599,7 @@
+               "dockerfile": "2.1/aspnetcore-runtime/bionic/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-bionic": {},
++                "2.1.1-aspnetcore-runtime-bionic": {},
+                 "2.1-aspnetcore-runtime-bionic": {}
+               }
+             }
+@@ -611,7 +611,7 @@
+               "dockerfile": "2.1/runtime/bionic/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-bionic": {},
++                "2.1.1-runtime-bionic": {},
+                 "2.1-runtime-bionic": {}
+               }
+             }
+@@ -623,7 +623,7 @@
+               "dockerfile": "2.1/sdk/bionic/amd64",
+               "os": "linux",
+               "tags": {
+-                "2.1.300-sdk-bionic": {},
++                "2.1.301-sdk-bionic": {},
+                 "2.1-sdk-bionic": {}
+               }
+             }
+@@ -636,7 +636,7 @@
+               "dockerfile": "2.1/runtime-deps/bionic/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-deps-bionic-arm32v7": {},
++                "2.1.1-runtime-deps-bionic-arm32v7": {},
+                 "2.1-runtime-deps-bionic-arm32v7": {}
+               },
+               "variant": "v7"
+@@ -650,7 +650,7 @@
+               "dockerfile": "2.1/aspnetcore-runtime/bionic/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-aspnetcore-runtime-bionic-arm32v7": {},
++                "2.1.1-aspnetcore-runtime-bionic-arm32v7": {},
+                 "2.1-aspnetcore-runtime-bionic-arm32v7": {}
+               }
+             }
+@@ -663,7 +663,7 @@
+               "dockerfile": "2.1/runtime/bionic/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.0-runtime-bionic-arm32v7": {},
++                "2.1.1-runtime-bionic-arm32v7": {},
+                 "2.1-runtime-bionic-arm32v7": {}
+               },
+               "variant": "v7"
+@@ -677,7 +677,7 @@
+               "dockerfile": "2.1/sdk/bionic/arm32v7",
+               "os": "linux",
+               "tags": {
+-                "2.1.300-sdk-bionic-arm32v7": {},
++                "2.1.301-sdk-bionic-arm32v7": {},
+                 "2.1-sdk-bionic-arm32v7": {}
+               },
+               "variant": "v7"
+diff --git a/scripts/TagsDocumentationTemplate.md b/scripts/TagsDocumentationTemplate.md
+index 994a1be..c449837 100644
+--- a/scripts/TagsDocumentationTemplate.md
++++ b/scripts/TagsDocumentationTemplate.md
+@@ -1,17 +1,17 @@
+ # Linux amd64 tags
+ 
+-$(TagDoc:2.1.300-sdk-stretch)
+-$(TagDoc:2.1.300-sdk-alpine3.7)
+-$(TagDoc:2.1.300-sdk-bionic)
+-$(TagDoc:2.1.0-aspnetcore-runtime-stretch-slim)
+-$(TagDoc:2.1.0-aspnetcore-runtime-alpine3.7)
+-$(TagDoc:2.1.0-aspnetcore-runtime-bionic)
+-$(TagDoc:2.1.0-runtime-stretch-slim)
+-$(TagDoc:2.1.0-runtime-alpine3.7)
+-$(TagDoc:2.1.0-runtime-bionic)
+-$(TagDoc:2.1.0-runtime-deps-stretch-slim)
+-$(TagDoc:2.1.0-runtime-deps-alpine3.7)
+-$(TagDoc:2.1.0-runtime-deps-bionic)
++$(TagDoc:2.1.301-sdk-stretch)
++$(TagDoc:2.1.301-sdk-alpine3.7)
++$(TagDoc:2.1.301-sdk-bionic)
++$(TagDoc:2.1.1-aspnetcore-runtime-stretch-slim)
++$(TagDoc:2.1.1-aspnetcore-runtime-alpine3.7)
++$(TagDoc:2.1.1-aspnetcore-runtime-bionic)
++$(TagDoc:2.1.1-runtime-stretch-slim)
++$(TagDoc:2.1.1-runtime-alpine3.7)
++$(TagDoc:2.1.1-runtime-bionic)
++$(TagDoc:2.1.1-runtime-deps-stretch-slim)
++$(TagDoc:2.1.1-runtime-deps-alpine3.7)
++$(TagDoc:2.1.1-runtime-deps-bionic)
+ $(TagDoc:2.0.7-sdk-2.1.200-stretch)
+ $(TagDoc:2.0.7-sdk-2.1.200-jessie)
+ $(TagDoc:2.0.7-runtime-stretch)
+@@ -25,25 +25,25 @@ $(TagDoc:1.0.11-runtime-deps-jessie)
+ 
+ # Windows Server, version 1803 amd64 tags
+ 
+-$(TagDoc:2.1.300-sdk-nanoserver-1803)
+-$(TagDoc:2.1.0-aspnetcore-runtime-nanoserver-1803)
+-$(TagDoc:2.1.0-runtime-nanoserver-1803)
++$(TagDoc:2.1.301-sdk-nanoserver-1803)
++$(TagDoc:2.1.1-aspnetcore-runtime-nanoserver-1803)
++$(TagDoc:2.1.1-runtime-nanoserver-1803)
+ $(TagDoc:2.0.7-sdk-2.1.200-nanoserver-1803)
+ $(TagDoc:2.0.7-runtime-nanoserver-1803)
+ 
+ # Windows Server, version 1709 amd64 tags
+ 
+-$(TagDoc:2.1.300-sdk-nanoserver-1709)
+-$(TagDoc:2.1.0-aspnetcore-runtime-nanoserver-1709)
+-$(TagDoc:2.1.0-runtime-nanoserver-1709)
++$(TagDoc:2.1.301-sdk-nanoserver-1709)
++$(TagDoc:2.1.1-aspnetcore-runtime-nanoserver-1709)
++$(TagDoc:2.1.1-runtime-nanoserver-1709)
+ $(TagDoc:2.0.7-sdk-2.1.200-nanoserver-1709)
+ $(TagDoc:2.0.7-runtime-nanoserver-1709)
+ 
+ # Windows Server 2016 amd64 tags
+ 
+-$(TagDoc:2.1.300-sdk-nanoserver-sac2016)
+-$(TagDoc:2.1.0-aspnetcore-runtime-nanoserver-sac2016)
+-$(TagDoc:2.1.0-runtime-nanoserver-sac2016)
++$(TagDoc:2.1.301-sdk-nanoserver-sac2016)
++$(TagDoc:2.1.1-aspnetcore-runtime-nanoserver-sac2016)
++$(TagDoc:2.1.1-runtime-nanoserver-sac2016)
+ $(TagDoc:2.0.7-sdk-2.1.200-nanoserver-sac2016)
+ $(TagDoc:2.0.7-runtime-nanoserver-sac2016)
+ $(TagDoc:1.1.8-sdk-1.1.9-nanoserver-sac2016)
+@@ -52,12 +52,12 @@ $(TagDoc:1.0.11-runtime-nanoserver-sac2016)
+ 
+ # Linux arm32 tags
+ 
+-$(TagDoc:2.1.300-sdk-stretch-arm32v7)
+-$(TagDoc:2.1.300-sdk-bionic-arm32v7)
+-$(TagDoc:2.1.0-aspnetcore-runtime-stretch-slim-arm32v7)
+-$(TagDoc:2.1.0-aspnetcore-runtime-bionic-arm32v7)
+-$(TagDoc:2.1.0-runtime-stretch-slim-arm32v7)
+-$(TagDoc:2.1.0-runtime-bionic-arm32v7)
+-$(TagDoc:2.1.0-runtime-deps-stretch-slim-arm32v7)
+-$(TagDoc:2.1.0-runtime-deps-bionic-arm32v7)
++$(TagDoc:2.1.301-sdk-stretch-arm32v7)
++$(TagDoc:2.1.301-sdk-bionic-arm32v7)
++$(TagDoc:2.1.1-aspnetcore-runtime-stretch-slim-arm32v7)
++$(TagDoc:2.1.1-aspnetcore-runtime-bionic-arm32v7)
++$(TagDoc:2.1.1-runtime-stretch-slim-arm32v7)
++$(TagDoc:2.1.1-runtime-bionic-arm32v7)
++$(TagDoc:2.1.1-runtime-deps-stretch-slim-arm32v7)
++$(TagDoc:2.1.1-runtime-deps-bionic-arm32v7)
+ 
+diff --git a/test/Microsoft.DotNet.Docker.Tests/Dockerfile.linux.testapp.selfcontained b/test/Microsoft.DotNet.Docker.Tests/Dockerfile.linux.testapp.selfcontained
+index 543ef4d..0a73d77 100644
+--- a/test/Microsoft.DotNet.Docker.Tests/Dockerfile.linux.testapp.selfcontained
++++ b/test/Microsoft.DotNet.Docker.Tests/Dockerfile.linux.testapp.selfcontained
+@@ -6,4 +6,5 @@ ARG optional_restore_args
+ 
+ EXPOSE 80
+ 
+-RUN dotnet restore -r $rid $optional_restore_args
++# /p:RuntimeIdentifier is user over -r in order to workaround https://github.com/dotnet/sdk/issues/2312
++RUN dotnet restore /p:RuntimeIdentifier=$rid $optional_restore_args
+-- 
+2.7.4
+

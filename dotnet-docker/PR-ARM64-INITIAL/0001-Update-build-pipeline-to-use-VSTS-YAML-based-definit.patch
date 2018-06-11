@@ -1,0 +1,417 @@
+From 148eaa204c4985a548b7467a7906f1524585fe87 Mon Sep 17 00:00:00 2001
+From: Michael Simons <msimons@microsoft.com>
+Date: Thu, 31 May 2018 10:17:30 -0500
+Subject: [PATCH] Update build pipeline to use VSTS YAML based definitions
+ (#553)
+
+---
+ .vsts.pipelines/README.md                          |   1 +
+ .vsts.pipelines/microsoft-dotnet-nightly.yml       |  10 +
+ .vsts.pipelines/microsoft-dotnet-samples.yml       |  32 ++
+ .vsts.pipelines/microsoft-dotnet.yml               |   2 +
+ .vsts.pipelines/templates/build-all.yml            |  80 +++++
+ .vsts.pipelines/templates/build-finalize.yml       |  30 ++
+ .vsts.pipelines/templates/build-linux-amd64.yml    |  27 ++
+ .vsts.pipelines/templates/build-linux-arm32v7.yml  |  45 +++
+ .vsts.pipelines/templates/build-windows-amd64.yml  |  33 ++
+ .vsts.pipelines/templates/docker-cleanup-linux.yml |   5 +
+ .../templates/docker-cleanup-windows.yml           |   7 +
+ build-pipeline/README.md                           |   1 -
+ .../dotnet-docker-linux-amd64-images.json          | 219 -------------
+ .../dotnet-docker-linux-arm32v7-images.json        | 363 ---------------------
+ build-pipeline/dotnet-docker-post-image-build.json | 239 --------------
+ .../dotnet-docker-windows-1709-amd64-images.json   | 280 ----------------
+ .../dotnet-docker-windows-1803-amd64-images.json   | 280 ----------------
+ ...dotnet-docker-windows-sac2016-amd64-images.json | 280 ----------------
+ build-pipeline/pipeline-samples.json               | 105 ------
+ build-pipeline/pipeline.json                       | 142 --------
+ 20 files changed, 272 insertions(+), 1909 deletions(-)
+ create mode 100644 .vsts.pipelines/README.md
+ create mode 100644 .vsts.pipelines/microsoft-dotnet-nightly.yml
+ create mode 100644 .vsts.pipelines/microsoft-dotnet-samples.yml
+ create mode 100644 .vsts.pipelines/microsoft-dotnet.yml
+ create mode 100644 .vsts.pipelines/templates/build-all.yml
+ create mode 100644 .vsts.pipelines/templates/build-finalize.yml
+ create mode 100644 .vsts.pipelines/templates/build-linux-amd64.yml
+ create mode 100644 .vsts.pipelines/templates/build-linux-arm32v7.yml
+ create mode 100644 .vsts.pipelines/templates/build-windows-amd64.yml
+ create mode 100644 .vsts.pipelines/templates/docker-cleanup-linux.yml
+ create mode 100644 .vsts.pipelines/templates/docker-cleanup-windows.yml
+ delete mode 100644 build-pipeline/README.md
+ delete mode 100644 build-pipeline/dotnet-docker-linux-amd64-images.json
+ delete mode 100644 build-pipeline/dotnet-docker-linux-arm32v7-images.json
+ delete mode 100644 build-pipeline/dotnet-docker-post-image-build.json
+ delete mode 100644 build-pipeline/dotnet-docker-windows-1709-amd64-images.json
+ delete mode 100644 build-pipeline/dotnet-docker-windows-1803-amd64-images.json
+ delete mode 100644 build-pipeline/dotnet-docker-windows-sac2016-amd64-images.json
+ delete mode 100644 build-pipeline/pipeline-samples.json
+ delete mode 100644 build-pipeline/pipeline.json
+
+diff --git a/.vsts.pipelines/README.md b/.vsts.pipelines/README.md
+new file mode 100644
+index 0000000..3314af4
+--- /dev/null
++++ b/.vsts.pipelines/README.md
+@@ -0,0 +1 @@
++The contents of the `.vsts.pipelines` folder are used by the .NET Core engineering infrastructure to build and publish the images.
+diff --git a/.vsts.pipelines/microsoft-dotnet-nightly.yml b/.vsts.pipelines/microsoft-dotnet-nightly.yml
+new file mode 100644
+index 0000000..c1da1cf
+--- /dev/null
++++ b/.vsts.pipelines/microsoft-dotnet-nightly.yml
+@@ -0,0 +1,10 @@
++trigger:
++  branches:
++    include:
++      - nightly
++  paths:
++    exclude:
++      - samples/*
++      - manifest.samples.json
++phases:
++  - template: templates/build-all.yml
+diff --git a/.vsts.pipelines/microsoft-dotnet-samples.yml b/.vsts.pipelines/microsoft-dotnet-samples.yml
+new file mode 100644
+index 0000000..40039fe
+--- /dev/null
++++ b/.vsts.pipelines/microsoft-dotnet-samples.yml
+@@ -0,0 +1,32 @@
++trigger:
++  branches:
++    include:
++      - master
++  paths:
++    include:
++      - samples/*
++      - manifest.samples.json
++phases:
++  - template: templates/build-all.yml
++    parameters:
++      manifest: manifest.samples.json
++      matrixLinuxAmd64:
++        Build:
++          buildPath: '*'
++          imageBuilder.customArgs: ''
++      matrixLinuxArm32v7:
++        Build:
++          buildPath: '*'
++          imageBuilder.customArgs: ''
++      matrixWindowsSac2016Amd64:
++        Build:
++          buildPath: '*'
++          imageBuilder.customArgs: --os-version sac2016
++      matrixWindows1709Amd64:
++        Build:
++          buildPath: '*'
++          imageBuilder.customArgs: --os-version 1709
++      matrixWindows1803Amd64:
++        Build:
++          buildPath: '*'
++          imageBuilder.customArgs: --os-version 1803
+diff --git a/.vsts.pipelines/microsoft-dotnet.yml b/.vsts.pipelines/microsoft-dotnet.yml
+new file mode 100644
+index 0000000..5b67082
+--- /dev/null
++++ b/.vsts.pipelines/microsoft-dotnet.yml
+@@ -0,0 +1,2 @@
++phases:
++  - template: templates/build-all.yml
+diff --git a/.vsts.pipelines/templates/build-all.yml b/.vsts.pipelines/templates/build-all.yml
+new file mode 100644
+index 0000000..3ac31c1
+--- /dev/null
++++ b/.vsts.pipelines/templates/build-all.yml
+@@ -0,0 +1,80 @@
++parameters:
++  imageBuilderLinuxImage: microsoft/dotnet-buildtools-prereqs:image-builder-debian-20180522205353
++  imageBuilderWindowsImage: microsoft/dotnet-buildtools-prereqs:image-builder-nanoserver-20180522135321
++  manifest: manifest.json
++  matrixLinuxAmd64:
++    Build_1_*:
++      buildPath: 1.*
++    Build_2_0:
++      buildPath: 2.0*
++    Build_2_1:
++      buildPath: 2.1*
++  matrixLinuxArm32v7:
++    Build_2_1:
++      buildPath: 2.1*
++  matrixWindowsSac2016Amd64:
++    Build_1_*:
++      buildPath: 1.*/nanoserver-sac2016/*
++      imageBuilder.customArgs: --var VersionFilter=1.* --var OSFilter=nanoserver-sac2016
++    Build_2_0:
++      buildPath: 2.0*/nanoserver-sac2016/*
++      imageBuilder.customArgs: --var VersionFilter=2.0 --var OSFilter=nanoserver-sac2016
++    Build_2_1:
++      buildPath: 2.1*/nanoserver-sac2016/*
++      imageBuilder.customArgs: --var VersionFilter=2.1 --var OSFilter=nanoserver-sac2016
++  matrixWindows1709Amd64:
++    Build_2_0:
++      buildPath: 2.0*/nanoserver-1709/*
++      imageBuilder.customArgs: --var VersionFilter=2.0 --var OSFilter=nanoserver-1709
++    Build_2_1:
++      buildPath: 2.1*/nanoserver-1709/*
++      imageBuilder.customArgs: --var VersionFilter=2.1 --var OSFilter=nanoserver-1709
++  matrixWindows1803Amd64:
++    Build_2_0:
++      buildPath: 2.0*/nanoserver-1803/*
++      imageBuilder.customArgs: --var VersionFilter=2.0 --var OSFilter=nanoserver-1803
++    Build_2_1:
++      buildPath: 2.1*/nanoserver-1803/*
++      imageBuilder.customArgs: --var VersionFilter=2.1 --var OSFilter=nanoserver-1803
++phases:
++  - template: build-linux-amd64.yml
++    parameters:
++      imageBuilderImage: ${{ parameters.imageBuilderLinuxImage }}
++      manifest: ${{ parameters.manifest }}
++      matrix: ${{ parameters.matrixLinuxAmd64 }}
++  - template: build-linux-arm32v7.yml
++    parameters:
++      imageBuilderImage: ${{ parameters.imageBuilderLinuxImage }}
++      manifest: ${{ parameters.manifest }}
++      matrix: ${{ parameters.matrixLinuxArm32v7 }}
++  - template: build-windows-amd64.yml
++    parameters:
++      phase: NanoServerSac2016_amd64
++      imageBuilderImage: ${{ parameters.imageBuilderWindowsImage }}
++      manifest: ${{ parameters.manifest }}
++      queue: DotNetCore-Build
++      demands:
++        - agent.os -equals Windows_NT
++      matrix: ${{ parameters.matrixWindowsSac2016Amd64 }}
++  - template: build-windows-amd64.yml
++    parameters:
++      phase: NanoServer1709_amd64
++      imageBuilderImage: ${{ parameters.imageBuilderWindowsImage }}
++      manifest: ${{ parameters.manifest }}
++      queue: DotNetCore-Infra
++      demands:
++        - VSTS_OS -equals Windows_Server_2016_Data_Center_RS3
++      matrix: ${{ parameters.matrixWindows1709Amd64 }}
++  - template: build-windows-amd64.yml
++    parameters:
++      phase: NanoServer1803_amd64
++      imageBuilderImage: ${{ parameters.imageBuilderWindowsImage }}
++      manifest: ${{ parameters.manifest }}
++      queue: DotNetCore-Infra
++      demands:
++        - VSTS_OS -equals Windows_Server_2016_Data_Center_RS4
++      matrix: ${{ parameters.matrixWindows1803Amd64 }}
++  - template: build-finalize.yml
++    parameters:
++      imageBuilderImage: ${{ parameters.imageBuilderLinuxImage }}
++      manifest: ${{ parameters.manifest }}
+diff --git a/.vsts.pipelines/templates/build-finalize.yml b/.vsts.pipelines/templates/build-finalize.yml
+new file mode 100644
+index 0000000..46cd288
+--- /dev/null
++++ b/.vsts.pipelines/templates/build-finalize.yml
+@@ -0,0 +1,30 @@
++parameters:
++  imageBuilderImage: null
++  manifest: null
++phases:
++  - phase: Finalize
++    dependsOn:
++      - Linux_amd64
++      - Linux_arm32v7
++      - NanoServerSac2016_amd64
++      - NanoServer1709_amd64
++      - NanoServer1803_amd64
++    queue:
++      name: DotNet-Build
++      demands:
++        - agent.os -equals linux
++    variables:
++      docker.baseArtifactName: $(Build.BuildId)
++      docker.commonRunArgs: --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(Build.SourcesDirectory):/repo -w /repo $(imageBuilder.image)
++      imageBuilder.commonCmdArgs: --manifest $(manifest) --username $(dockerRegistry.userName) --password $(BotAccount-dotnet-dockerhub-bot-password) $(imageBuilder.queueArgs)
++      imageBuilder.image: ${{ parameters.imageBuilderImage }}
++      manifest: ${{ parameters.manifest }}
++    steps:
++      - template: docker-cleanup-linux.yml
++      - script: docker pull $(imageBuilder.image)
++        displayName: Pull Image Builder
++      - script: docker run --name publish_$(docker.baseArtifactName) $(docker.commonRunArgs) publishManifest $(imageBuilder.commonCmdArgs)
++        displayName: Publish Manifest
++      - script: docker run --name readme_$(docker.baseArtifactName) $(docker.commonRunArgs) updateReadme $(imageBuilder.commonCmdArgs)
++        displayName: Update Readme
++      - template: docker-cleanup-linux.yml
+diff --git a/.vsts.pipelines/templates/build-linux-amd64.yml b/.vsts.pipelines/templates/build-linux-amd64.yml
+new file mode 100644
+index 0000000..6befe0c
+--- /dev/null
++++ b/.vsts.pipelines/templates/build-linux-amd64.yml
+@@ -0,0 +1,27 @@
++parameters:
++  imageBuilderImage: null
++  manifest: null
++  matrix: {}
++phases:
++  - phase: Linux_amd64
++    queue:
++      name: DotNet-Build
++      demands:
++        - agent.os -equals linux
++      parallel: 3
++      matrix: ${{ parameters.matrix }}
++    variables:
++      imageBuilder.customArgs: --var VersionFilter=$(buildPath) --var ArchitectureFilter=amd64
++      imageBuilder.image: ${{ parameters.imageBuilderImage }}
++      manifest: ${{ parameters.manifest }}
++    steps:
++      - template: docker-cleanup-linux.yml
++      - script: docker pull $(imageBuilder.image)
++        displayName: Pull Image Builder
++        # The script task does not currently work for Build Images on Linux (curl ssl issues), using CmdLine as workaround.
++      - task: CmdLine@1
++        displayName: Build Images
++        inputs:
++          filename: docker
++          arguments: run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(Build.SourcesDirectory):/repo -w /repo --name image_builder_$(Build.BuildId) $(imageBuilder.image) build --manifest $(manifest) --path $(buildPath) --push --username $(dockerRegistry.userName) --password $(BotAccount-dotnet-dockerhub-bot-password) $(imageBuilder.customArgs) $(imageBuilder.queueArgs)
++      - template: docker-cleanup-linux.yml
+diff --git a/.vsts.pipelines/templates/build-linux-arm32v7.yml b/.vsts.pipelines/templates/build-linux-arm32v7.yml
+new file mode 100644
+index 0000000..dcf3006
+--- /dev/null
++++ b/.vsts.pipelines/templates/build-linux-arm32v7.yml
+@@ -0,0 +1,45 @@
++parameters:
++  imageBuilderImage: null
++  manifest: null
++  matrix: {}
++phases:
++  - phase: Linux_arm32v7
++    queue:
++      name: DotNetCore-Infra
++      demands:
++        - VSTS_OS -equals Windows_10_Enterprise
++        - DockerVersion
++      parallel: 2
++      matrix: ${{ parameters.matrix }}
++    variables:
++      docker.baseArtifactName: $(Build.BuildId)
++      docker.certVolumeArg: -v cert_$(docker.baseArtifactName):/docker-certs
++      docker.commonRunArgs: --rm -v $(docker.repoVolumeName):/repo -w /repo $(docker.certVolumeArg) -e DOCKER_CERT_PATH=/docker-certs -e DOCKER_TLS_VERIFY=1 -e DOCKER_HOST=tcp://$(PiIp):2376
++      docker.gitEnabledimage: buildpack-deps:stretch-scm
++      docker.repoVolumeName: repo_$(docker.baseArtifactName)
++      docker.setupContainerName: setup_$(docker.baseArtifactName)
++      imageBuilder.customArgs: --var VersionFilter=$(buildPath) --var ArchitectureFilter=arm
++      imageBuilder.image: ${{ parameters.imageBuilderImage }}
++      manifest: ${{ parameters.manifest }}
++    steps:
++      - template: docker-cleanup-windows.yml
++      - script: docker pull $(imageBuilder.image)
++        displayName: Pull Image Builder
++      - script: docker create $(docker.certVolumeArg) --name $(docker.setupContainerName) $(imageBuilder.image)
++        displayName: Create Setup Container
++      - script: docker cp c:/docker-certs $(docker.setupContainerName):/
++        displayName: Copy Docker Certs
++      - script: docker rm -f $(docker.setupContainerName)
++        displayName: Cleanup container
++        continueOnError: true
++      - script: docker run $(docker.commonRunArgs) --name clone_$(docker.baseArtifactName) $(docker.gitEnabledimage) git clone https://github.com/dotnet/dotnet-docker.git /repo
++        displayName: Clone Repo
++      - script: docker run $(docker.commonRunArgs) --name checkout_$(docker.baseArtifactName) $(docker.gitEnabledimage) git checkout $(Build.SourceVersion)
++        displayName: Checkout Source
++      - script: docker run $(docker.commonRunArgs) --name image_builder_$(docker.baseArtifactName) $(imageBuilder.image) build --manifest $(manifest) --path $(buildPath) --architecture arm --skip-test --push --username $(dockerRegistry.userName) --password $(BotAccount-dotnet-dockerhub-bot-password) $(imageBuilder.customArgs) $(imageBuilder.queueArgs)
++        displayName: Build Images
++      - script: docker run $(docker.commonRunArgs) --name cleanup_$(docker.baseArtifactName) --entrypoint docker $(imageBuilder.image) system prune -a -f
++        displayName: Cleanup ARM Docker
++        condition: always()
++        continueOnError: true
++      - template: docker-cleanup-windows.yml
+diff --git a/.vsts.pipelines/templates/build-windows-amd64.yml b/.vsts.pipelines/templates/build-windows-amd64.yml
+new file mode 100644
+index 0000000..06a3543
+--- /dev/null
++++ b/.vsts.pipelines/templates/build-windows-amd64.yml
+@@ -0,0 +1,33 @@
++parameters:
++  phase: null
++  imageBuilderImage: null
++  manifest: null
++  queue: null
++  demands: []
++  matrix: {}
++phases:
++  - phase: ${{ parameters.phase }}
++    queue:
++      name: ${{ parameters.queue }}
++      demands: ${{ parameters.demands }}
++      parallel: 2
++      matrix: ${{ parameters.matrix }}
++    variables:
++      docker.baseArtifactName: $(Build.BuildId)
++      docker.setupContainerName: setup_$(docker.baseArtifactName)
++      imageBuilder.image: ${{ parameters.imageBuilderImage }}
++      manifest: ${{ parameters.manifest }}
++    steps:
++      - template: docker-cleanup-windows.yml
++      - script: docker pull $(imageBuilder.image)
++        displayName: Pull Image Builder
++      - script: docker create --name $(docker.setupContainerName) $(imageBuilder.image)
++        displayName: Create Setup Container
++      - script: docker cp $(docker.setupContainerName):/image-builder $(Build.BinariesDirectory)/Microsoft.DotNet.ImageBuilder
++        displayName: Copy Image Builder
++      - script: docker rm -f $(docker.setupContainerName)
++        displayName: Cleanup Setup Container
++        continueOnError: true
++      - script: $(Build.BinariesDirectory)/Microsoft.DotNet.ImageBuilder/Microsoft.DotNet.ImageBuilder.exe build --manifest $(manifest) --path $(buildPath) --push --username $(dockerRegistry.userName) --password $(BotAccount-dotnet-dockerhub-bot-password) $(imageBuilder.customArgs) $(imageBuilder.queueArgs)
++        displayName: Build Images
++      - template: docker-cleanup-windows.yml
+diff --git a/.vsts.pipelines/templates/docker-cleanup-linux.yml b/.vsts.pipelines/templates/docker-cleanup-linux.yml
+new file mode 100644
+index 0000000..8dcfdfc
+--- /dev/null
++++ b/.vsts.pipelines/templates/docker-cleanup-linux.yml
+@@ -0,0 +1,5 @@
++steps:
++  - script: docker system prune -a -f
++    displayName: Cleanup Docker
++    condition: always()
++    continueOnError: true
+diff --git a/.vsts.pipelines/templates/docker-cleanup-windows.yml b/.vsts.pipelines/templates/docker-cleanup-windows.yml
+new file mode 100644
+index 0000000..dec00ad
+--- /dev/null
++++ b/.vsts.pipelines/templates/docker-cleanup-windows.yml
+@@ -0,0 +1,7 @@
++steps:
++  - powershell: |
++      docker ps -a -q | %{docker rm -f $_}
++      docker images | where {-Not ($_.StartsWith("microsoft/nanoserver ") -Or $_.StartsWith("microsoft/windowsservercore ") -Or $_.StartsWith("REPOSITORY "))} | %{$_.Split(' ', [System.StringSplitOptions]::RemoveEmptyEntries)[2]} | select-object -unique | %{docker rmi -f $_}
++    displayName: Cleanup Docker
++    condition: always()
++    continueOnError: true
+diff --git a/build-pipeline/README.md b/build-pipeline/README.md
+deleted file mode 100644
+index dc5c2a8..0000000
+diff --git a/build-pipeline/dotnet-docker-linux-amd64-images.json b/build-pipeline/dotnet-docker-linux-amd64-images.json
+deleted file mode 100644
+index 1114117..0000000
+diff --git a/build-pipeline/dotnet-docker-linux-arm32v7-images.json b/build-pipeline/dotnet-docker-linux-arm32v7-images.json
+deleted file mode 100644
+index 86f235f..0000000
+diff --git a/build-pipeline/dotnet-docker-post-image-build.json b/build-pipeline/dotnet-docker-post-image-build.json
+deleted file mode 100644
+index 252a72d..0000000
+diff --git a/build-pipeline/dotnet-docker-windows-1709-amd64-images.json b/build-pipeline/dotnet-docker-windows-1709-amd64-images.json
+deleted file mode 100644
+index 4d8bbec..0000000
+diff --git a/build-pipeline/dotnet-docker-windows-1803-amd64-images.json b/build-pipeline/dotnet-docker-windows-1803-amd64-images.json
+deleted file mode 100644
+index 2877e24..0000000
+diff --git a/build-pipeline/dotnet-docker-windows-sac2016-amd64-images.json b/build-pipeline/dotnet-docker-windows-sac2016-amd64-images.json
+deleted file mode 100644
+index 358ee8d..0000000
+diff --git a/build-pipeline/pipeline-samples.json b/build-pipeline/pipeline-samples.json
+deleted file mode 100644
+index e337662..0000000
+diff --git a/build-pipeline/pipeline.json b/build-pipeline/pipeline.json
+deleted file mode 100644
+index 9282df4..0000000
+-- 
+2.7.4
+
